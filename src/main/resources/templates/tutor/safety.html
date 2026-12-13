@@ -1,1 +1,30 @@
-<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head><title>Tutor Connect Safety</title><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><div th:replace="~{fragments/tutor-layout :: layout(~{::section})}"><section><div class="container py-4"><h2>Safety & support</h2><p>Use this confidential form to report a safety concern, inappropriate conduct or serious issue related to an accepted tuition agreement. For immediate danger, contact local emergency services.</p><div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div><div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div><form method="post" th:action="@{/tutor-connect/safety}" class="card card-body mb-4"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/><label>Accepted agreement ID</label><input class="form-control mb-2" name="agreementId" required/><label>Category</label><select class="form-select mb-2" name="category" required><option value="">Select</option><option>Child safety</option><option>Harassment or inappropriate conduct</option><option>Payment dispute</option><option>Misconduct</option><option>Other</option></select><label>Priority</label><select class="form-select mb-2" name="severity"><option value="STANDARD">Standard</option><option value="URGENT">Urgent</option></select><label>Description</label><textarea class="form-control mb-3" name="description" minlength="10" maxlength="5000" required></textarea><button class="btn btn-primary">Submit confidential report</button></form><h4>My reports</h4><div th:each="r:${reports}" class="card card-body mb-2"><strong th:text="${r.category}"></strong><span th:text="${r.status}"></span><p th:text="${r.description}"></p><small th:text="${r.createdAt}"></small></div></div></section></div></body></html>
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:replace="~{fragments/tutor-layout :: layout(~{::section})}">
+  <section class="tw-shell tw-safety-page">
+    <p class="tw-eyebrow">TRUST & SAFETY</p>
+    <h1>Safety & support</h1>
+    <p class="tw-lead">Use this confidential form to report a safety concern, inappropriate conduct or a serious issue related to an accepted tuition agreement. For immediate danger, contact local emergency services.</p>
+    <div th:if="${successMessage}" class="tw-notice tw-notice-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="tw-notice tw-notice-error" th:text="${errorMessage}"></div>
+    <form method="post" th:action="@{/tutor-connect/safety}" class="tw-form tw-safety-form">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <label>Accepted agreement ID<input name="agreementId" required maxlength="100" placeholder="Enter the agreement reference"></label>
+      <label>Category<select name="category" required><option value="">Select a category</option><option>Child safety</option><option>Harassment or inappropriate conduct</option><option>Payment dispute</option><option>Misconduct</option><option>Other</option></select></label>
+      <label>Priority<select name="severity"><option value="STANDARD">Standard</option><option value="URGENT">Urgent</option></select></label>
+      <label>Description<textarea name="description" minlength="10" maxlength="5000" rows="6" required placeholder="Describe the concern (10–5000 characters)"></textarea></label>
+      <button type="submit">Submit confidential report</button>
+    </form>
+    <section class="tw-section">
+      <h2>My reports</h2>
+      <div class="tw-panel" th:if="${#lists.isEmpty(reports)}"><p>You have not submitted any reports.</p></div>
+      <article class="tw-panel tw-report" th:each="r : ${reports}">
+        <div class="tw-report-heading"><strong th:text="${r.category}">Category</strong><span class="tw-status" th:text="${r.status}">OPEN</span></div>
+        <p th:text="${r.description}"></p><small th:text="${r.createdAt}"></small>
+      </article>
+    </section>
+  </section>
+</div>
+</body>
+</html>

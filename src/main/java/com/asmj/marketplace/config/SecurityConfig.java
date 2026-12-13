@@ -62,6 +62,7 @@ public class SecurityConfig {
                         "/css/**", "/js/**", "/images/**", "/error").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/tutor-connect/tutors").permitAll()
                 .requestMatchers("/api/mobile/tutor-connect/**").hasAnyRole("CUSTOMER", "PARENT")
+                .requestMatchers("/tutor-connect/teacher/students", "/tutor-connect/teacher/students/**").hasRole("TEACHER")
                 .requestMatchers("/tutor-connect/students", "/tutor-connect/students/**").hasAnyRole("CUSTOMER", "PARENT")
                 .requestMatchers("/tutor-connect/enquiries", "/tutor-connect/enquiries/**", "/tutor-connect/billing", "/tutor-connect/billing/**", "/tutor-connect/agreements/**", "/tutor-connect/classroom", "/tutor-connect/classroom/**", "/tutor-connect/safety", "/tutor-connect/safety/**").hasAnyRole("CUSTOMER", "TEACHER", "PARENT", "STUDENT")
                 .requestMatchers("/admin/tutor-workspace/**", "/admin/tutor-connect/**").hasAnyRole("ADMIN", "SUPER_ADMIN")

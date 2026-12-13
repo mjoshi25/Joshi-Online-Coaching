@@ -13,7 +13,8 @@
       <a sec:authorize="hasAnyRole('ADMIN','SUPER_ADMIN')" th:href="@{/admin/tutor-connect/applications}">Teacher applications</a>
       <a sec:authorize="hasAnyRole('ADMIN','SUPER_ADMIN')" th:href="@{/admin/tutor-connect/commissions}">Commissions</a>
       <a sec:authorize="hasAnyRole('CUSTOMER','TEACHER','PARENT','STUDENT')" th:href="@{/tutor-connect/tutors}">Find teachers</a>
-      <a sec:authorize="hasAnyRole('CUSTOMER','TEACHER','PARENT','STUDENT')" th:href="@{/tutor-connect/students}">My learners</a>
+      <a sec:authorize="hasAnyRole('CUSTOMER','PARENT')" th:href="@{/tutor-connect/students}">My learners</a>
+      <a sec:authorize="hasRole('TEACHER')" th:href="@{/tutor-connect/teacher/students}">My learners</a>
       <a sec:authorize="hasAnyRole('CUSTOMER','TEACHER','PARENT','STUDENT')" th:href="@{/tutor-connect/classroom}">Classroom</a>
       <a sec:authorize="hasAnyRole('CUSTOMER','TEACHER','PARENT','STUDENT')" th:href="@{/tutor-connect/billing}">Tuition</a>
     </nav>
