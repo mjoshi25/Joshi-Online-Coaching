@@ -48,3 +48,7 @@ This is not a claim that every Phase 2 identity feature is complete. The followi
 - No MongoDB collection deletion or bulk role migration is performed.
 - Keep the existing ASMJ Shoppe production deployment unchanged.
 - Deploy this package to a separate Tutor Workspace staging service only after `mvn clean test` succeeds on Java 17.
+
+
+## Phase 2.1 classroom role correction
+See `PHASE2_1_CLASSROOM_ROLE_FIX.md`.
