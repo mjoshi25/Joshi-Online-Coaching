@@ -2,7 +2,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Create user | ASMJ Tutor Workspace</title>
+  <title>Create user | ASMJ Shoppe</title>
   <link rel="stylesheet" th:href="@{/css/app.css(v=58)}">
   <style>
     .account-create-wrap{max-width:980px;margin:2rem auto;padding:0 1rem}.account-create-panel{background:var(--surface,#fff);border:1px solid rgba(90,55,120,.12);border-radius:20px;padding:clamp(1.1rem,3vw,2rem);box-shadow:0 16px 42px rgba(45,20,65,.07)}
@@ -12,7 +12,7 @@
 </head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
-<main class="account-create-wrap" id="main-content" tabindex="-1">
+<main class="account-create-wrap" id="main-content">
   <div class="page-heading"><div><div class="eyebrow">Administration · User management</div><h1>Create User</h1><p class="muted">Create an account and assign its initial marketplace role.</p></div><a class="btn secondary" th:href="@{/admin/accounts}">Back to accounts</a></div>
   <div class="notice error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
   <section class="account-create-panel">

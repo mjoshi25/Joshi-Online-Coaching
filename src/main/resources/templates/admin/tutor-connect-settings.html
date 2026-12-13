@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Learning Platform Settings | ASMJ Tutor Workspace</title>
+  <title>Tutor Connect Settings | ASMJ Shoppe</title>
   <link rel="stylesheet" th:href="@{/css/app.css(v=58)}">
   <style>
     .tutor-settings-page{max-width:1120px;margin:clamp(28px,4vw,54px) auto;padding:0 24px 56px}
@@ -24,14 +24,13 @@
     .tutor-settings-actions{display:flex;justify-content:flex-end;margin-top:22px}
     @media(max-width:640px){.tutor-settings-page{padding:0 14px 38px}.tutor-settings-grid{grid-template-columns:1fr}.tutor-settings-section{padding:17px;border-radius:14px}.tutor-settings-actions .btn{width:100%}}
   </style>
-  <link rel="stylesheet" th:href="@{/css/tutor-workspace-portal.css(v=1)}>
 </head>
 <body>
-<header th:replace="~{fragments/tutor-header :: header}"></header>
-<main id="main-content" class="tutor-settings-page" tabindex="-1">
-  <div class="eyebrow">ASMJ TUTOR WORKSPACE · ADMINISTRATION</div>
-  <h1>Learning platform settings</h1>
-  <p class="tutor-settings-intro">Manage teacher onboarding, registration charges, monthly commission and supported tuition payment routes for the ASMJ learning platform.</p>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="tutor-settings-page">
+  <div class="eyebrow">MARKETPLACE ADMIN · LEARNING</div>
+  <h1>Tutor Connect settings</h1>
+  <p class="tutor-settings-intro">Configure tutor onboarding, registration charges, monthly commission and supported tuition payment routes. Saving these settings does not activate payment collection or publish Tutor Connect.</p>
 
   <div th:if="${successMessage}" class="notice success" th:text="${successMessage}"></div>
   <div th:if="${errorMessage}" class="notice error" th:text="${errorMessage}"></div>

@@ -7,7 +7,6 @@ import java.security.Principal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import org.springframework.stereotype.Controller;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -16,25 +15,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class TutorClassroomController {
  private final UserAccountRepository users; private final TutorClassroomService classroom; private final TutorConnectSettingsService settings;
  public TutorClassroomController(UserAccountRepository u,TutorClassroomService c,TutorConnectSettingsService s){users=u;classroom=c;settings=s;}
- /**
-  * Classroom accounts are the authenticated parent (including legacy CUSTOMER)
-  * and the assigned teacher. STUDENT access is intentionally withheld until a
-  * student login can be bound to a specific guardian-owned learner profile.
-  */
- static boolean isSupportedClassroomAccountRole(Role role) {
-  return role == Role.ROLE_CUSTOMER || role == Role.ROLE_PARENT || role == Role.ROLE_TEACHER;
- }
- private UserAccount account(Principal p) {
-  if (p == null || p.getName() == null || p.getName().isBlank()) {
-   throw new AccessDeniedException("Sign in with your parent or teacher account.");
-  }
-  UserAccount u = users.findByEmailIgnoreCase(p.getName())
-      .orElseThrow(() -> new AccessDeniedException("Your account could not be verified."));
-  if (!u.isEnabled() || !isSupportedClassroomAccountRole(u.getRole())) {
-   throw new AccessDeniedException("Classroom access is available to the assigned teacher or parent account.");
-  }
-  return u;
- }
+ private UserAccount account(Principal p){UserAccount u=users.findByEmailIgnoreCase(p.getName()).orElseThrow();if(u.getRole()!=Role.ROLE_CUSTOMER)throw new IllegalStateException("Please use your parent/tutor account.");return u;}
  @GetMapping("/tutor-connect/classroom") public String home(Principal p,Model m){if(!settings.get().isEnabled()){m.addAttribute("closed",true);return "tutor/classroom";}UserAccount u=account(p);m.addAttribute("agreements",classroom.agreements(u));m.addAttribute("sessions",classroom.sessions(u));m.addAttribute("tasks",classroom.tasks(u));m.addAttribute("submissions",classroom.submissions(u));m.addAttribute("isTutor",classroom.agreements(u).stream().anyMatch(e->u.getId().equals(e.getTutorUserId())));return "tutor/classroom";}
  @GetMapping("/tutor-connect/classroom/agreements/{id}") public String detail(@PathVariable String id,Principal p,Model m){UserAccount u=account(p);m.addAttribute("agreementId",id);m.addAttribute("sessions",classroom.sessions(u).stream().filter(s->s.getAgreementId().equals(id)).toList());m.addAttribute("tasks",classroom.tasksForAgreement(u,id));m.addAttribute("attendance",classroom.attendance(u,id));m.addAttribute("submissions",classroom.submissionsForAgreement(u,id));m.addAttribute("isTutor",classroom.agreements(u).stream().anyMatch(e->e.getId().equals(id)&&u.getId().equals(e.getTutorUserId())));return "tutor/classroom-detail";}
  @PostMapping("/tutor-connect/classroom/agreements/{id}/sessions") public String schedule(@PathVariable String id,@RequestParam String title,@RequestParam(required=false) String description,@RequestParam LocalDateTime startsAt,@RequestParam(defaultValue="60") int durationMinutes,@RequestParam String mode,@RequestParam(required=false) String meetingUrl,Principal p,RedirectAttributes ra){try{classroom.schedule(account(p),id,title,description,startsAt,durationMinutes,mode,meetingUrl);ra.addFlashAttribute("successMessage","Class session scheduled.");}catch(RuntimeException e){ra.addFlashAttribute("errorMessage",e.getMessage());}return "redirect:/tutor-connect/classroom/agreements/"+id;}

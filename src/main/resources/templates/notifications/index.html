@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Notifications | ASMJ Tutor Workspace</title><link rel="stylesheet" th:href="@{/css/app.css(v=57)}"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Notifications | ASMJ Shoppe</title><link rel="stylesheet" th:href="@{/css/app.css(v=57)}"></head>
 <body>
 <div th:replace="~{fragments/layout :: header}"></div>
-<main id="main-content" class="notification-page" tabindex="-1">
+<main id="main-content" class="notification-page">
  <div class="notification-page-head"><div><p class="eyebrow">YOUR ACTIVITY</p><h1>Notifications</h1><p class="muted" th:text="${unreadCount + ' unread notification(s)'}">0 unread notifications</p></div>
  <form th:if="${unreadCount > 0}" method="post" th:action="@{/notifications/read-all}"><button class="btn btn-secondary" type="submit">Mark all as read</button></form></div>
  <div class="notification-list" th:if="${!#lists.isEmpty(notifications)}">

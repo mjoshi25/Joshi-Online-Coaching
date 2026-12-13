@@ -9,11 +9,10 @@
     @media(max-width:800px){.tc-grid{grid-template-columns:1fr}.tc-page{padding:18px 12px 40px}.tc-card{padding:17px}.tc-meta{grid-template-columns:1fr 1fr}}
     @media(max-width:520px){.tc-form,.tc-meta{grid-template-columns:1fr}.tc-agreement dl{grid-template-columns:1fr;gap:3px}.tc-agreement dd{margin-bottom:9px}.tc-hero{padding:20px}}
   </style>
-  <link rel="stylesheet" th:href="@{/css/tutor-workspace-portal.css(v=1)}>
 </head>
 <body>
-<header th:replace="~{fragments/tutor-header :: header}"></header>
-<main class="tc-page" id="main-content" tabindex="-1">
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="tc-page" id="main-content">
   <a class="tc-back" th:href="@{/tutor-connect/enquiries}">← Back to Tutor Connect enquiries</a>
   <div class="tc-hero"><div class="tc-kicker">ASMJ Tutor Connect · Secure communication</div><h1 th:text="${engagement.subject}">Tuition enquiry</h1><p class="tc-sub">Coordinate the demo, review the requested schedule and confirm tuition terms with the other party.</p></div>
   <div th:if="${successMessage}" class="tc-alert" th:text="${successMessage}"></div><div th:if="${errorMessage}" class="tc-alert error" th:text="${errorMessage}"></div>

@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: asmj-tutor-workspace
+    name: asmj-marketplace
     runtime: docker
     plan: free
     region: singapore
@@ -16,7 +16,7 @@ services:
       - key: APP_ADMIN_PASSWORD
         sync: false
       - key: APP_ADMIN_NAME
-        value: ASMJ Tutor Workspace Admin
+        value: ASMJ Shoppe Admin
       - key: CLOUDINARY_CLOUD_NAME
         sync: false
       - key: CLOUDINARY_API_KEY

@@ -149,10 +149,6 @@ public class SettingsController {
             case ROLE_VENDOR -> "Vendor";
             case ROLE_CUSTOMER -> "Customer";
             case ROLE_DRIVER -> "Driver";
-            case ROLE_SUPER_ADMIN -> "Super administrator";
-            case ROLE_TEACHER -> "Teacher";
-            case ROLE_PARENT -> "Parent";
-            case ROLE_STUDENT -> "Student";
         };
     }
 }

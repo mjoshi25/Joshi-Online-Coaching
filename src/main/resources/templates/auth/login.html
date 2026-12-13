@@ -8,33 +8,33 @@
   <link rel="manifest" href="/manifest.webmanifest?v=2">
   <meta name="theme-color" content="#541477">
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Sign in to your ASMJ Tutor Workspace account.">
-  <title>Sign in | ASMJ Tutor Workspace</title>
+  <meta name="description" content="Sign in to your ASMJ Shoppe account.">
+  <title>Sign in | ASMJ Shoppe</title>
   <link rel="stylesheet" th:href="@{/css/app.css(v=74)}">
 </head>
 <body class="auth-page auth-login-page">
   <main class="auth-login-shell" id="main-content" tabindex="-1">
-    <section class="auth-showcase auth-login-showcase" aria-label="About ASMJ Tutor Workspace">
-      <a class="auth-showcase-brand" th:href="@{/}" aria-label="ASMJ Tutor Workspace home"><img th:src="@{/images/asmj-tutor-workspace-logo.svg?v=1}" alt="ASMJ Tutor Workspace"></a>
+    <section class="auth-showcase auth-login-showcase" aria-label="About ASMJ Shoppe">
+      <a class="auth-showcase-brand" th:href="@{/}" aria-label="ASMJ Shoppe home"><img th:src="@{/images/asmj-shoppe-auth-logo.svg?v=1}" alt="ASMJ Shoppe"></a>
       <div class="auth-showcase-copy">
-        <span class="auth-kicker"><span class="auth-kicker-dot"></span> TEACH · LEARN · GROW</span>
-        <h1>Your learning journey<br><span>starts here.</span></h1>
-        <p>Connect with teachers, manage classes and support every step of your learning journey.</p>
+        <span class="auth-kicker"><span class="auth-kicker-dot"></span> ONE PLATFORM. MANY POSSIBILITIES.</span>
+        <h1>Your next great find<br><span>is just around the corner.</span></h1>
+        <p>Discover products, connect with independent sellers and enjoy a marketplace built to bring businesses closer.</p>
       </div>
       <div class="auth-showcase-art" aria-hidden="true">
         <div class="auth-orbit auth-orbit-one"></div><div class="auth-orbit auth-orbit-two"></div>
-        <div class="auth-shopping-bag">📚</div>
-        <div class="auth-float-card auth-float-top"><span>✦</span><div><b>Explore learning</b><small>Find the right teacher</small></div></div>
-        <div class="auth-float-card auth-float-bottom"><span>♡</span><div><b>Learn with confidence</b><small>Grow with your teachers</small></div></div>
+        <div class="auth-shopping-bag">🛍️</div>
+        <div class="auth-float-card auth-float-top"><span>✦</span><div><b>Discover more</b><small>Find something special</small></div></div>
+        <div class="auth-float-card auth-float-bottom"><span>♡</span><div><b>Shop with confidence</b><small>Connect directly with sellers</small></div></div>
       </div>
-      <div class="auth-showcase-footer">Built for teachers, students and families.</div>
+      <div class="auth-showcase-footer">Made for shoppers. Built for local businesses.</div>
     </section>
     <section class="auth-form-side">
       <div class="auth-form-card auth-login-card">
-        <a class="auth-mobile-brand" th:href="@{/}" aria-label="ASMJ Tutor Workspace home"><img th:src="@{/images/asmj-tutor-workspace-logo.svg?v=1}" alt="ASMJ Tutor Workspace"></a>
+        <a class="auth-mobile-brand" th:href="@{/}" aria-label="ASMJ Shoppe home"><img th:src="@{/images/asmj-shoppe-auth-logo.svg?v=1}" alt="ASMJ Shoppe"></a>
         <div class="auth-form-heading"><span class="auth-eyebrow">WELCOME BACK</span><h2>Sign in to your account</h2><span class="auth-heading-rule"></span><p>Good to see you again. Enter your details to continue.</p></div>
-        <div class="notice success" role="status" th:if="${param.registered}">Your account has been created. You can sign in now.</div>
-        <div class="notice success" role="status" th:if="${param.vendorPending}">Your application has been submitted and is awaiting administrator approval.</div>
+        <div class="notice success" role="status" th:if="${param.registered}">Your customer account has been created. You can sign in now.</div>
+        <div class="notice success" role="status" th:if="${param.vendorPending}">Your vendor application has been submitted and is awaiting admin approval.</div>
         <div class="notice error" role="alert" th:if="${param.error}">Sign-in failed. Check your email and password, or confirm that your account is enabled.</div>
         <div class="notice" role="status" th:if="${param.logout}">You have been signed out.</div>
         <form class="auth-modern-form" th:action="@{/login}" method="post">
@@ -42,12 +42,12 @@
           <label class="auth-input-field"><span>Password</span><span class="auth-input-wrap"><span class="auth-input-icon" aria-hidden="true">⌑</span><input id="loginPassword" type="password" name="password" required autocomplete="current-password" placeholder="Enter your password"><button class="auth-password-toggle" type="button" data-password-toggle="loginPassword" aria-label="Show password" aria-pressed="false">Show</button></span></label>
           <button class="auth-submit-btn" type="submit">Sign in <span aria-hidden="true">→</span></button>
         </form>
-        <p class="auth-switch-text">New to ASMJ Tutor Workspace? <a th:href="@{/register}">Create an account</a></p>
+        <p class="auth-switch-text">New to ASMJ Shoppe? <a th:href="@{/register}">Create an account</a></p>
         <a class="auth-home-link" th:href="@{/}">← Back to homepage</a>
-        <div class="auth-trust-row" aria-label="ASMJ Tutor Workspace benefits">
+        <div class="auth-trust-row" aria-label="ASMJ Shoppe benefits">
           <span><b aria-hidden="true">✓</b> Secure sign-in</span>
-          <span><b aria-hidden="true">✦</b> One learning workspace</span>
-          <span><b aria-hidden="true">♡</b> Learning community</span>
+          <span><b aria-hidden="true">✦</b> One trusted platform</span>
+          <span><b aria-hidden="true">♡</b> Local businesses</span>
         </div>
       </div>
     </section>

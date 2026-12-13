@@ -15,5 +15,4 @@ public interface UserAccountRepository extends MongoRepository<UserAccount, Stri
     List<UserAccount> findByRoleOrderByCreatedAtDesc(Role role);
     List<UserAccount> findAllByOrderByCreatedAtDesc();
     long countByRoleAndVendorStatus(Role role, VendorStatus status);
-    long countByRole(Role role);
 }

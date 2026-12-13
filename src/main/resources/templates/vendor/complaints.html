@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Customer complaints | ASMJ Tutor Workspace</title><link rel="stylesheet" th:href="@{/css/app.css(v=79)}"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Customer complaints | ASMJ Shoppe</title><link rel="stylesheet" th:href="@{/css/app.css(v=79)}"></head>
 <body><header th:replace="~{fragments/layout :: header}"></header>
-<main class="dashboard-wrap" id="main-content" tabindex="-1">
+<main class="dashboard-wrap" id="main-content">
  <h1>Customer complaints</h1><p class="muted">Review complaints raised against your orders, update progress and reply to customers.</p>
  <p class="success" th:if="${successMessage}" th:text="${successMessage}"></p><p class="error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
  <section class="panel complaint-card" th:each="c : ${complaints}">

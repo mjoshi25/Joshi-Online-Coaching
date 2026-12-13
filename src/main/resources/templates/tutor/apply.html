@@ -2,7 +2,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Tutor application | ASMJ Tutor Workspace</title><link rel="stylesheet" th:href="@{/css/app.css(v=58)}">
+  <title>Tutor application | ASMJ Shoppe</title><link rel="stylesheet" th:href="@{/css/app.css(v=58)}">
   <style>
     .tc-page{max-width:1120px;margin:clamp(24px,4vw,48px) auto;padding:0 22px 56px}
     .tc-eyebrow{color:var(--asmj-purple,#541477);font-size:11px;font-weight:800;letter-spacing:.12em}
@@ -14,13 +14,11 @@
     .tc-checks{display:flex;flex-wrap:wrap;gap:12px 18px;margin:12px 0 20px}.tc-checks label{display:flex;align-items:center;gap:7px;color:#51445b;font-size:13px}.tc-muted{color:#817487;font-size:13px;line-height:1.6}.tc-status{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.tc-chip{display:inline-flex;padding:6px 10px;border-radius:999px;background:#f3edf7;color:#4d2860;font-size:12px;font-weight:750}.tc-doc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:15px 0;border-top:1px solid #eee8f1}.tc-doc:first-of-type{border-top:0}.tc-doc-title{font-weight:800;color:#3b174d}.tc-doc input[type=file]{display:block;width:100%;max-width:100%;margin:9px 0;color:#65596b;font-size:12px}.tc-doc-actions{display:flex;gap:8px;flex-wrap:wrap}.tc-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 16px;border:0;border-radius:10px;background:#172554;color:white;font-weight:750;text-decoration:none;cursor:pointer}.tc-alert{padding:12px 14px;border-radius:10px;margin:12px 0}.tc-alert.success{background:#eaf8ef;color:#17633a}.tc-alert.error{background:#fff0f0;color:#9b2424}.tc-empty{color:#8a5960;font-size:13px}.tc-doc-link{color:#3e347e;font-weight:700}
     @media(max-width:680px){.tc-page{padding:0 14px 38px}.tc-grid{grid-template-columns:1fr}.tc-panel{padding:17px;border-radius:14px}.tc-doc{grid-template-columns:1fr}.tc-doc-actions .tc-btn{width:100%}.tc-checks{gap:12px}}
   </style>
-  <link rel="stylesheet" th:href="@{/css/tutor-workspace-portal.css(v=1)}>
 </head>
 <body>
-<header th:replace="~{fragments/tutor-header :: header}"></header>
-<main class="tc-page" id="main-content" tabindex="-1">
-  <div class="tc-eyebrow">ASMJ TUTOR WORKSPACE · TEACHER ONBOARDING</div>
-  <h1>Become an ASMJ Tutor Workspace teacher</h1>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="tc-page" id="main-content">
+  <div class="tc-eyebrow">LEARNING · TUTOR CONNECT</div><h1>Become an ASMJ Tutor</h1>
   <p class="tc-intro">Create your teaching profile and submit the documents required for verification. Your profile will not appear in tutor search until the required checks and Admin approval are complete.</p>
   <div th:if="${successMessage}" class="tc-alert success" th:text="${successMessage}"></div><div th:if="${errorMessage}" class="tc-alert error" th:text="${errorMessage}"></div>
   <section th:if="${closed}" class="tc-panel"><h2>Applications are temporarily closed</h2><p class="tc-muted">Tutor Connect is not enabled by the administrator. Please check again later.</p><a class="tc-btn" th:href="@{/dashboard}">Return to dashboard</a></section>

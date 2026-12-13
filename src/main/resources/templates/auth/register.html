@@ -1,1 +1,49 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Create your ASMJ Tutor Workspace parent account."><title>Create account | ASMJ Tutor Workspace</title><link rel="stylesheet" th:href="@{/css/app.css(v=90)}"><link rel="stylesheet" th:href="@{/css/tutor-workspace-dashboard.css(v=2)}"></head><body class="auth-page"><main class="tw-shell" style="max-width:720px"><a th:href="@{/tutor-workspace}"><img src="/images/asmj-tutor-workspace-logo.svg" alt="ASMJ Tutor Workspace" style="width:210px;height:auto"></a><p class="eyebrow" style="margin-top:30px">JOIN THE LEARNING COMMUNITY</p><h1>Create your parent account</h1><p class="intro">Create a secure account to manage learner profiles, connect with teachers and follow learning progress.</p><p class="notice error" role="alert" th:if="${registrationError}" th:text="${registrationError}"></p><form class="tw-form" id="registrationForm" th:object="${form}" method="post"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><label>Parent / guardian full name<input th:field="*{fullName}" required maxlength="100" autocomplete="name"></label><small class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></small><label>Mobile number<input type="tel" th:field="*{mobile}" maxlength="20" autocomplete="tel"></label><label>Email address<input type="email" th:field="*{email}" required maxlength="160" autocomplete="email"></label><small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small><label>Password<input type="password" th:field="*{password}" required minlength="8" maxlength="72" autocomplete="new-password"></label><small class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></small><label>Referral code (optional)<input th:field="*{referralCode}" maxlength="24" autocomplete="off"></label><label style="display:flex;grid-template-columns:auto 1fr;align-items:center;gap:10px"><input type="checkbox" th:field="*{termsAccepted}" required style="width:auto">I agree to the <a th:href="@{/terms}" target="_blank" rel="noopener">Terms &amp; Conditions</a>.</label><small class="field-error" th:if="${#fields.hasErrors('termsAccepted')}" th:errors="*{termsAccepted}"></small><button type="submit">Create parent account</button><p>Already registered? <a th:href="@{/login}">Sign in</a></p></form></main></body></html>
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2"><link rel="icon" type="image/x-icon" href="/favicon.ico?v=2"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/manifest.webmanifest?v=2">
+  <meta name="theme-color" content="#541477"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Create your ASMJ Shoppe customer account or apply to become a vendor.">
+  <title>Create account | ASMJ Shoppe</title><link rel="stylesheet" th:href="@{/css/app.css(v=74)}">
+</head>
+<body class="auth-page auth-register-page">
+  <main class="auth-register-shell" id="main-content" tabindex="-1">
+    <header class="auth-register-header"><a th:href="@{/}" class="auth-register-brand"><img th:src="@{/images/asmj-shoppe-logo.svg?v=2}" alt="ASMJ Shoppe"></a><a class="auth-back-home" th:href="@{/}">← Back to homepage</a></header>
+    <section class="auth-register-card">
+      <div class="auth-register-heading"><span class="auth-eyebrow">JOIN THE COMMUNITY</span><h1>Create your account</h1><p>One account opens the door to shopping and growing your business with ASMJ Shoppe.</p><span class="auth-heading-rule"></span></div>
+      <div class="notice error" role="alert" th:if="${registrationError}" th:text="${registrationError}"></div>
+      <form id="registrationForm" class="auth-register-form" th:object="${form}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <h2 class="auth-section-heading"><span>01</span> Your account details</h2>
+        <div class="form-grid auth-register-grid">
+          <label class="field">Full name<input th:field="*{fullName}" required maxlength="100" autocomplete="name" placeholder="Enter your full name"><small class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></small></label>
+          <label class="field">Mobile number<input type="tel" th:field="*{mobile}" maxlength="20" autocomplete="tel" placeholder="Your mobile number"></label>
+          <label class="field full-field">Email address<input type="email" th:field="*{email}" required maxlength="160" autocomplete="email" placeholder="you@example.com"><small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small></label>
+          <label class="field full-field">Password<span class="auth-register-password"><input id="registerPassword" type="password" th:field="*{password}" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Create a password"><button class="auth-password-toggle" type="button" data-password-toggle="registerPassword" aria-label="Show password" aria-pressed="false">Show</button></span><small class="auth-field-hint">Use at least 8 characters.</small><small class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></small></label>
+          <label class="field full-field">Customer referral code <span class="auth-optional-label">Optional</span><input th:field="*{referralCode}" maxlength="24" autocomplete="off" placeholder="Enter a referral code, if you have one"></label>
+        </div>
+        <div class="vendor-fields auth-vendor-section">
+          <h2 class="auth-section-heading"><span>02</span> Shop / business details <em>Vendor applicants</em></h2>
+          <p class="auth-section-description">Complete these details only if you are applying to sell on ASMJ Shoppe.</p>
+          <div class="form-grid auth-register-grid">
+            <label class="field full-field">Shop / business name<input th:field="*{businessName}" maxlength="120" placeholder="Your shop or business name"></label>
+            <label class="field full-field">Business description<textarea th:field="*{businessDescription}" rows="3" maxlength="500" placeholder="Tell customers a little about your business"></textarea></label>
+            <label class="field full-field">Address<input th:field="*{addressLine}" maxlength="200" placeholder="Business address"></label>
+            <label class="field">City<input th:field="*{city}" maxlength="80" placeholder="City"></label>
+            <label class="field">State<input th:field="*{state}" maxlength="80" placeholder="State"></label>
+            <label class="field">PIN code<input th:field="*{pinCode}" maxlength="10" inputmode="numeric" placeholder="PIN code"></label>
+          </div>
+        </div>
+        <label class="auth-terms-consent"><input type="checkbox" th:field="*{termsAccepted}" required><span>I have read and agree to the <a th:href="@{/terms}" target="_blank" rel="noopener">Terms &amp; Conditions</a>.</span></label>
+        <small class="field-error" th:if="${#fields.hasErrors('termsAccepted')}" th:errors="*{termsAccepted}"></small>
+        <div class="registration-actions auth-register-actions"><button class="btn primary" type="submit" th:formaction="@{/register/customer}">Create customer account <span aria-hidden="true">→</span></button><button class="btn secondary" type="submit" th:formaction="@{/register/vendor}">Apply as vendor <span aria-hidden="true">→</span></button></div>
+        <p class="auth-vendor-note">Vendor applications start in Pending status. Admin approval is required before products can be listed or orders accepted.</p>
+      </form>
+      <p class="auth-switch-text">Already have an account? <a th:href="@{/login}">Sign in</a></p>
+    </section>
+    <footer class="auth-register-footer">ASMJ Shoppe <span>·</span> One Platform. Many Possibilities.</footer>
+  </main>
+<script>
+document.querySelectorAll('[data-password-toggle]').forEach(function(button){button.addEventListener('click',function(){var field=document.getElementById(button.getAttribute('data-password-toggle'));var show=field.type==='password';field.type=show?'text':'password';button.textContent=show?'Hide':'Show';button.setAttribute('aria-pressed',String(show));button.setAttribute('aria-label',show?'Hide password':'Show password');});});
+</script>
+</body></html>

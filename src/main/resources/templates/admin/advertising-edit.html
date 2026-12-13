@@ -9,12 +9,12 @@
 <meta name="theme-color" content="#421064">
 
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Edit advertisement · ASMJ Tutor Workspace</title>
+  <title>Edit advertisement · ASMJ Shoppe</title>
   <link rel="stylesheet" th:href="@{/css/app.css(v=57)}">
 </head>
 <body>
 <div th:replace="~{fragments/layout :: header}"></div>
-<main id="main-content" class="page-shell ad-page ad-edit-page" tabindex="-1">
+<main id="main-content" class="page-shell ad-page ad-edit-page">
   <div class="page-heading">
     <div><div class="eyebrow">ADMINISTRATION</div><h1>Edit advertisement</h1><p>Review and update the campaign creative and targeting details.</p></div>
     <a class="btn secondary" th:href="@{/admin/advertising}">Back to advertising</a>
@@ -37,7 +37,7 @@
       <fieldset class="ad-edit-full" id="multiCategoriesField"><legend>Category selection</legend><label th:each="c : ${categories}"><input type="checkbox" name="categoryIds" th:value="${c.id}" th:checked="${campaign.categoryIds.contains(c.id)}"> <span th:text="${c.name}">Category</span></label></fieldset>
       <label>Promoted vendor product<select name="productId"><option value="">No specific product</option><option th:each="p : ${products}" th:value="${p.id}" th:selected="${p.id == campaign.productId}" th:attr="data-image=${p.imageUrl}" th:text="${p.name}"></option></select><small>Only active products are listed. Selecting a product fills its product URL. Editing the URL manually clears the product association.</small></label>
       <label>Target category<select name="categoryId"><option value="">All categories</option><option th:each="c : ${categories}" th:value="${c.id}" th:selected="${c.id == campaign.categoryId}" th:text="${c.name}"></option></select></label>
-      <label class="ad-edit-full">Internal destination URL<input name="destinationUrl" th:value="${campaign.destinationUrl}" placeholder="/products"><small>Use an internal ASMJ Tutor Workspace path only. Selecting a product fills its product URL; manually changing this URL makes it the saved destination.</small></label>
+      <label class="ad-edit-full">Internal destination URL<input name="destinationUrl" th:value="${campaign.destinationUrl}" placeholder="/products"><small>Use an internal ASMJ Shoppe path only. Selecting a product fills its product URL; manually changing this URL makes it the saved destination.</small></label>
       <label class="ad-edit-full">Target PIN codes<input name="targetPinCodes" th:value="${campaign.targetPinCodesText}" placeholder="751001, 766001"><small>Leave blank to target all PIN codes.</small></label>
       <label class="ad-edit-full">Advertisement banner image<select name="bannerMode" class="banner-mode"><option value="PRODUCT_IMAGE" th:selected="${campaign.bannerUsesProductImage}">Use promoted product image</option><option value="CUSTOM" th:selected="${!campaign.bannerUsesProductImage}">Use separate advertisement banner</option></select><small>Choose whether the banner reuses the promoted product image or uses a separate promotional creative. This does not change the destination URL.</small></label>
       <div class="ad-edit-upload">
@@ -52,7 +52,7 @@
     </form>
   </section>
 </main>
-<footer class="site-footer"><span>© ASMJ Tutor Workspace</span><span>One Platform. Many Possibilities.</span></footer>
+<footer class="site-footer"><span>© ASMJ Shoppe</span><span>One Platform. Many Possibilities.</span></footer>
 <script>
 (function(){
   const form=document.querySelector('.ad-edit-form'); if(!form) return;

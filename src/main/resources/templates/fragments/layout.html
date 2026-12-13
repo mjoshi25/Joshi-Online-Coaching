@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ASMJ Tutor Workspace</title>
+  <title>ASMJ Shoppe</title>
   <link rel="stylesheet" th:href="@{/css/app.css(v=78)}">
   <link rel="stylesheet" th:href="@{/css/phase5-6-marketplace.css(v=2)}">
   <link rel="stylesheet" th:href="@{/css/asmj-motion.css(v=1)}">
@@ -15,8 +15,8 @@
     <button class="mobile-menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="mobileNavigationDrawer" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
-    <a class="brand" th:href="@{/}" aria-label="ASMJ Tutor Workspace home">
-      <img class="brand-logo" th:src="@{/images/asmj-tutor-workspace-logo.svg?v=2}" alt="ASMJ Tutor Workspace — Teaching · Learning · Growing">
+    <a class="brand" th:href="@{/}" aria-label="ASMJ Shoppe home">
+      <img class="brand-logo" th:src="@{/images/asmj-shoppe-logo.svg?v=2}" alt="ASMJ Shoppe — One Platform. Many Possibilities.">
     </a>
 
     <form class="header-search" method="get" th:action="@{/products}" role="search" aria-label="Search marketplace">
@@ -109,22 +109,22 @@
           </div></details>
       <details sec:authorize="hasRole('ADMIN')" class="nav-menu workspace-menu"><summary class="nav-menu-trigger workspace-trigger"><span>Admin</span><span class="nav-chevron">⌄</span></summary><div class="nav-dropdown workspace-dropdown"><a th:href="@{/admin/dashboard}">Dashboard</a><a th:href="@{/admin/approval-center}">Approval centre</a><a th:href="@{/admin/parameters}">Marketplace parameters</a><a th:href="@{/admin/master-data}">Master data management</a><a th:href="@{/admin/vendors}">Manage vendors</a><a th:href="@{/admin/products}">Product moderation</a><a th:href="@{/admin/categories}">Categories</a><a th:href="@{/admin/enquiries}">Product enquiries</a><a th:href="@{/admin/contact-queries}">Contact queries</a><a th:href="@{/admin/orders}">Orders</a><a th:href="@{/admin/reviews}">Review moderation</a><a th:href="@{/admin/commissions}">Commissions</a><a th:href="@{/admin/reports}">Reports &amp; exports</a><a th:href="@{/admin/seller-rewards}">Seller rewards</a><a th:href="@{/admin/audit}">Audit log</a><a th:href="@{/admin/coupons}">Coupons</a><a th:href="@{/admin/advertising}">Product advertising</a><a th:href="@{/admin/shop-advertising}">Shop advertisements</a><a th:href="@{/admin/rentals}">Rental approvals</a><a th:href="@{/admin/services}">Services &amp; appointments</a><a th:href="@{/admin/jobs}">Jobs administration</a><a th:href="@{/admin/community-listings}">Directory &amp; classifieds</a><a th:href="@{/emergency}">Emergency services directory</a><a th:href="@{/admin/marketplace-extensions}">Events, courses, B2B &amp; delivery</a><a th:href="@{/admin/event-booking-settings}">Event booking charges</a><a th:href="@{/admin/tutor-connect/settings}">Tutor Connect settings</a><a th:href="@{/admin/tutor-connect/applications}">Tutor applications</a><a th:href="@{/admin/tutor-connect/commissions}">Tutor Connect commissions</a><a th:href="@{/admin/financial-ledger}">Marketplace financial ledger</a><div class="nav-dropdown-divider"></div><a th:href="@{/admin/complaints}">Order complaints</a></div></details>
     </nav>
-    <div class="header-promise"><span aria-hidden="true">✦</span> Teaching · Learning · Growing</div>
+    <div class="header-promise"><span aria-hidden="true">✦</span> One Platform. Many Possibilities.</div>
   </div>
 
   <div class="mobile-menu-backdrop" data-mobile-menu-close></div>
   <aside class="mobile-navigation-drawer" id="mobileNavigationDrawer" aria-label="Mobile navigation" aria-hidden="true" inert>
     <div class="mobile-drawer-head">
-      <div class="mobile-drawer-brand">ASMJ<span>Tutor Workspace</span><small>Teaching · Learning · Growing</small></div>
+      <div class="mobile-drawer-brand">ASMJ<span>Shoppe</span><small>One Platform. Many Possibilities.</small></div>
       <button type="button" class="mobile-drawer-close" aria-label="Close navigation menu" data-mobile-menu-close>×</button>
     </div>
     <div class="mobile-drawer-auth">
       <a sec:authorize="isAnonymous()" th:href="@{/login}">Sign in</a>
-      <a sec:authorize="isAnonymous()" th:href="@{/register}">Join ASMJ Tutor Workspace</a>
+      <a sec:authorize="isAnonymous()" th:href="@{/register}">Join ASMJ Shoppe</a>
       <a sec:authorize="isAuthenticated()" th:href="@{/settings}">My account &amp; settings</a>
     </div>
     <div class="mobile-drawer-links"></div>
-    <div class="mobile-drawer-foot">✦ Teaching · Learning · Growing</div>
+    <div class="mobile-drawer-foot">✦ One Platform. Many Possibilities.</div>
   </aside>
   <script>
     (function () {
@@ -172,7 +172,7 @@
     })();
   </script>
 </header>
-<main id="main-content" th:replace="${content}" tabindex="-1">
+<main id="main-content" th:replace="${content}">
   <section class="page-shell"></section>
 </main>
 <script>
