@@ -35,6 +35,7 @@
         <span class="header-cart-icon" aria-hidden="true">🛒</span>
         <span>Cart</span>
       </a>
+      <button class="winter-toggle" type="button" data-winter-toggle aria-pressed="true" aria-label="Switch to original theme">❄️ <span data-winter-label>Winter theme</span></button>
       <a sec:authorize="isAnonymous()" class="header-signin" th:href="@{/login}">Sign in</a>
       <a sec:authorize="isAnonymous()" class="header-join" th:href="@{/register}">Join</a>
       <details sec:authorize="isAuthenticated()" class="nav-menu account-menu">
@@ -195,5 +196,8 @@
     } else items.forEach(el => el.classList.add("is-visible"));
   })();
 </script>
+
+<script th:src="@{/js/winter-wonderland.js(v=1)}"></script>
+
 </body>
 </html>

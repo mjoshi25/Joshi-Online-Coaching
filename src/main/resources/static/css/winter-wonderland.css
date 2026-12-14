@@ -1,0 +1,17 @@
+
+:root{--winter-ink:#19344d;--winter-ice:#eaf5ff;--winter-glow:#fff4df}
+body.winter-theme{background:linear-gradient(180deg,#e9f5ff 0%,#f7fbff 48%,#fffaf2 100%);color:var(--winter-ink)}
+body.winter-theme .site-header,body.winter-theme .header-main{background:rgba(255,255,255,.94);backdrop-filter:blur(12px)}
+body.winter-theme .market-hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(90deg,rgba(9,35,62,.86),rgba(13,77,104,.40)),url('/images/winter-wonderland-village.png') center 48%/cover no-repeat;border-radius:0 0 30px 30px;color:#fff}
+body.winter-theme .market-hero h1,body.winter-theme .market-hero p,body.winter-theme .market-hero .eyebrow{color:#fff}
+body.winter-theme .market-hero .market-hero-inner{min-height:440px;align-items:center}
+body.winter-theme .market-quick-links a,body.winter-theme .superapp-card,body.winter-theme .product-card,body.winter-theme .panel{border-color:#d9e9f5;box-shadow:0 12px 32px rgba(35,78,111,.08)}
+body.winter-theme .market-quick-links a{background:linear-gradient(145deg,#fff,#f1f8ff)}
+.winter-toggle{display:inline-flex;align-items:center;gap:7px;border:1px solid #c9ddeb;border-radius:999px;background:#f0f8ff;color:#214b68;padding:8px 12px;font:600 12px/1.2 Inter, "Segoe UI", Arial, sans-serif;cursor:pointer;white-space:nowrap}
+.winter-toggle:hover{background:#e1f1ff}
+.winter-snow{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden;contain:strict}
+.winter-snowflake{position:absolute;top:-18px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 7px rgba(170,215,245,.75);animation:winter-fall var(--d) linear var(--delay) infinite}
+@keyframes winter-fall{to{transform:translate3d(var(--drift),110vh,0);opacity:.15}}
+body.winter-theme footer{background:linear-gradient(110deg,#123452,#1e6175)}
+@media(max-width:760px){body.winter-theme .market-hero .market-hero-inner{min-height:390px}body.winter-theme .market-hero{background-position:43% center}.winter-toggle{font-size:11px;padding:7px 9px}}
+@media(prefers-reduced-motion:reduce){.winter-snowflake{animation:none;display:none}body.winter-theme *{scroll-behavior:auto!important;transition:none!important}}
