@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}"><title>ASMJ Shoppe AI Shopping Assistant</title><link rel="stylesheet" th:href="@{/css/app.css(v=91)}"><link rel="stylesheet" th:href="@{/css/phase5-6-marketplace.css(v=2)}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container py-4" style="max-width:980px">
+  <section class="rounded-4 p-4 p-md-5 mb-4" style="background:linear-gradient(135deg,#102a43,#176b87);color:white">
+    <span class="badge text-bg-light mb-2">ASMJ Shoppe AI</span><h1 class="h2">What are you looking for?</h1>
+    <p class="mb-0">Describe what you need naturally. Search results come only from active listings on ASMJ Shoppe.</p>
+  </section>
+  <form id="shopAiForm" class="card card-body shadow-sm">
+    <label for="shopAiQuery" class="form-label fw-semibold">Your shopping request</label>
+    <textarea id="shopAiQuery" class="form-control" rows="3" maxlength="500" required placeholder="Example: Show me a red shirt under ₹800"></textarea>
+    <div class="d-flex flex-wrap gap-2 mt-3"><button class="btn btn-primary" id="shopAiSubmit" type="submit">Search ASMJ Shoppe</button><a class="btn btn-outline-secondary" th:href="@{/products}">Browse all products</a></div>
+    <div id="shopAiStatus" class="small mt-3" role="status" aria-live="polite"></div>
+  </form>
+  <section id="shopAiResults" class="mt-4" aria-live="polite"></section>
+</main>
+<footer class="site-footer"><span>© ASMJ Shoppe</span><span>One Platform. Many Possibilities.</span></footer>
+<script>
+(()=>{const form=document.getElementById('shopAiForm'),query=document.getElementById('shopAiQuery'),status=document.getElementById('shopAiStatus'),results=document.getElementById('shopAiResults'),button=document.getElementById('shopAiSubmit');
+form.addEventListener('submit',async e=>{e.preventDefault();const message=query.value.trim();if(!message)return;button.disabled=true;status.textContent='Searching active ASMJ Shoppe listings…';results.replaceChildren();try{const response=await fetch('/api/ai/shop-search',{method:'POST',headers:{'Content-Type':'application/json',[document.querySelector('meta[name=_csrf_header]').content]:document.querySelector('meta[name=_csrf]').content},body:JSON.stringify({message})});if(!response.ok)throw new Error('Search could not be completed. Please try again.');const data=await response.json();status.textContent=data.message;const heading=document.createElement('h2');heading.className='h5 mb-3';heading.textContent='Marketplace results';results.append(heading);if(!data.products.length){const p=document.createElement('p');p.className='text-muted';p.textContent='No matching active products were found. Try another description or budget.';results.append(p);return;}const grid=document.createElement('div');grid.className='row g-3';data.products.forEach(item=>{const col=document.createElement('div');col.className='col-12 col-sm-6 col-lg-4';const card=document.createElement('article');card.className='card h-100 shadow-sm';if(item.imageUrl){const img=document.createElement('img');img.src=item.imageUrl;img.alt=item.name||'Product';img.className='card-img-top';img.style='height:190px;object-fit:cover';img.loading='lazy';card.append(img);}const body=document.createElement('div');body.className='card-body d-flex flex-column';const title=document.createElement('h3');title.className='h6';title.textContent=item.name||'Marketplace product';body.append(title);if(item.category){const cat=document.createElement('div');cat.className='small text-muted';cat.textContent=item.category;body.append(cat);}const price=document.createElement('div');price.className='fw-bold mt-2';price.textContent=item.price==null?'Price not listed':'₹'+Number(item.price).toLocaleString('en-IN');body.append(price);if(item.vendorName){const vendor=document.createElement('div');vendor.className='small text-muted mt-1';vendor.textContent='Seller: '+item.vendorName;body.append(vendor);}const link=document.createElement('a');link.className='btn btn-outline-primary btn-sm mt-auto';link.href=item.url;link.textContent='View on ASMJ Shoppe';body.append(link);card.append(body);col.append(card);grid.append(col);});results.append(grid);}catch(err){status.textContent=err.message||'Something went wrong.';}finally{button.disabled=false;}});})();
+</script>
+</body></html>

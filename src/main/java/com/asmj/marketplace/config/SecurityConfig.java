@@ -58,7 +58,7 @@ public class SecurityConfig {
                 // Do not permit /api/mobile/auth/me or other protected mobile resources here.
                 .requestMatchers(org.springframework.http.HttpMethod.POST,
                         "/api/mobile/auth/login", "/api/mobile/auth/register").permitAll()
-                .requestMatchers("/", "/login", "/register", "/register/**", "/terms",
+                .requestMatchers("/", "/ai/shop-assistant", "/api/ai/shop-search", "/login", "/register", "/register/**", "/terms",
                         "/css/**", "/js/**", "/images/**", "/products/**", "/api/categories/**", "/api/products/**", "/api/master-data/**", "/api/rentals/categories", "/api/mobile/catalog/products", "/api/mobile/catalog/products/**", "/api/mobile/rentals/categories", "/api/mobile/rentals/vehicles", "/guest-enquiries", "/contact-queries", "/shops", "/shops/**", "/cart", "/cart/**", "/ads/**", "/jobs", "/jobs/*", "/businesses", "/classifieds", "/error").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/events", "/courses", "/wholesale", "/delivery", "/freelancers").permitAll()
                 // Guest product enquiries are supported, but conversation access is additionally
