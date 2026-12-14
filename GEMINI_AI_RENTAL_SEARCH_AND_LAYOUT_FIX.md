@@ -20,3 +20,9 @@
 - Repository/API wiring and route names were checked against that source.
 - Maven is not installed in this execution environment, so `mvn test` and a full compile could not be run here. Run `mvn test` before deploying.
 - Test on a staging deployment with at least one approved rental vehicle whose driver licence and insurance validity dates are current. A listing marked APPROVED but failing `isEligible()` is intentionally excluded from customer search and booking.
+
+
+## AI search entry-point restoration
+- Restored a persistent “✨ AI Search” link in the shared marketplace navigation.
+- Restored an “AI marketplace search” tile in the homepage quick links.
+- Both links navigate to the existing `/ai/shop-assistant` route; no AI search backend behavior or permissions were changed.
