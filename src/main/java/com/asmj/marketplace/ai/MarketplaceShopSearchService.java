@@ -61,5 +61,5 @@ public class MarketplaceShopSearchService {
     private boolean matchesVehicle(RentalVehicle v,String terms){if(!StringUtils.hasText(terms))return true;String hay=String.join(" ",safe(v.getMakeModel()),safe(v.getVehicleCategory()),safe(v.getVehicleSubcategory()),safe(v.getDescription())).toLowerCase(Locale.ROOT);Set<String> tokens=java.util.Arrays.stream(terms.toLowerCase(Locale.ROOT).split("\\s+")).filter(t->t.length()>1).collect(Collectors.toSet());return tokens.isEmpty()||tokens.stream().allMatch(hay::contains);}
     private boolean matchesText(Product p,String query){String hay=String.join(" ",safe(p.getName()),safe(p.getDescription()),safe(p.getCategoryName()),safe(p.getSubcategoryName())).toLowerCase(Locale.ROOT);return java.util.Arrays.stream(query.toLowerCase(Locale.ROOT).split("\\s+")).filter(t->t.length()>1).allMatch(hay::contains);}
     private int limit(){return Math.max(1,Math.min(properties.getMaxResults(),30));}
-    private String safe(String v){return v==null?"":v;} private boolean contains(String v,String q){return v!=null&&v.toLowerCase(Locale.ROOT).contains(q.toLowerCase(Locale.ROOT));}
+    private static String safe(String v){return v==null?"":v;} private boolean contains(String v,String q){return v!=null&&v.toLowerCase(Locale.ROOT).contains(q.toLowerCase(Locale.ROOT));}
 }
