@@ -3,6 +3,9 @@ package com.asmj.marketplace.resume;
 import com.asmj.marketplace.service.CloudinaryImageService;
 import java.time.Instant;
 import java.util.Map;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,8 +19,9 @@ public class ResumeController {
     private final ResumeProfileRepository repository;
     private final CloudinaryImageService images;
     private final ResumeAiService ai;
-    public ResumeController(ResumeProfileRepository repository, CloudinaryImageService images, ResumeAiService ai) {
-        this.repository=repository; this.images=images; this.ai=ai;
+    private final ResumeExportService exports;
+    public ResumeController(ResumeProfileRepository repository, CloudinaryImageService images, ResumeAiService ai, ResumeExportService exports) {
+        this.repository=repository; this.images=images; this.ai=ai; this.exports=exports;
     }
     @GetMapping public String list(Authentication auth, Model model) {
         model.addAttribute("resumes",repository.findByOwnerEmailOrderByUpdatedAtDesc(auth.getName()));
@@ -60,6 +64,26 @@ public class ResumeController {
             flash.addFlashAttribute("success","Gemini suggested an improvement. Please review it before using it.");
         } catch(Exception ex) { flash.addFlashAttribute("error",safeMessage(ex)); }
         return "redirect:/careers/resumes/"+id+"/edit";
+    }
+    @GetMapping("/{id}/preview") public String preview(@PathVariable String id, Authentication auth, Model model) {
+        model.addAttribute("resume", owned(id, auth));
+        return "resume/preview";
+    }
+    @GetMapping("/{id}/download.pdf") public ResponseEntity<byte[]> downloadPdf(@PathVariable String id, Authentication auth) {
+        ResumeProfile resume = owned(id, auth); byte[] bytes = exports.createPdf(resume);
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileBase(resume) + ".pdf\"")
+                .body(bytes);
+    }
+    @GetMapping("/{id}/download.docx") public ResponseEntity<byte[]> downloadDocx(@PathVariable String id, Authentication auth) {
+        ResumeProfile resume = owned(id, auth); byte[] bytes = exports.createDocx(resume);
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileBase(resume) + ".docx\"")
+                .body(bytes);
+    }
+    private String fileBase(ResumeProfile r) {
+        String value = r.getTitle() == null ? "asmj-resume" : r.getTitle().toLowerCase().replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
+        return value.isBlank() ? "asmj-resume" : value;
     }
     @PostMapping("/{id}/delete") public String delete(@PathVariable String id, Authentication auth, RedirectAttributes flash) {
         repository.delete(owned(id,auth)); flash.addFlashAttribute("success","Resume deleted."); return "redirect:/careers/resumes";
