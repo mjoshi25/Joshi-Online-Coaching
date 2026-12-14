@@ -42,7 +42,8 @@
   </section>
   <form id="shopAiForm" class="ai-shop-form">
     <label for="shopAiQuery" class="form-label fw-semibold">Your request</label>
-    <textarea id="shopAiQuery" maxlength="500" required placeholder="Try: Find an SUV for rent, or show me a red shirt under ₹800"></textarea>
+    <textarea id="shopAiQuery" maxlength="500" required placeholder="Try: Find a 7-seater SUV under ₹3,000 in Bhubaneswar for 2026-12-20"></textarea>
+    <p class="ai-shop-muted">You can mention vehicle type, seats, budget, city and dates. Search results are drawn only from ASMJ Shoppe listings.</p>
     <div class="ai-shop-actions">
       <button class="btn btn-primary" id="shopAiSubmit" type="submit">Search ASMJ Shoppe</button>
       <a class="btn btn-outline-secondary" th:href="@{/products}">Browse products</a>
@@ -64,6 +65,7 @@
   if(item.description)body.append(el('p','ai-shop-muted',item.description.length>150?item.description.slice(0,147)+'…':item.description));
   if(type==='RENTAL'){
    if(item.seatingCapacity)body.append(el('div','ai-shop-muted',item.seatingCapacity+' seats'));
+   if(item.baseFare!=null)body.append(el('div','ai-shop-muted','Indicative base fare; final quote depends on route and owner confirmation.'));
    if(item.baseFare!=null)body.append(el('div','ai-shop-price','Base fare: ₹'+Number(item.baseFare).toLocaleString('en-IN')));
    if(item.perKmRate!=null)body.append(el('div','ai-shop-muted','Per km: ₹'+Number(item.perKmRate).toLocaleString('en-IN')));
    if(item.ownerName)body.append(el('div','ai-shop-muted','Owner: '+item.ownerName));
@@ -76,6 +78,8 @@
   try{const csrf=document.querySelector('meta[name=_csrf]'),csrfHeader=document.querySelector('meta[name=_csrf_header]');const headers={'Content-Type':'application/json'};if(csrf&&csrfHeader)headers[csrfHeader.content]=csrf.content;
    const response=await fetch('/api/ai/shop-search',{method:'POST',headers,body:JSON.stringify({message})});if(!response.ok)throw new Error('Search could not be completed. Please try again.');const data=await response.json();status.textContent=data.message||'Search completed.';
    results.append(el('h2','',data.resultType==='RENTAL'?'Rental vehicle results':'Marketplace product results'));
+   if(data.locationNote)results.append(el('div','ai-shop-empty',data.locationNote));
+   if(data.followUpQuestion)results.append(el('div','ai-shop-empty',data.followUpQuestion));
    const items=data.resultType==='RENTAL'?(data.vehicles||[]):(data.products||[]);
    if(!items.length){results.append(el('div','ai-shop-empty',data.resultType==='RENTAL'?'No approved and eligible rental vehicles matched this request. Try a vehicle type, category or broader search.':'No matching active products were found. Try another description or budget.'));return;}
    const grid=el('div','ai-shop-grid');items.forEach(item=>addCard(grid,item,data.resultType));results.append(grid);
