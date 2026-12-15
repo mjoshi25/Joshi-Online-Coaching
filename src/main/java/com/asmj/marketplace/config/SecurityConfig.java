@@ -68,7 +68,7 @@ public class SecurityConfig {
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/chat/*/message").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/tutor-connect/tutors").permitAll()
                 .requestMatchers("/api/mobile/tutor-connect/**").hasRole("CUSTOMER")
-                .requestMatchers("/tutor-connect/students", "/tutor-connect/students/**", "/tutor-connect/enquiries", "/tutor-connect/enquiries/**", "/tutor-connect/billing", "/tutor-connect/billing/**", "/tutor-connect/agreements/**", "/tutor-connect/classroom", "/tutor-connect/classroom/**", "/tutor-connect/safety", "/tutor-connect/safety/**").hasRole("CUSTOMER")
+                .requestMatchers("/tutor-connect/classroom", "/tutor-connect/classroom/**").authenticated()\n                .requestMatchers("/tutor-connect/students", "/tutor-connect/students/**", "/tutor-connect/enquiries", "/tutor-connect/enquiries/**", "/tutor-connect/billing", "/tutor-connect/billing/**", "/tutor-connect/agreements/**", "/tutor-connect/safety", "/tutor-connect/safety/**").hasRole("CUSTOMER")
                 .requestMatchers("/careers/resumes", "/careers/resumes/**").authenticated()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/emergency/requests", "/emergency/requests/**").hasRole("CUSTOMER")
