@@ -11,7 +11,7 @@ public class TutorWhiteboardState {
     private String agreementId;
     private String tutorUserId;
     private String parentUserId;
-    private String boardJson = "{\\"strokes\\":[]}";
+    private String boardJson = "{\"strokes\":[]}";
     private boolean studentWriteEnabled;
     private Instant updatedAt = Instant.now();
 
