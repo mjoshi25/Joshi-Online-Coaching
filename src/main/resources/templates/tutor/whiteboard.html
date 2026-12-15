@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::section})}">
+<section class="container py-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div><p class="eyebrow mb-1">ASMJ TUTOR CONNECT · LIVE CLASS</p><h1 class="h3" th:text="${session.title}">Class whiteboard</h1><p class="text-muted">Shared teaching board · Jitsi video opens separately</p></div>
+<div class="d-flex gap-2"><a class="btn btn-outline-secondary" th:href="@{/tutor-connect/classroom/agreements/{id}(id=${session.agreementId})}">Back to classroom</a><a class="btn btn-primary" th:href="${session.meetingUrl}" target="_blank" rel="noopener">Open Jitsi video</a></div></div>
+<div class="alert alert-info py-2">Teacher controls student drawing permission. Keep this board open alongside the Jitsi classroom.</div>
+<div class="card p-2 mb-3"><div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+<button class="btn btn-sm btn-outline-primary" id="pen">Pen</button><button class="btn btn-sm btn-outline-primary" id="eraser">Eraser</button><label class="small">Colour <input id="colour" type="color" value="#183153"></label><label class="small">Width <input id="width" type="range" min="1" max="16" value="3"></label><button class="btn btn-sm btn-outline-secondary" id="undo">Undo</button><button class="btn btn-sm btn-outline-secondary" id="clear">Clear board</button><button class="btn btn-sm btn-success" id="save">Save now</button><span class="small text-muted ms-auto" id="status">Connecting…</span></div>
+<div class="border rounded bg-white" style="height:min(66vh,680px);min-height:360px;overflow:hidden"><canvas id="board" style="width:100%;height:100%;touch-action:none;display:block"></canvas></div></div>
+<div class="card p-3" th:if="${isTutor}"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="studentPermission"><label class="form-check-label" for="studentPermission">Allow student to write and draw</label></div><p class="small text-muted mb-0">Only the assigned tutor can change this permission.</p></div>
+<meta name="csrf-token" th:content="${_csrf.token}">
+<script th:inline="javascript">
+(()=>{const id=/*[[${session.id}]]*/'';const api='/api/tutor-connect/classroom/sessions/'+encodeURIComponent(id)+'/whiteboard';const tutor=/*[[${isTutor}]]*/false;const c=document.getElementById('board'),x=c.getContext('2d'),status=document.getElementById('status'),csrf=document.querySelector('meta[name=csrf-token]').content;let strokes=[],current=null,tool='pen',stamp='',canDraw=tutor;
+function resize(){let r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;x.setTransform(d,0,0,d,0,0);draw();}
+function draw(){let r=c.getBoundingClientRect();x.clearRect(0,0,r.width,r.height);strokes.forEach(s=>{if(!s.points.length)return;x.beginPath();x.lineCap='round';x.lineJoin='round';x.strokeStyle=s.erase?'#fff':s.colour;x.lineWidth=s.size;x.moveTo(s.points[0].x*r.width,s.points[0].y*r.height);s.points.slice(1).forEach(p=>x.lineTo(p.x*r.width,p.y*r.height));x.stroke();});}
+function point(e){let r=c.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};}
+c.onpointerdown=e=>{if(!canDraw)return;c.setPointerCapture(e.pointerId);current={colour:tool==='eraser'?'#fff':document.getElementById('colour').value,size:+document.getElementById('width').value*(tool==='eraser'?5:1),erase:tool==='eraser',points:[point(e)]};strokes.push(current);draw();};
+c.onpointermove=e=>{if(current){current.points.push(point(e));draw();}};function finish(){if(current){current=null;save();}}c.onpointerup=finish;c.onpointercancel=finish;
+document.getElementById('pen').onclick=()=>tool='pen';document.getElementById('eraser').onclick=()=>tool='eraser';document.getElementById('undo').onclick=()=>{if(canDraw){strokes.pop();draw();save();}};document.getElementById('clear').onclick=()=>{if(canDraw&&confirm('Clear the shared board?')){strokes=[];draw();save();}};
+async function save(){if(!canDraw)return;try{let r=await fetch(api,{method:'PUT',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify({boardJson:JSON.stringify({strokes})})});if(!r.ok)throw Error();let j=await r.json();stamp=j.updatedAt;status.textContent='Saved';}catch(e){status.textContent='Save failed';}}
+document.getElementById('save').onclick=save;
+async function poll(){try{let r=await fetch(api,{cache:'no-store'});if(!r.ok)throw Error();let j=await r.json();if(j.updatedAt!==stamp&&!current){let v=JSON.parse(j.boardJson||'{"strokes":[]}');strokes=Array.isArray(v.strokes)?v.strokes:[];stamp=j.updatedAt;draw();}if(!tutor)canDraw=!!j.studentWriteEnabled;status.textContent=!tutor?(canDraw?'Student drawing enabled':'View only'):'Connected · Teacher controls';}catch(e){status.textContent='Connection issue';}}
+let perm=document.getElementById('studentPermission');if(perm)perm.onchange=async()=>{let r=await fetch(api+'/permissions',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':csrf},body:JSON.stringify({studentWriteEnabled:perm.checked})});if(!r.ok){perm.checked=!perm.checked;alert('Could not update permission');}};window.addEventListener('resize',resize);resize();poll();setInterval(poll,1200);})();
+</script>
+</section></html>
