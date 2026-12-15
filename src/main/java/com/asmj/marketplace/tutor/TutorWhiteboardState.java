@@ -13,6 +13,8 @@ public class TutorWhiteboardState {
     private String parentUserId;
     private String boardJson = "{\"strokes\":[]}";
     private boolean studentWriteEnabled;
+    private String worksheetUrl;
+    private String worksheetName;
     private Instant updatedAt = Instant.now();
 
     public String getSessionId(){return sessionId;} public void setSessionId(String v){sessionId=v;}
@@ -21,5 +23,7 @@ public class TutorWhiteboardState {
     public String getParentUserId(){return parentUserId;} public void setParentUserId(String v){parentUserId=v;}
     public String getBoardJson(){return boardJson;} public void setBoardJson(String v){boardJson=v;}
     public boolean isStudentWriteEnabled(){return studentWriteEnabled;} public void setStudentWriteEnabled(boolean v){studentWriteEnabled=v;}
+    public String getWorksheetUrl(){return worksheetUrl;} public void setWorksheetUrl(String v){worksheetUrl=v;}
+    public String getWorksheetName(){return worksheetName;} public void setWorksheetName(String v){worksheetName=v;}
     public Instant getUpdatedAt(){return updatedAt;} public void setUpdatedAt(Instant v){updatedAt=v;}
 }

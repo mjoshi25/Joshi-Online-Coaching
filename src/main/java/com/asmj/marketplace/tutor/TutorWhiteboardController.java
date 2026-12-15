@@ -2,10 +2,16 @@ package com.asmj.marketplace.tutor;
 
 import com.asmj.marketplace.model.UserAccount;
 import com.asmj.marketplace.repository.UserAccountRepository;
+import com.asmj.marketplace.service.CloudinaryImageService;
+import org.springframework.web.multipart.MultipartFile;
+import java.util.HashMap;
 import java.security.Principal;
 import java.time.Instant;
 import java.util.Map;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,9 +23,10 @@ public class TutorWhiteboardController {
     private final UserAccountRepository users;
     private final TutorClassroomService classroom;
     private final MongoTemplate mongo;
+    private final CloudinaryImageService uploads;
 
-    public TutorWhiteboardController(UserAccountRepository users, TutorClassroomService classroom, MongoTemplate mongo) {
-        this.users=users; this.classroom=classroom; this.mongo=mongo;
+    public TutorWhiteboardController(UserAccountRepository users, TutorClassroomService classroom, MongoTemplate mongo, CloudinaryImageService uploads) {
+        this.users=users; this.classroom=classroom; this.mongo=mongo; this.uploads=uploads;
     }
     private UserAccount account(Principal p) {
         return users.findByEmailIgnoreCase(p.getName()).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
@@ -34,7 +41,7 @@ public class TutorWhiteboardController {
         TutorWhiteboardState x=new TutorWhiteboardState();
         x.setSessionId(s.getId()); x.setAgreementId(s.getAgreementId());
         x.setTutorUserId(s.getTutorUserId()); x.setParentUserId(s.getParentUserId());
-        return x;
+        return mongo.save(x);
     }
 
     @GetMapping("/tutor-connect/classroom/sessions/{id}/whiteboard")
@@ -50,8 +57,11 @@ public class TutorWhiteboardController {
     @ResponseBody
     public Map<String,Object> read(@PathVariable String id, Principal p) {
         UserAccount u=account(p); TutorClassSession s=session(u,id); TutorWhiteboardState x=state(s);
-        return Map.of("boardJson",x.getBoardJson(),"studentWriteEnabled",x.isStudentWriteEnabled(),
-                "updatedAt",x.getUpdatedAt().toString(),"isTutor",u.getId().equals(s.getTutorUserId()));
+        Map<String,Object> result=new HashMap<>();
+        result.put("boardJson",x.getBoardJson()); result.put("studentWriteEnabled",x.isStudentWriteEnabled());
+        result.put("updatedAt",x.getUpdatedAt().toString()); result.put("isTutor",u.getId().equals(s.getTutorUserId()));
+        result.put("worksheetUrl",x.getWorksheetUrl()); result.put("worksheetName",x.getWorksheetName());
+        return result;
     }
 
     @PutMapping("/api/tutor-connect/classroom/sessions/{id}/whiteboard")
@@ -60,11 +70,38 @@ public class TutorWhiteboardController {
         UserAccount u=account(p); TutorClassSession s=session(u,id); TutorWhiteboardState x=state(s);
         boolean tutor=u.getId().equals(s.getTutorUserId());
         if (!tutor && !x.isStudentWriteEnabled()) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"The teacher has not enabled student drawing.");
+        String expected=body.getOrDefault("expectedUpdatedAt","");
+        if (expected.isBlank() || !expected.equals(x.getUpdatedAt().toString()))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"The board changed in another participant window. Refresh the board before saving again.");
         String json=body.getOrDefault("boardJson","");
         if (json.length()>500_000) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,"Whiteboard content is too large.");
         if (!json.startsWith("{") || !json.endsWith("}")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid whiteboard data.");
-        x.setBoardJson(json); x.setUpdatedAt(Instant.now()); mongo.save(x);
-        return Map.of("saved",true,"updatedAt",x.getUpdatedAt().toString());
+        Instant now=Instant.now();
+        Query versionQuery=Query.query(Criteria.where("_id").is(s.getId()).and("updatedAt").is(x.getUpdatedAt()));
+        Update update=new Update().set("boardJson",json).set("updatedAt",now);
+        if (mongo.updateFirst(versionQuery,update,TutorWhiteboardState.class).getMatchedCount()==0)
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"The board changed in another participant window. Refresh the board before saving again.");
+        return Map.of("saved",true,"updatedAt",now.toString());
+    }
+
+    @PostMapping("/api/tutor-connect/classroom/sessions/{id}/whiteboard/worksheet")
+    @ResponseBody
+    public Map<String,Object> uploadWorksheet(@PathVariable String id, @RequestParam("file") MultipartFile file, Principal p) {
+        UserAccount u=account(p); TutorClassSession s=session(u,id);
+        if (!u.getId().equals(s.getTutorUserId())) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Only the assigned tutor can upload a worksheet.");
+        if (file==null || file.isEmpty() || file.getSize()>8L*1024*1024) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Select a PDF up to 8 MB.");
+        String name=file.getOriginalFilename()==null?"worksheet.pdf":file.getOriginalFilename();
+        if (!name.toLowerCase(java.util.Locale.ROOT).endsWith(".pdf") || !"application/pdf".equalsIgnoreCase(file.getContentType()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Only PDF worksheets are accepted.");
+        try {
+            Map<String,Object> uploaded=uploads.uploadDocument(file,"asmj-marketplace/tutor-connect/worksheets");
+            Object url=uploaded.get("secure_url");
+            if(url==null) throw new IllegalStateException("Upload did not return a secure URL.");
+            TutorWhiteboardState x=state(s); x.setWorksheetUrl(String.valueOf(url)); x.setWorksheetName(name); x.setUpdatedAt(Instant.now()); mongo.save(x);
+            return Map.of("worksheetUrl",x.getWorksheetUrl(),"worksheetName",x.getWorksheetName());
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,ex.getMessage());
+        }
     }
 
     @PostMapping("/api/tutor-connect/classroom/sessions/{id}/whiteboard/permissions")
