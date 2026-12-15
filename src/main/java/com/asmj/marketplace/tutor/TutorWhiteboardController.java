@@ -117,7 +117,7 @@ public class TutorWhiteboardController {
         TutorSavedLesson lesson=savedLessons.findById(lessonId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Saved lesson not found."));
         if(!u.getId().equals(lesson.getTutorUserId()) && !u.getId().equals(lesson.getParentUserId()))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,"You cannot access this saved lesson.");
-        return Map.of("id",lesson.getId(),"title",lesson.getTitle(),"boardJson",lesson.getBoardJson(),"savedAt",lesson.getSavedAt().toString());
+        return Map.of("id",lesson.getId(),"sessionId",lesson.getSessionId(),"title",lesson.getTitle(),"boardJson",lesson.getBoardJson(),"savedAt",lesson.getSavedAt().toString());
     }
 
     @PostMapping("/api/tutor-connect/classroom/sessions/{id}/whiteboard/worksheet")
