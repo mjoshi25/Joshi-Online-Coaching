@@ -47,7 +47,7 @@ public class TutorWhiteboardController {
     @GetMapping("/tutor-connect/classroom/sessions/{id}/whiteboard")
     public String page(@PathVariable String id, Principal p, Model model) {
         UserAccount u=account(p); TutorClassSession s=session(u,id);
-        model.addAttribute("session",s);
+        model.addAttribute("classSession",s);
         model.addAttribute("isTutor",u.getId().equals(s.getTutorUserId()));
         model.addAttribute("pageTitle","Classroom Whiteboard");
         return "tutor/whiteboard";
