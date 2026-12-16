@@ -51,13 +51,22 @@
           <div class="study-image-upload">
             <label>Add a picture of your question (optional)</label>
             <div class="study-image-actions">
-              <label class="study-image-action" for="cameraImage"><span aria-hidden="true">📷</span><strong>Take a photo</strong><small>Open your device camera</small></label>
-              <input id="cameraImage" name="cameraImage" type="file" accept="image/*" capture="environment" />
-              <label class="study-image-action" for="studyImage"><span aria-hidden="true">🖼️</span><strong>Choose an image</strong><small>Browse photos or files</small></label>
+              <button id="openStudyCamera" class="study-image-action" type="button"><span aria-hidden="true">📷</span><strong>Open camera</strong><small>Take a live photo here</small></button>
+              <label class="study-image-action" for="studyImage"><span aria-hidden="true">🖼️</span><strong>Choose an image</strong><small>Browse gallery or files</small></label>
               <input id="studyImage" name="studyImage" type="file" accept="image/jpeg,image/png,image/webp" />
             </div>
-            <small>On a phone or tablet, Take a photo requests camera capture. On desktop, browsers may show a file chooser instead. Choose an image opens your gallery or files. JPG, PNG or WebP; maximum 5 MB.</small>
+            <div id="studyCameraPanel" class="study-camera-panel" hidden>
+              <video id="studyCameraVideo" autoplay playsinline muted></video>
+              <canvas id="studyCameraCanvas" hidden></canvas>
+              <div class="study-camera-controls">
+                <button id="captureStudyPhoto" class="btn btn-primary" type="button">Capture photo</button>
+                <button id="closeStudyCamera" class="btn btn-outline-secondary" type="button">Close camera</button>
+              </div>
+            </div>
+            <small>Open camera uses the browser's live camera (not a file picker). Choose an image opens your gallery or files. Camera access requires HTTPS and permission. JPG, PNG or WebP; maximum 5 MB.</small>
+            <input id="cameraImage" name="cameraImage" type="file" accept="image/jpeg,image/png,image/webp" hidden />
             <span id="studyImageName" class="study-image-name" aria-live="polite"></span>
+            <span id="studyCameraError" class="study-camera-error" role="alert"></span>
           </div>
           <div class="study-form-footer"><small>Maximum 1,200 characters. Do not include passwords, phone numbers or other private information.</small><button type="submit" class="btn btn-primary study-ask-button">✨ Ask AI</button></div>
         </form>
@@ -94,18 +103,71 @@
     .tutor-study-privacy p{margin:5px 0 0;font-size:.9rem}
     .study-ask-card{margin-top:24px;padding:clamp(20px,3vw,30px);border:1px solid #e5e8f0;border-radius:18px;background:#fff;box-shadow:0 12px 32px rgba(22,38,65,.06)}
     .study-ask-heading{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:22px}.study-ask-kicker{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:#6b3b91}.study-ask-heading h2{margin:7px 0;font-size:1.55rem;font-weight:850;color:#192a42}.study-ask-heading p{margin:0;color:#687386}.study-ask-icon{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:15px;background:#f1eafa;color:#63258a;font-size:1.5rem}
-    .study-image-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.study-image-upload input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.study-image-action{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:112px;padding:14px;border:1.5px dashed #b9a6d0;border-radius:13px;background:#fbf8ff;text-align:center;cursor:pointer}.study-image-action span{font-size:1.55rem}.study-image-action strong{color:#38234e}.study-image-action small{color:#697487;font-weight:400}.study-image-action:focus-within,.study-image-action:hover{border-color:#70449a;background:#f4edfb}.study-image-name{display:block;margin-top:8px;color:#276444;font-weight:650}.study-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.study-ask-form label{display:block;margin:12px 0 7px;font-weight:750;color:#26354b}.study-ask-form select,.study-ask-form textarea{display:block;width:100%;padding:12px 13px;border:1px solid #d8dce5;border-radius:10px;background:#fff;color:#243247}.study-ask-form textarea{resize:vertical;min-height:120px}.study-form-footer{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:12px}.study-form-footer small{color:#738095;line-height:1.5}.study-ask-button{min-width:150px;padding:11px 20px;font-weight:750}.study-answer{padding:22px;border:1px solid #d9e8df;border-radius:15px;background:#f8fcf9}.study-answer-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.study-answer-top span:first-child{font-size:.7rem;letter-spacing:.12em;font-weight:850;color:#26734b}.study-answer-top h3{margin:5px 0 0;font-size:1.2rem;font-weight:800;color:#203a2d}.study-answer-for{padding:6px 10px;border-radius:999px;background:#e7f4eb;color:#286444;font-size:.8rem}.study-answer-body{margin-top:16px;color:#263b30;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}.study-answer-note{margin:18px 0 0;padding-top:12px;border-top:1px solid #dcebe1;color:#65776b;font-size:.85rem;line-height:1.55}
+    .study-image-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.study-image-upload input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.study-image-action{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:112px;padding:14px;border:1.5px dashed #b9a6d0;border-radius:13px;background:#fbf8ff;text-align:center;cursor:pointer}.study-image-action span{font-size:1.55rem}.study-image-action strong{color:#38234e}.study-image-action small{color:#697487;font-weight:400}.study-image-action:focus-within,.study-image-action:hover{border-color:#70449a;background:#f4edfb}.study-image-name{display:block;margin-top:8px;color:#276444;font-weight:650}.study-camera-panel{margin-top:14px;padding:12px;border:1px solid #d9dce5;border-radius:14px;background:#101827}.study-camera-panel video{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:9px;background:#05080d}.study-camera-controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.study-camera-error{display:block;margin-top:8px;color:#b42318;font-size:.9rem}.study-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.study-ask-form label{display:block;margin:12px 0 7px;font-weight:750;color:#26354b}.study-ask-form select,.study-ask-form textarea{display:block;width:100%;padding:12px 13px;border:1px solid #d8dce5;border-radius:10px;background:#fff;color:#243247}.study-ask-form textarea{resize:vertical;min-height:120px}.study-form-footer{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:12px}.study-form-footer small{color:#738095;line-height:1.5}.study-ask-button{min-width:150px;padding:11px 20px;font-weight:750}.study-answer{padding:22px;border:1px solid #d9e8df;border-radius:15px;background:#f8fcf9}.study-answer-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.study-answer-top span:first-child{font-size:.7rem;letter-spacing:.12em;font-weight:850;color:#26734b}.study-answer-top h3{margin:5px 0 0;font-size:1.2rem;font-weight:800;color:#203a2d}.study-answer-for{padding:6px 10px;border-radius:999px;background:#e7f4eb;color:#286444;font-size:.8rem}.study-answer-body{margin-top:16px;color:#263b30;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}.study-answer-note{margin:18px 0 0;padding-top:12px;border-top:1px solid #dcebe1;color:#65776b;font-size:.85rem;line-height:1.55}
     @media(max-width:850px){.tutor-study-features{grid-template-columns:repeat(2,minmax(0,1fr))}.tutor-study-next{align-items:flex-start;flex-direction:column}}
     @media(max-width:520px){.study-image-actions{grid-template-columns:1fr 1fr}.study-image-action{min-height:100px;padding:10px}.tutor-study-features{grid-template-columns:1fr}.tutor-study-actions{width:100%}.tutor-study-actions .btn{width:100%}.study-form-grid{grid-template-columns:1fr}.study-form-footer{align-items:stretch;flex-direction:column}.study-ask-button{width:100%}.study-answer-top{align-items:flex-start;flex-direction:column}}
   </style>
   <script>
     (function(){
-      const inputs=[document.getElementById('cameraImage'),document.getElementById('studyImage')];
+      const cameraInput=document.getElementById('cameraImage');
+      const galleryInput=document.getElementById('studyImage');
+      const openButton=document.getElementById('openStudyCamera');
+      const captureButton=document.getElementById('captureStudyPhoto');
+      const closeButton=document.getElementById('closeStudyCamera');
+      const panel=document.getElementById('studyCameraPanel');
+      const video=document.getElementById('studyCameraVideo');
+      const canvas=document.getElementById('studyCameraCanvas');
       const name=document.getElementById('studyImageName');
-      inputs.forEach(function(input){if(input && name){input.addEventListener('change',function(){
-        const file=input.files && input.files.length ? input.files[0] : null;
-        if(file){inputs.forEach(function(other){if(other!==input) other.value='';});name.textContent='Selected: '+file.name;}
-      });}});
+      const error=document.getElementById('studyCameraError');
+      let cameraStream=null;
+      function stopCamera(){
+        if(cameraStream){cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null;}
+        if(video) video.srcObject=null;
+        if(panel) panel.hidden=true;
+      }
+      function clearOtherInput(active){
+        if(active===galleryInput && cameraInput) cameraInput.value='';
+        if(active===cameraInput && galleryInput) galleryInput.value='';
+      }
+      if(openButton) openButton.addEventListener('click',async function(){
+        error.textContent='';
+        if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+          error.textContent='Live camera is unavailable. Open this page over HTTPS in a supported browser, or use Choose an image.';
+          return;
+        }
+        try{
+          stopCamera();
+          cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}}});
+          video.srcObject=cameraStream; panel.hidden=false; await video.play();
+        }catch(ex){
+          stopCamera();
+          error.textContent=ex && ex.name==='NotAllowedError'
+            ? 'Camera permission was denied. Allow camera access for this website in browser settings and try again.'
+            : 'Unable to open the camera. Check camera availability, close other apps using it, and confirm this page uses HTTPS.';
+        }
+      });
+      if(captureButton) captureButton.addEventListener('click',function(){
+        if(!video.videoWidth || !video.videoHeight){error.textContent='Camera is still starting. Please wait a moment.';return;}
+        canvas.width=video.videoWidth; canvas.height=video.videoHeight;
+        canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+        canvas.toBlob(function(blob){
+          if(!blob){error.textContent='Could not capture the photo. Please try again.';return;}
+          if(blob.size>5*1024*1024){error.textContent='Captured photo exceeds 5 MB. Please choose a smaller image.';return;}
+          try{
+            const file=new File([blob],'study-question.jpg',{type:'image/jpeg'});
+            const transfer=new DataTransfer(); transfer.items.add(file); cameraInput.files=transfer.files;
+            clearOtherInput(cameraInput); name.textContent='Camera photo captured: '+file.name;
+            error.textContent=''; stopCamera();
+          }catch(ex){error.textContent='This browser could not attach the captured photo. Please use Choose an image.';}
+        },'image/jpeg',0.88);
+      });
+      if(closeButton) closeButton.addEventListener('click',stopCamera);
+      [galleryInput,cameraInput].forEach(function(input){
+        if(input) input.addEventListener('change',function(){
+          if(input.files && input.files.length){clearOtherInput(input);name.textContent='Selected: '+input.files[0].name;error.textContent='';}
+        });
+      });
+      window.addEventListener('pagehide',stopCamera);
     })();
   </script>
 </section>
