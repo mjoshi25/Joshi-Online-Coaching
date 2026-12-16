@@ -58,7 +58,41 @@ public class MarketplaceShopSearchService {
             .anyMatch(b->{LocalDate s=b.getPickupDate(),e=b.getReturnDate()==null?s:b.getReturnDate();return s!=null&&e!=null&&!start.isAfter(e)&&!s.isAfter(end);});
     }
     static boolean isVehicleRequest(String request,String interpreted){String s=(safe(request)+" "+safe(interpreted)).toLowerCase(Locale.ROOT);return s.matches("(?s).*(\\b(vehicle|vehicles|car|cars|taxi|cab|suv|sedan|hatchback|bus|van|bike|motorcycle|rental|rent|rented|renting|hire|hiring)\\b).*" );}
-    private boolean matchesVehicle(RentalVehicle v,String terms){if(!StringUtils.hasText(terms))return true;String hay=String.join(" ",safe(v.getMakeModel()),safe(v.getVehicleCategory()),safe(v.getVehicleSubcategory()),safe(v.getDescription())).toLowerCase(Locale.ROOT);Set<String> tokens=java.util.Arrays.stream(terms.toLowerCase(Locale.ROOT).split("\\s+")).filter(t->t.length()>1).collect(Collectors.toSet());return tokens.isEmpty()||tokens.stream().allMatch(hay::contains);}
+    /**
+     * Matches natural-language vehicle requests against the actual listing fields.
+     * Generic words such as "vehicle" express rental intent, not a vehicle subtype,
+     * so they must not exclude otherwise eligible listings.
+     */
+    private boolean matchesVehicle(RentalVehicle v,String terms){
+        if(!StringUtils.hasText(terms))return true;
+        String hay=String.join(" ",safe(v.getMakeModel()),safe(v.getVehicleCategory()),
+            safe(v.getVehicleSubcategory()),safe(v.getDescription())).toLowerCase(Locale.ROOT);
+        Set<String> tokens=java.util.Arrays.stream(terms.toLowerCase(Locale.ROOT).split("\\s+"))
+            .map(t->t.replaceAll("[^\\p{L}\\p{N}-]",""))
+            .filter(t->t.length()>1)
+            .filter(t->!Set.of("vehicle","vehicles","automobile","automobiles","transport","transportation",
+                "need","want","looking","find","search","available","please","book","hire","rent","rental",
+                "for","the","a","an","me","i").contains(t))
+            .collect(Collectors.toSet());
+        // A generic vehicle request should show all eligible approved vehicle listings.
+        if(tokens.isEmpty())return true;
+        return tokens.stream().allMatch(token->{
+            Set<String> aliases=vehicleAliases(token);
+            return aliases.stream().anyMatch(hay::contains);
+        });
+    }
+    private Set<String> vehicleAliases(String token){
+        if(Set.of("car","cars","auto","automobile","automobiles","sedan","sedans","suv","suvs",
+            "hatchback","hatchbacks").contains(token))
+            return Set.of("car","cars","auto","automobile","automobiles","sedan","suv","hatchback","four wheeler");
+        if(Set.of("bike","bikes","motorbike","motorbikes","motorcycle","motorcycles","scooter",
+            "scooters","two-wheeler","two-wheelers").contains(token))
+            return Set.of("bike","motorbike","motorcycle","scooter","two wheeler","two-wheeler");
+        if(Set.of("taxi","cab","cabs").contains(token))return Set.of("taxi","cab");
+        if(Set.of("van","vans").contains(token))return Set.of("van","minivan");
+        if(Set.of("bus","buses").contains(token))return Set.of("bus","coach");
+        return Set.of(token);
+    }
     private boolean matchesText(Product p,String query){String hay=String.join(" ",safe(p.getName()),safe(p.getDescription()),safe(p.getCategoryName()),safe(p.getSubcategoryName())).toLowerCase(Locale.ROOT);return java.util.Arrays.stream(query.toLowerCase(Locale.ROOT).split("\\s+")).filter(t->t.length()>1).allMatch(hay::contains);}
     private int limit(){return Math.max(1,Math.min(properties.getMaxResults(),30));}
     private static String safe(String v){return v==null?"":v;} private boolean contains(String v,String q){return v!=null&&v.toLowerCase(Locale.ROOT).contains(q.toLowerCase(Locale.ROOT));}

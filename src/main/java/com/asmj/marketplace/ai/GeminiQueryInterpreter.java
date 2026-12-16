@@ -26,7 +26,7 @@ public class GeminiQueryInterpreter {
     }
     private SearchIntent interpretWithGemini(String input) throws Exception {
         String prompt = "Extract a structured search request as JSON only. Keys: module (PRODUCT or RENTAL), keywords, minPrice, maxPrice, category, seats, pickupDate, returnDate, location. " +
-            "Use module RENTAL for requests to rent/hire/lease cars, bikes, taxis, vans, buses or vehicles; otherwise PRODUCT. " +
+             "Use module RENTAL for requests to rent/hire/lease cars, bikes, taxis, vans, buses or vehicles; also classify generic requests such as need a vehicle or looking for transport as RENTAL. " +
             "Prices are numeric INR amounts or null. seats is an integer or null. Dates must be ISO yyyy-MM-dd or null; never guess a year/date. " +
             "location is a city/area explicitly mentioned or null. keywords must contain only item/vehicle type and descriptive terms, not dates, location, booking words or budget. " +
             "Do not invent listings or claim availability. Request: " + input.substring(0, Math.min(input.length(), properties.getMaxPromptChars()));
