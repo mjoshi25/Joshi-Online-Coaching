@@ -12,7 +12,7 @@
       <span class="tutor-study-eyebrow">ASMJ TUTOR CONNECT</span>
       <h1>Study smarter with AI Study Help</h1>
       <p>Get help understanding lessons, practise what you learn and continue your learning journey alongside your Tutor Connect classes.</p>
-      <span class="tutor-study-status">AI learning assistant – being introduced in stages</span>
+      <span class="tutor-study-status">Ask a question · Learn step by step</span>
     </div>
 
     <div th:if="${closed}" class="alert alert-info mt-4">Tutor Connect is temporarily unavailable. Please try again later.</div>
@@ -20,7 +20,7 @@
     <div th:unless="${closed}" class="tutor-study-content">
       <div class="tutor-study-intro">
         <h2>Your learning workspace</h2>
-        <p>Study Help will bring question answering, step-by-step explanations and practice activities into one place.</p>
+        <p>Ask a school question and get a simple, step-by-step explanation from the AI study assistant.</p>
       </div>
       <div class="tutor-study-features">
         <article class="tutor-study-feature"><span>💬</span><h3>Ask study questions</h3><p>Ask in everyday language and get explanations designed for learning.</p></article>
@@ -29,15 +29,35 @@
         <article class="tutor-study-feature"><span>📷</span><h3>Get help with a question</h3><p>Image-based homework and textbook question support is planned.</p></article>
       </div>
 
-      <div class="tutor-study-next">
-        <div><strong>Study Help is being built in phases</strong><p>The AI question-and-answer experience is not enabled yet. Your existing Tutor Connect classes and student profiles continue to work as usual.</p></div>
-        <div class="tutor-study-actions">
-          <a class="btn btn-primary" th:href="@{/tutor-connect/classroom}">Open my classroom</a>
-          <a class="btn btn-outline-primary" th:href="@{/tutor-connect/students}">Manage learners</a>
-          <a class="btn btn-outline-secondary" th:href="@{/tutor-connect/tutors}">Find a tutor</a>
+      <section class="study-ask-card" aria-labelledby="study-ask-title">
+        <div class="study-ask-heading"><div><span class="study-ask-kicker">YOUR AI STUDY ASSISTANT</span><h2 id="study-ask-title">What would you like to learn today?</h2><p>Choose a learner and subject, then type a question in your own words.</p></div><span class="study-ask-icon">✦</span></div>
+        <div th:if="${#lists.isEmpty(studentProfiles)}" class="alert alert-info">
+          Please create a learner profile and accept the parent/guardian consent before asking a study question.
+          <a th:href="@{/tutor-connect/students}" class="alert-link">Create a learner profile</a>.
         </div>
+        <form th:unless="${#lists.isEmpty(studentProfiles)}" th:action="@{/tutor-connect/study-help/ask}" method="post" class="study-ask-form">
+          <div class="study-form-grid">
+            <div><label for="studentProfileId">Who is learning?</label><select id="studentProfileId" name="studentProfileId" required>
+              <option value="">Select learner</option>
+              <option th:each="learner : ${studentProfiles}" th:value="${learner.id}" th:text="${learner.studentDisplayName + ' · ' + learner.grade}" th:selected="${learner.id == selectedStudentId}" th:disabled="${!learner.guardianConsent or learner.consentVersion != 'TUTOR-GUARDIAN-CONSENT-1.0'}"></option>
+            </select></div>
+            <div><label for="subject">Subject</label><select id="subject" name="subject" required>
+              <option value="">Choose subject</option>
+              <option th:each="item : ${ {'Mathematics','English','EVS','Science','Social Studies','Computer Studies','Other'} }" th:value="${item}" th:text="${item}" th:selected="${item == selectedSubject}"></option>
+            </select></div>
+          </div>
+          <label for="question">Your question</label>
+          <textarea id="question" name="question" rows="4" maxlength="1200" required placeholder="Example: Why does 1/2 equal 2/4? Please explain with an example." th:text="${question}"></textarea>
+          <div class="study-form-footer"><small>Maximum 1,200 characters. Do not include passwords, phone numbers or other private information.</small><button type="submit" class="btn btn-primary study-ask-button">✨ Ask AI</button></div>
+        </form>
+        <div th:if="${studyError}" class="alert alert-warning mt-3" role="alert" th:text="${studyError}"></div>
+        <article th:if="${answer}" class="study-answer mt-4" aria-live="polite"><div class="study-answer-top"><div><span>AI EXPLANATION</span><h3>Let's understand it together</h3></div><span class="study-answer-for" th:text="${'For ' + answeredFor}">For learner</span></div><div class="study-answer-body" th:text="${answer}"></div><p class="study-answer-note">Learning tip: Read the explanation together and ask the learner to explain the idea in their own words. AI answers can make mistakes; a parent or teacher should review important work.</p></article>
+      </section>
+      <div class="tutor-study-next">
+        <div><strong>More learning tools are coming in later phases</strong><p>Image questions, camera capture, practice quizzes and saved learning history will be added separately. This phase does not save AI conversations.</p></div>
+        <div class="tutor-study-actions"><a class="btn btn-outline-primary" th:href="@{/tutor-connect/classroom}">Open my classroom</a><a class="btn btn-outline-primary" th:href="@{/tutor-connect/students}">Manage learners</a></div>
       </div>
-      <div class="tutor-study-privacy"><strong>Learning privacy</strong><p>Study Help will follow Tutor Connect account permissions and child-safety requirements. Parent/guardian oversight and protected learning history will be part of the implementation before AI conversations are enabled.</p></div>
+      <div class="tutor-study-privacy"><strong>Learning privacy</strong><p>Only the signed-in parent/guardian can use learner profiles linked to their account. Questions are sent to Gemini to generate an answer and are not stored as learning history in this phase. A parent or guardian should supervise use and review answers.</p></div>
     </div>
   </main>
   <style>
@@ -61,8 +81,11 @@
     .tutor-study-actions{display:flex;flex-wrap:wrap;gap:9px}
     .tutor-study-privacy{margin-top:18px;padding:18px 20px;border-left:4px solid #7c55a5;background:#faf8fc;border-radius:8px}
     .tutor-study-privacy p{margin:5px 0 0;font-size:.9rem}
+    .study-ask-card{margin-top:24px;padding:clamp(20px,3vw,30px);border:1px solid #e5e8f0;border-radius:18px;background:#fff;box-shadow:0 12px 32px rgba(22,38,65,.06)}
+    .study-ask-heading{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:22px}.study-ask-kicker{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:#6b3b91}.study-ask-heading h2{margin:7px 0;font-size:1.55rem;font-weight:850;color:#192a42}.study-ask-heading p{margin:0;color:#687386}.study-ask-icon{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:15px;background:#f1eafa;color:#63258a;font-size:1.5rem}
+    .study-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.study-ask-form label{display:block;margin:12px 0 7px;font-weight:750;color:#26354b}.study-ask-form select,.study-ask-form textarea{display:block;width:100%;padding:12px 13px;border:1px solid #d8dce5;border-radius:10px;background:#fff;color:#243247}.study-ask-form textarea{resize:vertical;min-height:120px}.study-form-footer{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:12px}.study-form-footer small{color:#738095;line-height:1.5}.study-ask-button{min-width:150px;padding:11px 20px;font-weight:750}.study-answer{padding:22px;border:1px solid #d9e8df;border-radius:15px;background:#f8fcf9}.study-answer-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.study-answer-top span:first-child{font-size:.7rem;letter-spacing:.12em;font-weight:850;color:#26734b}.study-answer-top h3{margin:5px 0 0;font-size:1.2rem;font-weight:800;color:#203a2d}.study-answer-for{padding:6px 10px;border-radius:999px;background:#e7f4eb;color:#286444;font-size:.8rem}.study-answer-body{margin-top:16px;color:#263b30;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}.study-answer-note{margin:18px 0 0;padding-top:12px;border-top:1px solid #dcebe1;color:#65776b;font-size:.85rem;line-height:1.55}
     @media(max-width:850px){.tutor-study-features{grid-template-columns:repeat(2,minmax(0,1fr))}.tutor-study-next{align-items:flex-start;flex-direction:column}}
-    @media(max-width:520px){.tutor-study-features{grid-template-columns:1fr}.tutor-study-actions{width:100%}.tutor-study-actions .btn{width:100%}}
+    @media(max-width:520px){.tutor-study-features{grid-template-columns:1fr}.tutor-study-actions{width:100%}.tutor-study-actions .btn{width:100%}.study-form-grid{grid-template-columns:1fr}.study-form-footer{align-items:stretch;flex-direction:column}.study-ask-button{width:100%}.study-answer-top{align-items:flex-start;flex-direction:column}}
   </style>
 </section>
 </div>

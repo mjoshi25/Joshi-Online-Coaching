@@ -11,14 +11,32 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class TutorConnectPortalController {
-    private final UserAccountRepository users; private final TutorStudentService students; private final TutorStudentProfileRepository studentProfiles; private final TutorDiscoveryService discovery; private final TutorConnectSettingsService settings;
-    public TutorConnectPortalController(UserAccountRepository users,TutorStudentService students,TutorStudentProfileRepository studentProfiles,TutorDiscoveryService discovery,TutorConnectSettingsService settings){this.users=users;this.students=students;this.studentProfiles=studentProfiles;this.discovery=discovery;this.settings=settings;}
+    private final UserAccountRepository users; private final TutorStudentService students; private final TutorStudentProfileRepository studentProfiles; private final TutorDiscoveryService discovery; private final TutorConnectSettingsService settings; private final TutorStudyHelpService studyHelp;
+    public TutorConnectPortalController(UserAccountRepository users,TutorStudentService students,TutorStudentProfileRepository studentProfiles,TutorDiscoveryService discovery,TutorConnectSettingsService settings,TutorStudyHelpService studyHelp){this.users=users;this.students=students;this.studentProfiles=studentProfiles;this.discovery=discovery;this.settings=settings;this.studyHelp=studyHelp;}
     private UserAccount account(Principal p){return users.findByEmailIgnoreCase(p.getName()).orElseThrow();}
     private UserAccount customer(Principal p){UserAccount u=account(p);if(u.getRole()!=Role.ROLE_CUSTOMER)throw new IllegalStateException("Please sign in with a customer/parent account to manage student profiles.");return u;}
     @GetMapping("/tutor-connect/study-help") public String studyHelp(Principal p,Model m){
         if(!settings.get().isEnabled()){m.addAttribute("closed",true);return "tutor/study-help";}
         UserAccount u=customer(p);
         m.addAttribute("studentProfiles",students.list(u));
+        m.addAttribute("studyHelpEnabled", true);
+        return "tutor/study-help";
+    }
+    @PostMapping("/tutor-connect/study-help/ask") public String askStudyQuestion(@RequestParam String studentProfileId,@RequestParam String subject,@RequestParam String question,Principal p,Model m){
+        UserAccount guardian=customer(p);
+        if(!settings.get().isEnabled()){m.addAttribute("closed",true);return "tutor/study-help";}
+        m.addAttribute("studentProfiles",students.list(guardian));
+        m.addAttribute("studyHelpEnabled",true);
+        m.addAttribute("selectedStudentId",studentProfileId);
+        m.addAttribute("selectedSubject",subject);
+        m.addAttribute("question",question);
+        try {
+            TutorStudentProfile learner=studentProfiles.findById(studentProfileId)
+                .filter(x->guardian.getId().equals(x.getGuardianUserId()) && x.isGuardianConsent() && TutorStudentService.CONSENT_VERSION.equals(x.getConsentVersion()))
+                .orElseThrow(()->new IllegalArgumentException("Choose a learner profile with current parent/guardian consent."));
+            m.addAttribute("answer",studyHelp.answer(learner,subject,question));
+            m.addAttribute("answeredFor",learner.getStudentDisplayName());
+        } catch(RuntimeException ex) { m.addAttribute("studyError",ex.getMessage()); }
         return "tutor/study-help";
     }
     @GetMapping("/tutor-connect/students") public String students(Principal p,Model m){if(!settings.get().isEnabled()){m.addAttribute("closed",true);return "tutor/students";}UserAccount u=customer(p);m.addAttribute("students",students.list(u));m.addAttribute("student",new TutorStudentProfile());m.addAttribute("editing",false);m.addAttribute("consentVersion",TutorStudentService.CONSENT_VERSION);return "tutor/students";}
