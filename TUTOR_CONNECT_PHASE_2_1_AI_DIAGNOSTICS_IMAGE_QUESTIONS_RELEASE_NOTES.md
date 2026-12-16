@@ -20,3 +20,4 @@ Expected environment variables:
 
 ## Testing
 ZIP integrity and source/static checks performed. Maven compilation and live Gemini image/text requests were not run in this environment. After deployment, test a text-only question, a clear textbook image, an unsupported image type, an image over 5 MB, and inspect Render logs for any returned Gemini HTTP status.
+\n\nPhase 2.2 correction: default Gemini model updated to gemini-3.5-flash-lite following the provider's HTTP 404 notice. Image UI now presents separate Take a photo (camera capture) and Choose an image (gallery/file picker) actions; backend accepts either upload field and sends image data to Gemini.\n

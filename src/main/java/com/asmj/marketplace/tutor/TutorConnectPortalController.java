@@ -22,7 +22,7 @@ public class TutorConnectPortalController {
         m.addAttribute("studyHelpEnabled", true);
         return "tutor/study-help";
     }
-    @PostMapping("/tutor-connect/study-help/ask") public String askStudyQuestion(@RequestParam String studentProfileId,@RequestParam String subject,@RequestParam(value="question",required=false,defaultValue="") String question,@RequestParam(value="studyImage",required=false) org.springframework.web.multipart.MultipartFile studyImage,Principal p,Model m){
+    @PostMapping("/tutor-connect/study-help/ask") public String askStudyQuestion(@RequestParam String studentProfileId,@RequestParam String subject,@RequestParam(value="question",required=false,defaultValue="") String question,@RequestParam(value="studyImage",required=false) org.springframework.web.multipart.MultipartFile studyImage,@RequestParam(value="cameraImage",required=false) org.springframework.web.multipart.MultipartFile cameraImage,Principal p,Model m){
         UserAccount guardian=customer(p);
         if(!settings.get().isEnabled()){m.addAttribute("closed",true);return "tutor/study-help";}
         m.addAttribute("studentProfiles",students.list(guardian));
@@ -34,9 +34,11 @@ public class TutorConnectPortalController {
             TutorStudentProfile learner=studentProfiles.findById(studentProfileId)
                 .filter(x->guardian.getId().equals(x.getGuardianUserId()) && x.isGuardianConsent() && TutorStudentService.CONSENT_VERSION.equals(x.getConsentVersion()))
                 .orElseThrow(()->new IllegalArgumentException("Choose a learner profile with current parent/guardian consent."));
-            if (studyImage != null && !studyImage.isEmpty()) {
-                m.addAttribute("answer",studyHelp.answer(learner,subject,question,studyImage.getBytes(),studyImage.getContentType()));
-                m.addAttribute("uploadedImageName",studyImage.getOriginalFilename());
+            org.springframework.web.multipart.MultipartFile selectedImage =
+                (cameraImage != null && !cameraImage.isEmpty()) ? cameraImage : studyImage;
+            if (selectedImage != null && !selectedImage.isEmpty()) {
+                m.addAttribute("answer",studyHelp.answer(learner,subject,question,selectedImage.getBytes(),selectedImage.getContentType()));
+                m.addAttribute("uploadedImageName",selectedImage.getOriginalFilename());
             } else {
                 m.addAttribute("answer",studyHelp.answer(learner,subject,question));
             }

@@ -64,7 +64,15 @@ public class TutorStudyHelpService {
                 .uri("/models/{model}:generateContent?key={key}", properties.getModel(), properties.getApiKey())
                 .body(body).retrieve().body(String.class);
             JsonNode response = mapper.readTree(raw);
-            String result = response.path("candidates").path(0).path("content").path("parts").path(0).path("text").asText("").trim();
+            StringBuilder answerText = new StringBuilder();
+            for (JsonNode part : response.path("candidates").path(0).path("content").path("parts")) {
+                String textPart = part.path("text").asText("");
+                if (StringUtils.hasText(textPart)) {
+                    if (answerText.length() > 0) answerText.append("\\n");
+                    answerText.append(textPart.trim());
+                }
+            }
+            String result = answerText.toString().trim();
             if (!StringUtils.hasText(result)) {
                 String reason = response.path("promptFeedback").path("blockReason").asText("");
                 if (StringUtils.hasText(reason)) throw new IllegalStateException("This question or image could not be processed safely. Please try a different learning question.");
@@ -105,7 +113,7 @@ public class TutorStudyHelpService {
     }
 
     private String userMessage(int status, HttpStatusCode ignored) {
-        if (status == 400 || status == 404) return "The configured Gemini model or request was rejected. Please ask the site administrator to verify the Gemini model setting.";
+        if (status == 400 || status == 404) return "The configured Gemini model or request is unavailable. Please ask the site administrator to update the Gemini model setting (recommended: gemini-3.5-flash-lite).";
         if (status == 401 || status == 403) return "Gemini authentication failed. Please ask the site administrator to verify the API key and API access.";
         if (status == 429) return "The AI service is temporarily busy or its usage limit has been reached. Please try again later.";
         if (status >= 500) return "The Gemini AI service is temporarily unavailable. Please try again shortly.";
