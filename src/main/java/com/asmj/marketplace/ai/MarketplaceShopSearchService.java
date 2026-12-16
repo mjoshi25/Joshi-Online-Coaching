@@ -38,7 +38,7 @@ public class MarketplaceShopSearchService {
         return new ShopSearchResponse(msg,intent.keywords(),result,List.of(),"PRODUCT",intent.aiAssisted(),follow,null);
     }
     private ShopSearchResponse searchVehicles(GeminiQueryInterpreter.SearchIntent intent) {
-        String terms=intent.keywords(); LocalDate from=intent.pickupDate(),to=intent.returnDate()==null?from:intent.returnDate();
+        String terms=removeVehicleLocation(intent.keywords(),intent.location()); LocalDate from=intent.pickupDate(),to=intent.returnDate()==null?from:intent.returnDate();
         List<ShopSearchResponse.VehicleResult> result=vehicles.findByStatusOrderByCreatedAtDesc("APPROVED").stream()
             .filter(RentalVehicle::isEligible)
             .filter(v->matchesVehicle(v,terms))
@@ -74,6 +74,17 @@ public class MarketplaceShopSearchService {
             Set<String> aliases=vehicleAliases(token);
             return aliases.stream().anyMatch(hay::contains);
         });
+    }
+    static String removeVehicleLocation(String terms,String location){
+        if(!StringUtils.hasText(terms))return "";
+        String cleaned=terms;
+        if(StringUtils.hasText(location)){
+            cleaned=cleaned.replaceAll("(?i)\\b"+java.util.regex.Pattern.quote(location.trim())+"\\b"," ");
+        }
+        // A city can occasionally leak into Gemini's keywords even when the location
+        // field is populated incorrectly or omitted. Remove a trailing destination phrase.
+        cleaned=cleaned.replaceAll("(?i)\\b(?:to|in|near|around)\\s+[\\p{L}][\\p{L} .'-]{1,45}$"," ");
+        return cleaned.replaceAll("\\s+"," ").trim();
     }
     static Set<String> vehicleSearchTerms(String terms){
         if(!StringUtils.hasText(terms))return Set.of();

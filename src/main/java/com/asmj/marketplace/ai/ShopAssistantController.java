@@ -16,6 +16,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 public class ShopAssistantController {
     private final MarketplaceShopSearchService search;
     public ShopAssistantController(MarketplaceShopSearchService search){this.search=search;}
-    @GetMapping("/ai/shop-assistant") public String page(Model model){model.addAttribute("pageTitle","ASMJ Shoppe AI Shopping Assistant");return "ai/shop-assistant";}
+    @GetMapping("/ai/shop-assistant") public String page(){return "redirect:/products";}
     @PostMapping("/api/ai/shop-search") @ResponseBody public ResponseEntity<ShopSearchResponse> search(@Valid @RequestBody ShopSearchRequest request){return ResponseEntity.ok(search.search(request.message()));}
 }

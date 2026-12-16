@@ -27,6 +27,15 @@ class MarketplaceShopSearchIntentTest {
         assertEquals(java.util.Set.of("suv"), MarketplaceShopSearchService.vehicleSearchTerms("help me find an SUV"));
     }
 
+    @Test void removesDestinationCityFromVehicleMatchingKeywords() {
+        assertEquals("help me find a vehicle", MarketplaceShopSearchService.removeVehicleLocation(
+            "help me find a vehicle to bangalore", ""));
+        assertEquals("help me find a vehicle", MarketplaceShopSearchService.removeVehicleLocation(
+            "help me find a vehicle bangalore", "Bangalore"));
+        assertTrue(MarketplaceShopSearchService.vehicleSearchTerms(
+            MarketplaceShopSearchService.removeVehicleLocation("help me find a vehicle to bangalore", "")).isEmpty());
+    }
+
     @Test void keepsOrdinaryShoppingRequestsOnProductSearch() {
         assertFalse(MarketplaceShopSearchService.isVehicleRequest("red shirt under 800", "red shirt"));
         assertFalse(MarketplaceShopSearchService.isVehicleRequest("mobile phone", "mobile phone"));

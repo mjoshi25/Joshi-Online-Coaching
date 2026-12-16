@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>AI Study Help | Tutor Connect</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: layout(~{::section})}">
+<section>
+  <main class="container py-4 tutor-study-page">
+    <div class="tutor-study-hero">
+      <span class="tutor-study-eyebrow">ASMJ TUTOR CONNECT</span>
+      <h1>Study smarter with AI Study Help</h1>
+      <p>Get help understanding lessons, practise what you learn and continue your learning journey alongside your Tutor Connect classes.</p>
+      <span class="tutor-study-status">AI learning assistant – being introduced in stages</span>
+    </div>
+
+    <div th:if="${closed}" class="alert alert-info mt-4">Tutor Connect is temporarily unavailable. Please try again later.</div>
+
+    <div th:unless="${closed}" class="tutor-study-content">
+      <div class="tutor-study-intro">
+        <h2>Your learning workspace</h2>
+        <p>Study Help will bring question answering, step-by-step explanations and practice activities into one place.</p>
+      </div>
+      <div class="tutor-study-features">
+        <article class="tutor-study-feature"><span>💬</span><h3>Ask study questions</h3><p>Ask in everyday language and get explanations designed for learning.</p></article>
+        <article class="tutor-study-feature"><span>📖</span><h3>Understand topics</h3><p>Break difficult concepts into clear, manageable steps.</p></article>
+        <article class="tutor-study-feature"><span>📝</span><h3>Practise and revise</h3><p>Work towards practice questions, quizzes and revision activities.</p></article>
+        <article class="tutor-study-feature"><span>📷</span><h3>Get help with a question</h3><p>Image-based homework and textbook question support is planned.</p></article>
+      </div>
+
+      <div class="tutor-study-next">
+        <div><strong>Study Help is being built in phases</strong><p>The AI question-and-answer experience is not enabled yet. Your existing Tutor Connect classes and student profiles continue to work as usual.</p></div>
+        <div class="tutor-study-actions">
+          <a class="btn btn-primary" th:href="@{/tutor-connect/classroom}">Open my classroom</a>
+          <a class="btn btn-outline-primary" th:href="@{/tutor-connect/students}">Manage learners</a>
+          <a class="btn btn-outline-secondary" th:href="@{/tutor-connect/tutors}">Find a tutor</a>
+        </div>
+      </div>
+      <div class="tutor-study-privacy"><strong>Learning privacy</strong><p>Study Help will follow Tutor Connect account permissions and child-safety requirements. Parent/guardian oversight and protected learning history will be part of the implementation before AI conversations are enabled.</p></div>
+    </div>
+  </main>
+  <style>
+    .tutor-study-page{max-width:1120px}
+    .tutor-study-hero{padding:clamp(28px,5vw,56px);border-radius:24px;background:linear-gradient(120deg,#142d4b,#176b80);color:#fff;box-shadow:0 16px 42px rgba(18,48,78,.16)}
+    .tutor-study-eyebrow{display:inline-block;margin-bottom:14px;font-size:.75rem;font-weight:800;letter-spacing:.13em;color:#ffd39a}
+    .tutor-study-hero h1{max-width:760px;font-size:clamp(2rem,4.5vw,3.2rem);font-weight:850;letter-spacing:-.04em}
+    .tutor-study-hero p{max-width:720px;color:#e2edf5;font-size:1.05rem;line-height:1.65}
+    .tutor-study-status{display:inline-block;margin-top:10px;padding:8px 13px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(255,255,255,.1);font-size:.82rem}
+    .tutor-study-content{margin-top:28px;padding:clamp(20px,3vw,32px);border:1px solid #e7e8ef;border-radius:20px;background:#fff}
+    .tutor-study-intro h2{font-size:1.5rem;font-weight:800;color:#192a42}
+    .tutor-study-intro p,.tutor-study-feature p,.tutor-study-next p,.tutor-study-privacy p{color:#687386;line-height:1.6}
+    .tutor-study-features{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}
+    .tutor-study-feature{padding:20px;border:1px solid #e8e9f0;border-radius:16px;background:#fbfbfd}
+    .tutor-study-feature>span{display:grid;place-items:center;width:46px;height:46px;margin-bottom:13px;border-radius:14px;background:#f0eafa;font-size:1.45rem}
+    .tutor-study-feature h3{font-size:1rem;font-weight:750;color:#202b40}
+    .tutor-study-feature p{margin:0;font-size:.88rem}
+    .tutor-study-next{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px;border-radius:16px;background:#f4f7fb}
+    .tutor-study-next strong,.tutor-study-privacy strong{color:#1d2b43}
+    .tutor-study-next p{margin:7px 0 0;max-width:620px}
+    .tutor-study-actions{display:flex;flex-wrap:wrap;gap:9px}
+    .tutor-study-privacy{margin-top:18px;padding:18px 20px;border-left:4px solid #7c55a5;background:#faf8fc;border-radius:8px}
+    .tutor-study-privacy p{margin:5px 0 0;font-size:.9rem}
+    @media(max-width:850px){.tutor-study-features{grid-template-columns:repeat(2,minmax(0,1fr))}.tutor-study-next{align-items:flex-start;flex-direction:column}}
+    @media(max-width:520px){.tutor-study-features{grid-template-columns:1fr}.tutor-study-actions{width:100%}.tutor-study-actions .btn{width:100%}}
+  </style>
+</section>
+</div>
+</body>
+</html>

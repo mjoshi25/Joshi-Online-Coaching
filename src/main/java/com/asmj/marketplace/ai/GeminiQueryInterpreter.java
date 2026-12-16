@@ -43,13 +43,13 @@ public class GeminiQueryInterpreter {
         BigDecimal max=null; if(price.find()) try {max=new BigDecimal(price.group(1).replace(",",""));}catch(Exception ignored){}
         Matcher seats=Pattern.compile("(?i)(\\d{1,2})\\s*[- ]?seater|(?:for|upto|up to)\\s*(\\d{1,2})\\s*(?:people|passengers|persons)").matcher(raw);
         Integer seatCount=null; if(seats.find()) try {seatCount=Integer.valueOf(seats.group(1)!=null?seats.group(1):seats.group(2));}catch(Exception ignored){}
-        Matcher location=Pattern.compile("(?i)\\b(?:in|near|around)\\s+([A-Za-z][A-Za-z .'-]{1,45}?)(?=\\s+(?:for|under|below|from|on|starting|pickup|return)\\b|[,.;]|$)").matcher(raw);
+        Matcher location=Pattern.compile("(?i)\\b(?:in|near|around|to)\\s+(?!travel\\b|travelling\\b|traveling\\b|go\\b|going\\b)([A-Za-z][A-Za-z .'-]{1,45}?)(?=\\s+(?:for|under|below|from|on|starting|pickup|return)\\b|[,.;]|$)").matcher(raw);
         String city=location.find()?location.group(1).trim():"";
         Matcher dates=Pattern.compile("\\b(20\\d{2}-\\d{2}-\\d{2})\\b").matcher(raw); LocalDate pickup=null,ret=null;
         try {if(dates.find()){pickup=LocalDate.parse(dates.group(1)); if(dates.find())ret=LocalDate.parse(dates.group(1));}}catch(DateTimeParseException ignored){}
         String keywords=raw.replaceAll("(?i)(under|below|less than|upto|up to|budget(?: of)?|within)\\s*₹?\\s*[0-9,]+(?:\\.[0-9]{1,2})?", " ")
             .replaceAll("(?i)\\b(\\d{1,2})\\s*[- ]?seater\\b|\\b(for|upto|up to)\\s*\\d{1,2}\\s*(people|passengers|persons)\\b", " ")
-            .replaceAll("(?i)\\b(?:in|near|around)\\s+[A-Za-z][A-Za-z .'-]{1,45}(?=\\s+(?:for|under|below|from|on|starting|pickup|return)\\b|[,.;]|$)", " ")
+            .replaceAll("(?i)\\b(?:in|near|around|to)\\s+(?!travel\\b|travelling\\b|traveling\\b|go\\b|going\\b)[A-Za-z][A-Za-z .'-]{1,45}(?=\\s+(?:for|under|below|from|on|starting|pickup|return)\\b|[,.;]|$)", " ")
             .replaceAll("\\b20\\d{2}-\\d{2}-\\d{2}\\b", " ")
             .replaceAll("(?i)\\b(show me|assist me|assist|assistance|help me|help|support|guide me|guidance|find|search|looking for|please|want|need|available|availability|for rent|rent|rental|hire|book|a|an|the|in|on|about|regarding|near|around)\\b", " ")
             .replaceAll("[^\\p{L}\\p{N} ]"," ").replaceAll("\\s+"," ").trim();

@@ -26,7 +26,8 @@
   <nav class="market-quick-links" aria-label="Primary shopping destinations">
     <a th:href="@{/products}"><span>🛍️</span><b>Shop products</b><small>Explore the catalogue</small></a>
     <a th:href="@{/shops}"><span>🏬</span><b>Discover shops</b><small>Meet participating sellers</small></a>
-    <a class="ai-search-quick-link" th:href="@{/ai/shop-assistant}"><span>✨</span><b>AI marketplace search</b><small>Describe what you need</small></a>
+    <a sec:authorize="hasRole('CUSTOMER')" class="ai-search-quick-link" th:href="@{/tutor-connect/study-help}"><span>📚</span><b>Study Help</b><small>Learn with Tutor Connect</small></a>
+    <a sec:authorize="isAnonymous()" class="ai-search-quick-link" th:href="@{/tutor-connect/tutors}"><span>🎓</span><b>Find a tutor</b><small>Explore Tutor Connect</small></a>
   </nav>
   <div th:replace="~{advertising/slots :: banners(${adsByPlacement['HOME_HERO']})}"></div>
   <div th:replace="~{advertising/slots :: banners(${adsByPlacement['HOME_CARD']})}"></div>
