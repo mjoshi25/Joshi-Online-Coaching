@@ -35,13 +35,34 @@ public class ProductController {
 
     private boolean requireApproval(){ return parameters.getBoolean("products.require-approval", true); }
 
-    @GetMapping("/products") public String publicProducts(@RequestParam(required=false) String categoryId,@RequestParam(required=false) String subcategoryName,@RequestParam(required=false) String q,Model model){
+    @GetMapping("/products") public String publicProducts(@RequestParam(required=false) String categoryId,@RequestParam(required=false) String subcategoryName,@RequestParam(required=false) String category,@RequestParam(required=false) String q,Model model){
         java.util.List<Product> visible=products.findByStatusOrderByCreatedAtDesc(ProductStatus.ACTIVE);
         if(categoryId!=null&&!categoryId.isBlank())visible=visible.stream().filter(p->categoryId.equals(p.getCategoryId())).toList();
+        if(category!=null&&!category.isBlank()){
+            java.util.Set<String> terms=productCategoryTerms(category);
+            visible=visible.stream().filter(p->matchesProductCategory(p,terms)).toList();
+        }
         if(subcategoryName!=null&&!subcategoryName.isBlank())visible=visible.stream().filter(p->subcategoryName.equals(p.getSubcategoryName())).toList();
         if(q!=null&&!q.isBlank()){String term=q.trim().toLowerCase();visible=visible.stream().filter(p->(p.getName()!=null&&p.getName().toLowerCase().contains(term))||(p.getDescription()!=null&&p.getDescription().toLowerCase().contains(term))).toList();}
-        model.addAttribute("products",visible);model.addAttribute("categories",categories.findByActiveTrueOrderByNameAsc());model.addAttribute("selectedCategory",categoryId==null?"":categoryId);model.addAttribute("selectedSubcategory",subcategoryName==null?"":subcategoryName);model.addAttribute("searchTerm",q==null?"":q);return "product/catalog";
+        model.addAttribute("products",visible);model.addAttribute("categories",categories.findByActiveTrueOrderByNameAsc());model.addAttribute("selectedCategory",categoryId==null?"":categoryId);model.addAttribute("selectedCategoryKey",category==null?"":category);model.addAttribute("selectedSubcategory",subcategoryName==null?"":subcategoryName);model.addAttribute("searchTerm",q==null?"":q);return "product/catalog";
     }
+    private java.util.Set<String> productCategoryTerms(String key){
+        String k=key.trim().toLowerCase(java.util.Locale.ROOT);
+        return switch(k){
+            case "daily-essentials" -> java.util.Set.of("grocery","groceries","food","daily essentials","essentials","household","personal care");
+            case "electronics" -> java.util.Set.of("electronics","electronic","mobile","mobiles","computer","computers","accessories","gadgets");
+            case "fashion" -> java.util.Set.of("fashion","clothing","apparel","men","women","kids","footwear","shoes");
+            case "home-kitchen" -> java.util.Set.of("home","kitchen","furniture","decor","appliance","appliances","household");
+            case "stationery" -> java.util.Set.of("stationery","books","notebooks","office","school","education supplies");
+            default -> java.util.Set.of(k.replace('-',' '));
+        };
+    }
+    private boolean matchesProductCategory(com.asmj.marketplace.product.Product p,java.util.Set<String> terms){
+        String fields=String.join(" ",java.util.Objects.toString(p.getCategoryName(),""),java.util.Objects.toString(p.getSubcategoryName(),""),
+                java.util.Objects.toString(p.getName(),""),java.util.Objects.toString(p.getDescription(),"")).toLowerCase(java.util.Locale.ROOT);
+        return terms.stream().anyMatch(fields::contains);
+    }
+
     @GetMapping("/vendor/products") public String vendorProducts(Principal principal,Model model){UserAccount u=users.findByEmailIgnoreCase(principal.getName()).orElseThrow();model.addAttribute("products",products.findByVendorUserIdOrderByCreatedAtDesc(u.getId()));return "vendor/products";}
     @GetMapping("/vendor/products/new") public String newProduct(Model model, Principal principal){
         model.addAttribute("product",new Product()); model.addAttribute("categories",categories.findByActiveTrueOrderByNameAsc());

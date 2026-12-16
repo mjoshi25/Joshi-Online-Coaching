@@ -33,11 +33,11 @@
   <section class="shop-home-section" aria-labelledby="shop-home-categories">
     <div class="shop-home-heading"><div><div class="eyebrow">START EXPLORING</div><h2 id="shop-home-categories">Shop by interest</h2><p>Discover everyday shopping and the wider ASMJ Shoppe marketplace.</p></div><a class="home-text-link" th:href="@{/products}">Browse all products →</a></div>
     <div class="shop-category-strip">
-      <a th:href="@{/products}"><span>🥬</span><b>Daily essentials</b><small>Everyday shopping</small></a>
-      <a th:href="@{/products}"><span>📱</span><b>Electronics</b><small>Useful technology</small></a>
-      <a th:href="@{/products}"><span>👕</span><b>Fashion</b><small>Style and lifestyle</small></a>
-      <a th:href="@{/products}"><span>🏠</span><b>Home &amp; kitchen</b><small>For your home</small></a>
-      <a th:href="@{/products}"><span>📚</span><b>Stationery</b><small>Study and office</small></a>
+      <a th:href="@{/products(category='daily-essentials')}"><span>🥬</span><b>Daily essentials</b><small>Everyday shopping</small></a>
+      <a th:href="@{/products(category='electronics')}"><span>📱</span><b>Electronics</b><small>Useful technology</small></a>
+      <a th:href="@{/products(category='fashion')}"><span>👕</span><b>Fashion</b><small>Style and lifestyle</small></a>
+      <a th:href="@{/products(category='home-kitchen')}"><span>🏠</span><b>Home &amp; kitchen</b><small>For your home</small></a>
+      <a th:href="@{/products(category='stationery')}"><span>📚</span><b>Stationery</b><small>Study and office</small></a>
 
     </div>
   </section>
