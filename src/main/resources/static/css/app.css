@@ -1023,3 +1023,43 @@ form label,.form-label{color:#34445d;font-size:13px;font-weight:750}input:not([t
 @media (prefers-reduced-motion: reduce) {
   .auth-orbit { animation: none !important; }
 }
+
+
+/* Phase 2 — unified dashboard foundation */
+.dashboard-page{background:#f5f7fb}
+.dashboard-page .dashboard-wrap{max-width:1240px}
+.dashboard-page .dashboard-welcome{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:clamp(22px,4vw,38px);border:1px solid #e7ecf5;border-radius:22px;background:linear-gradient(115deg,#fff 0%,#f0f4fc 100%);box-shadow:0 12px 36px rgba(26,48,87,.055)}
+.dashboard-page .dashboard-welcome h1{margin:9px 0 6px;font-size:clamp(30px,4vw,43px);letter-spacing:-1.5px;color:#172b4d}
+.dashboard-page .dashboard-welcome-mark{display:grid;place-items:center;flex:0 0 62px;width:62px;height:62px;border-radius:19px;background:linear-gradient(145deg,#315fba,#17345f);color:#fff;font-size:29px;font-weight:900;box-shadow:0 10px 22px #244b872b}
+.workspace-command-bar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:20px 0 12px;padding:17px 20px;border:1px solid #e6ebf4;border-radius:15px;background:#fff}
+.workspace-command-copy{min-width:0}.workspace-command-copy p{margin:7px 0 0;color:#718098;font-size:13px;line-height:1.5}
+.workspace-role-chip{display:inline-flex;padding:5px 9px;border-radius:30px;background:#edf2fc;color:#31558f;font-size:9px;font-weight:900;letter-spacing:1px}
+.workspace-command-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.workspace-action-link{display:inline-flex;align-items:center;gap:7px;min-height:37px;padding:8px 11px;border:1px solid #e8edf5;border-radius:9px;color:#385174;text-decoration:none;font-size:11px;font-weight:800;white-space:nowrap}
+.workspace-action-link:hover,.workspace-quick-nav a:hover{border-color:#b9c9e4;background:#f6f8fd;color:#244e91}
+.workspace-action-link b{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:#b93838;color:white;font-size:10px}
+.workspace-quick-nav{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 26px}
+.workspace-quick-nav a{display:inline-flex;align-items:center;gap:8px;min-height:39px;padding:9px 13px;border:1px solid #e6ebf4;border-radius:10px;background:#fff;color:#405575;text-decoration:none;font-size:11px;font-weight:800;transition:background .18s,border-color .18s}
+.workspace-quick-nav a span{color:#315fba;font-size:15px}
+.dashboard-page .dashboard-intro-row{align-items:center;margin-top:24px}
+.dashboard-page .dashboard-metrics{margin:18px 0 24px}
+.dashboard-page .metric-card{border-radius:15px;box-shadow:0 7px 22px rgba(28,48,82,.035);transition:transform .18s,box-shadow .18s}
+.dashboard-page .metric-card:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(28,48,82,.08)}
+.dashboard-page .dashboard-status-panel{padding:22px;border:1px solid #e7ecf4;border-radius:17px;background:#fff;box-shadow:0 8px 26px rgba(28,48,82,.035)}
+.dashboard-page .dashboard-link-card{border-radius:13px;transition:transform .18s,border-color .18s,box-shadow .18s}
+.dashboard-page .dashboard-link-card:hover{transform:translateY(-2px);border-color:#c9d6eb;box-shadow:0 9px 20px rgba(28,48,82,.06)}
+.dashboard-page .dashboard-signout{display:flex;justify-content:flex-end;margin:26px 0 8px}
+@media(max-width:680px){
+ .dashboard-page .dashboard-welcome{align-items:flex-start;padding:21px;border-radius:17px}
+ .dashboard-page .dashboard-welcome-mark{flex-basis:48px;width:48px;height:48px;border-radius:15px}
+ .workspace-command-bar{align-items:flex-start;flex-direction:column;padding:15px}
+ .workspace-command-actions{width:100%}
+ .workspace-action-link{flex:1;justify-content:center}
+ .workspace-quick-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .workspace-quick-nav a{justify-content:flex-start;min-width:0;padding:10px}
+ .dashboard-page .dashboard-status-panel{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ .dashboard-page .metric-card,.dashboard-page .dashboard-link-card,.workspace-quick-nav a{transition:none}
+ .dashboard-page .metric-card:hover,.dashboard-page .dashboard-link-card:hover{transform:none}
+}
