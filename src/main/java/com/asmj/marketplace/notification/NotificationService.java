@@ -17,5 +17,5 @@ public class NotificationService {
  public long unread(String userId){return notifications.countByRecipientUserIdAndReadFalse(userId);}
  public MarketplaceNotification owned(String id,String userId){return notifications.findById(id).filter(n->userId.equals(n.getRecipientUserId())).orElseThrow();}
  public void markRead(MarketplaceNotification n){if(!n.isRead()){n.setRead(true);notifications.save(n);}}
- public void markAllRead(String userId){for(MarketplaceNotification n:recent(userId))if(!n.isRead()){n.setRead(true);notifications.save(n);}}
+ public void markAllRead(String userId){for(MarketplaceNotification n:notifications.findByRecipientUserIdAndReadFalse(userId)){n.setRead(true);notifications.save(n);}}
 }

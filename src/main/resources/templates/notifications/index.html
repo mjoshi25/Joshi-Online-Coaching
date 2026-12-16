@@ -4,11 +4,19 @@
 <body>
 <div th:replace="~{fragments/layout :: header}"></div>
 <main id="main-content" class="notification-page">
+ <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+ <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+ <div class="alert alert-warning" th:if="${infoMessage}" th:text="${infoMessage}"></div>
  <div class="notification-page-head"><div><p class="eyebrow">YOUR ACTIVITY</p><h1>Notifications</h1><p class="muted" th:text="${unreadCount + ' unread notification(s)'}">0 unread notifications</p></div>
  <form th:if="${unreadCount > 0}" method="post" th:action="@{/notifications/read-all}"><button class="btn btn-secondary" type="submit">Mark all as read</button></form></div>
+ <nav class="notification-filters" aria-label="Filter notifications">
+  <a th:each="category : ${notificationCategories}" th:href="@{/notifications(category=${category})}"
+     th:classappend="${selectedCategory == category ? ' active' : ''}"
+     th:text="${category == 'ALL' ? 'All' : #strings.replace(#strings.toLowerCase(category),'_',' ')}">All</a>
+ </nav>
  <div class="notification-list" th:if="${!#lists.isEmpty(notifications)}">
   <a class="notification-item" th:each="n : ${notifications}" th:classappend="${!n.read ? ' unread' : ''}" th:href="@{/notifications/{id}/open(id=${n.id})}">
-   <div><h3 th:text="${n.title}">Notification</h3><p th:text="${n.message}">Notification details</p><small th:text="${#temporals.format(n.createdAt,'dd MMM yyyy, hh:mm a')}">Date</small></div><span class="notification-open" th:text="${n.read ? 'Open' : 'View'}">View</span>
+   <div><span class="notification-category" th:text="${n.targetType != null ? #strings.replace(#strings.toLowerCase(n.targetType),'_',' ') : 'update'}">Update</span><h3 th:text="${n.title}">Notification</h3><p th:text="${n.message}">Notification details</p><small th:text="${#temporals.format(n.createdAt,'dd MMM yyyy, hh:mm a')}">Date</small></div><span class="notification-open" th:text="${n.read ? 'Open' : 'View'}">View</span>
   </a>
- </div><div class="notification-empty" th:if="${#lists.isEmpty(notifications)}"><h2>You’re all caught up</h2><p>New order, booking, approval and message updates will appear here.</p></div>
+ </div><div class="notification-empty" th:if="${#lists.isEmpty(notifications)}"><h2 th:text="${selectedCategory == 'ALL' ? 'You’re all caught up' : 'No notifications in this category'}">You’re all caught up</h2><p>New order, booking, approval and message updates will appear here.</p><a th:if="${selectedCategory != 'ALL'}" th:href="@{/notifications}">View all notifications</a></div>
 </main></body></html>
