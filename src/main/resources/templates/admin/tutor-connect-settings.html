@@ -41,7 +41,8 @@
     <section class="tutor-settings-section">
       <h2>Module availability &amp; approval</h2>
       <div class="tutor-settings-checks">
-        <label class="tutor-settings-check"><input type="checkbox" th:field="*{enabled}"><span><strong>Enable Tutor Connect</strong><small>Keep disabled until onboarding, payment, child-safety and legal reviews are completed.</small></span></label>
+        <label class="tutor-settings-check"><input type="checkbox" th:field="*{enabled}"><span><strong>Enable Tutor Connect</strong><small>Controls availability of Tutor Connect services.</small></span></label>
+        <label class="tutor-settings-check"><input type="checkbox" th:field="*{aiStudyHelpEnabled}"><span><strong>Enable AI Study Help for customers</strong><small>When enabled, signed-in Customer/Parent accounts see the Study Help menu and can submit text or image questions. Requires Gemini to be configured and enabled.</small></span></label>
         <label class="tutor-settings-check"><input type="checkbox" th:field="*{tutorApprovalRequired}"><span><strong>Require Admin approval</strong><small>Tutor profiles must be approved before they become searchable.</small></span></label>
         <label class="tutor-settings-check"><input type="checkbox" th:field="*{qualificationVerificationRequired}"><span><strong>Require qualification verification</strong><small>Display a verified qualification badge only after the required checks are complete.</small></span></label>
       </div>

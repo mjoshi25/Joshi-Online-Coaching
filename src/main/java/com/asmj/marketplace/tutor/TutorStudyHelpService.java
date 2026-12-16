@@ -73,6 +73,18 @@ public class TutorStudyHelpService {
                 }
             }
             String result = answerText.toString().trim();
+            // Normalize common LaTeX math wrappers so raw dollar delimiters do not
+            // appear in the learner-facing explanation.
+            result = result.replaceAll("(?s)\\\\\\((.*?)\\\\\\)", "$1")
+                           .replaceAll("(?s)\\\\\\[(.*?)\\\\\\]", "$1")
+                           .replaceAll("(?m)^\\s*\\$\\$\\s*$", "")
+                           .replaceAll("(?m)^\\s*\\$\\s*", "")
+                           .replaceAll("(?m)\\s*\\$\\s*$", "")
+                           .replace("\\\\times", " × ")
+                           .replace("\\\\div", " ÷ ")
+                           .replace("\\\\cdot", " · ")
+                           .replaceAll("[ \\t]{2,}", " ")
+                           .trim();
             if (!StringUtils.hasText(result)) {
                 String reason = response.path("promptFeedback").path("blockReason").asText("");
                 if (StringUtils.hasText(reason)) throw new IllegalStateException("This question or image could not be processed safely. Please try a different learning question.");

@@ -22,6 +22,7 @@ public class TutorConnectSettingsService {
         if (!input.isOnlinePaymentsEnabled() && !input.isDirectPaymentsEnabled()) throw new IllegalArgumentException("At least one tuition payment method must remain enabled.");
         TutorConnectSettings current = repository.findById("global").orElseGet(TutorConnectSettings::new);
         current.setEnabled(input.isEnabled());
+        current.setAiStudyHelpEnabled(input.isAiStudyHelpEnabled());
         current.setTeacherRegistrationFeePaise(input.getTeacherRegistrationFeePaise());
         current.setRegistrationValidityDays(input.getRegistrationValidityDays());
         current.setDefaultMonthlyCommissionPercent(input.getDefaultMonthlyCommissionPercent());

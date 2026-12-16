@@ -133,7 +133,7 @@ public class SecurityConfig {
             .contentTypeOptions(Customizer.withDefaults())
             .frameOptions(frame -> frame.deny())
             .referrerPolicy(referrer -> referrer.policy(org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
-            .permissionsPolicy(permissions -> permissions.policy("camera=(), microphone=(), geolocation=(self), payment=()")));
+            .permissionsPolicy(permissions -> permissions.policy("camera=(self), microphone=(), geolocation=(self), payment=()")));
 
         // Configure HSTS and CSP independently; each header configurer has its own return type.
         http.headers(headers -> headers
