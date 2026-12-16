@@ -1063,3 +1063,26 @@ form label,.form-label{color:#34445d;font-size:13px;font-weight:750}input:not([t
  .dashboard-page .metric-card,.dashboard-page .dashboard-link-card,.workspace-quick-nav a{transition:none}
  .dashboard-page .metric-card:hover,.dashboard-page .dashboard-link-card:hover{transform:none}
 }
+
+
+/* Phase 3 — customer marketplace activity dashboard */
+.customer-metrics{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+.customer-activity-panel{margin-top:18px}
+.customer-activity-list{display:grid;gap:0;margin-top:8px}
+.customer-activity-row{display:flex;align-items:center;gap:13px;min-width:0;padding:13px 3px;border-top:1px solid #edf0f5;color:inherit;text-decoration:none}
+.customer-activity-row:first-child{border-top:0}
+.customer-activity-row:hover .customer-activity-main b{color:#315fba}
+.customer-activity-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:#edf2fc;color:#315fba;font-size:17px}
+.customer-activity-main{display:grid;gap:4px;min-width:0;flex:1}
+.customer-activity-main b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.customer-activity-main small{font-size:11px;color:#78859a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.customer-activity-status{padding:5px 8px;border-radius:20px;background:#f0f3f8;color:#53647e;font-size:9px;font-weight:900;letter-spacing:.35px;white-space:nowrap}
+.customer-activity-amount{min-width:85px;text-align:right;font-size:12px;color:#263e64;white-space:nowrap}
+@media(max-width:620px){
+ .customer-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .customer-activity-row{gap:8px;flex-wrap:wrap}
+ .customer-activity-icon{flex-basis:34px;width:34px;height:34px}
+ .customer-activity-main{flex-basis:calc(100% - 50px)}
+ .customer-activity-status{margin-left:42px}
+ .customer-activity-amount{margin-left:auto;min-width:auto}
+}
