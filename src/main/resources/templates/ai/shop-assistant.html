@@ -79,9 +79,17 @@
    const response=await fetch('/api/ai/shop-search',{method:'POST',headers,body:JSON.stringify({message})});if(!response.ok)throw new Error('Search could not be completed. Please try again.');const data=await response.json();status.textContent=data.message||'Search completed.';
    results.append(el('h2','',data.resultType==='RENTAL'?'Rental vehicle results':'Marketplace product results'));
    if(data.locationNote)results.append(el('div','ai-shop-empty',data.locationNote));
-   if(data.followUpQuestion)results.append(el('div','ai-shop-empty',data.followUpQuestion));
    const items=data.resultType==='RENTAL'?(data.vehicles||[]):(data.products||[]);
-   if(!items.length){results.append(el('div','ai-shop-empty',data.resultType==='RENTAL'?'No approved and eligible rental vehicles matched this request. Try a vehicle type, category or broader search.':'No matching active products were found. Try another description or budget.'));return;}
+   if(!items.length){
+    const empty=el('div','ai-shop-empty');
+    empty.append(el('strong','',data.resultType==='RENTAL'?'No matching rental vehicles found':'No matching products found'));
+    empty.append(el('p','ai-shop-muted',data.resultType==='RENTAL'
+      ?'We could not find an eligible approved vehicle for this request. Try a broader request, or browse all available rental listings.'
+      :'We could not find an active product for this request. Try different keywords or a wider budget.'));
+    const browse=el('a','btn btn-outline-primary btn-sm',data.resultType==='RENTAL'?'Browse rental vehicles':'Browse products');
+    browse.href=data.resultType==='RENTAL'?'/rentals':'/products';empty.append(browse);results.append(empty);return;
+   }
+   if(data.followUpQuestion)results.append(el('div','ai-shop-empty',data.followUpQuestion));
    const grid=el('div','ai-shop-grid');items.forEach(item=>addCard(grid,item,data.resultType));results.append(grid);
   }catch(err){status.textContent=err.message||'Something went wrong. Please try again.';}finally{button.disabled=false;}
  });

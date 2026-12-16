@@ -72,7 +72,8 @@ public class MarketplaceShopSearchService {
             .filter(t->t.length()>1)
             .filter(t->!Set.of("vehicle","vehicles","automobile","automobiles","transport","transportation",
                 "need","want","looking","find","search","available","please","book","hire","rent","rental",
-                "for","the","a","an","me","i").contains(t))
+                "travel","travelling","traveling","trip","journey","go","going","get","take","transport",
+                "for","the","a","an","me","i","to","with").contains(t))
             .collect(Collectors.toSet());
         // A generic vehicle request should show all eligible approved vehicle listings.
         if(tokens.isEmpty())return true;
