@@ -5,5 +5,6 @@ public interface CommissionLedgerRepository extends MongoRepository<CommissionLe
  Optional<CommissionLedger> findByOrderId(String orderId);
  List<CommissionLedger> findByVendorUserIdOrderByWeekStartDesc(String vendorUserId);
  List<CommissionLedger> findAllByOrderByWeekStartDesc();
+ List<CommissionLedger> findByWeekStartBetweenOrderByWeekStartDesc(LocalDate from, LocalDate to);
  List<CommissionLedger> findByVendorUserIdAndStatusAndWeekEndBefore(String vendorUserId,String status,LocalDate date);
 }
