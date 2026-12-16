@@ -1119,3 +1119,20 @@ form label,.form-label{color:#34445d;font-size:13px;font-weight:750}input:not([t
 @media(max-width:1100px){.shop-category-strip{grid-template-columns:repeat(4,minmax(0,1fr))}.shop-product-rail{grid-auto-columns:minmax(170px,25%)}}
 @media(max-width:680px){.shop-home-section{width:calc(100% - 20px);margin-top:18px;padding:17px 13px;border-radius:16px}.shop-home-heading{align-items:flex-start;flex-direction:column;gap:8px}.shop-category-strip{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.shop-category-strip a{padding:12px 5px;gap:6px}.shop-category-strip a>span{width:42px;height:42px;font-size:1.4rem}.shop-category-strip b{font-size:.72rem}.shop-category-strip small{font-size:.62rem}.shop-product-rail{grid-auto-columns:minmax(145px,44%);gap:10px}.shop-mini-image{height:136px}.shop-mini-body{padding:10px}}
 @media(prefers-reduced-motion:reduce){.shop-category-strip a{transition:none}.shop-category-strip a:hover{transform:none}}
+
+
+/* Phase 12 – remove duplicated destination links and normalize homepage section widths */
+.market-quick-links{width:min(1440px,calc(100% - 40px));grid-template-columns:repeat(3,minmax(0,1fr));margin:-26px auto 0;box-sizing:border-box}
+.shop-category-strip{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.home-services-section{display:block;width:min(1440px,calc(100% - 40px));max-width:none;box-sizing:border-box;margin:42px auto;padding:28px 24px;border:1px solid #e8e8ee;border-radius:20px;background:#fff;box-shadow:0 8px 28px rgba(24,24,40,.045)}
+.home-services-section .home-section-head{width:100%;max-width:none}
+.home-services-section .service-category-tiles{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+@media(max-width:760px){
+ .market-quick-links{width:calc(100% - 20px);margin:-12px auto 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .shop-category-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .home-services-section{width:calc(100% - 20px);margin:24px auto;padding:18px 13px}
+ .home-services-section .service-category-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+}
+@media(max-width:420px){
+ .home-services-section .service-category-tiles{grid-template-columns:1fr}
+}
