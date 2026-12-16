@@ -67,20 +67,25 @@ public class MarketplaceShopSearchService {
         if(!StringUtils.hasText(terms))return true;
         String hay=String.join(" ",safe(v.getMakeModel()),safe(v.getVehicleCategory()),
             safe(v.getVehicleSubcategory()),safe(v.getDescription())).toLowerCase(Locale.ROOT);
-        Set<String> tokens=java.util.Arrays.stream(terms.toLowerCase(Locale.ROOT).split("\\s+"))
-            .map(t->t.replaceAll("[^\\p{L}\\p{N}-]",""))
-            .filter(t->t.length()>1)
-            .filter(t->!Set.of("vehicle","vehicles","automobile","automobiles","transport","transportation",
-                "need","want","looking","find","search","available","please","book","hire","rent","rental",
-                "travel","travelling","traveling","trip","journey","go","going","get","take",
-                "for","the","a","an","me","i","to","with").contains(t))
-            .collect(Collectors.toSet());
+        Set<String> tokens=vehicleSearchTerms(terms);
         // A generic vehicle request should show all eligible approved vehicle listings.
         if(tokens.isEmpty())return true;
         return tokens.stream().allMatch(token->{
             Set<String> aliases=vehicleAliases(token);
             return aliases.stream().anyMatch(hay::contains);
         });
+    }
+    static Set<String> vehicleSearchTerms(String terms){
+        if(!StringUtils.hasText(terms))return Set.of();
+        return java.util.Arrays.stream(terms.toLowerCase(Locale.ROOT).split("\\s+"))
+            .map(t->t.replaceAll("[^\\p{L}\\p{N}-]",""))
+            .filter(t->t.length()>1)
+            .filter(t->!Set.of("vehicle","vehicles","automobile","automobiles","transport","transportation",
+                "need","want","looking","find","search","available","please","book","hire","rent","rental",
+                "travel","travelling","traveling","trip","journey","go","going","get","take",
+                "assist","assistance","help","helping","support","guide","guidance","on","about","regarding",
+                "for","the","a","an","me","i","to","with").contains(t))
+            .collect(Collectors.toSet());
     }
     private Set<String> vehicleAliases(String token){
         if(Set.of("car","cars","auto","automobile","automobiles","sedan","sedans","suv","suvs",

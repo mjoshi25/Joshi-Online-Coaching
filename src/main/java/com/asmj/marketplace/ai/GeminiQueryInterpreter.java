@@ -51,7 +51,7 @@ public class GeminiQueryInterpreter {
             .replaceAll("(?i)\\b(\\d{1,2})\\s*[- ]?seater\\b|\\b(for|upto|up to)\\s*\\d{1,2}\\s*(people|passengers|persons)\\b", " ")
             .replaceAll("(?i)\\b(?:in|near|around)\\s+[A-Za-z][A-Za-z .'-]{1,45}(?=\\s+(?:for|under|below|from|on|starting|pickup|return)\\b|[,.;]|$)", " ")
             .replaceAll("\\b20\\d{2}-\\d{2}-\\d{2}\\b", " ")
-            .replaceAll("(?i)\\b(show me|find|search|looking for|please|want|need|available|availability|for rent|rent|rental|hire|book|a|an|the|in|near|around)\\b", " ")
+            .replaceAll("(?i)\\b(show me|assist me|assist|assistance|help me|help|support|guide me|guidance|find|search|looking for|please|want|need|available|availability|for rent|rent|rental|hire|book|a|an|the|in|on|about|regarding|near|around)\\b", " ")
             .replaceAll("[^\\p{L}\\p{N} ]"," ").replaceAll("\\s+"," ").trim();
         boolean rental=raw.matches("(?is).*(\\b(vehicle|vehicles|car|cars|taxi|cab|suv|sedan|hatchback|bus|van|bike|motorcycle|rental|rent|rented|renting|hire|hiring)\\b).*");
         return new SearchIntent(rental?"RENTAL":"PRODUCT",keywords,null,max,"",seatCount,pickup,ret,city,false);

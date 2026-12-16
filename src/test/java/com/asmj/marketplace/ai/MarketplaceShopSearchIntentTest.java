@@ -2,6 +2,7 @@ package com.asmj.marketplace.ai;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
@@ -13,6 +14,17 @@ class MarketplaceShopSearchIntentTest {
         assertTrue(MarketplaceShopSearchService.isVehicleRequest("Find an SUV", ""));
         assertTrue(MarketplaceShopSearchService.isVehicleRequest("bike hire", ""));
         assertTrue(MarketplaceShopSearchService.isVehicleRequest("vehicle for rent in Bhubaneswar", ""));
+    }
+
+    @Test void removesConversationalFillerFromVehicleRequests() {
+        assertTrue(MarketplaceShopSearchService.vehicleSearchTerms("assist me on vehicle").isEmpty());
+        assertTrue(MarketplaceShopSearchService.vehicleSearchTerms("help me find a vehicle to travel").isEmpty());
+        assertTrue(MarketplaceShopSearchService.vehicleSearchTerms("need a vehicle for a trip").isEmpty());
+    }
+
+    @Test void retainsSpecificVehicleTypeKeywords() {
+        assertEquals(java.util.Set.of("sedan"), MarketplaceShopSearchService.vehicleSearchTerms("assist me on sedan"));
+        assertEquals(java.util.Set.of("suv"), MarketplaceShopSearchService.vehicleSearchTerms("help me find an SUV"));
     }
 
     @Test void keepsOrdinaryShoppingRequestsOnProductSearch() {
