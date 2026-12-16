@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <meta name="theme-color" content="#421064">
 
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Discover products from independent vendors across India with ASMJ Shoppe."><title>ASMJ Shoppe | One Platform. Many Possibilities.</title><link rel="stylesheet" th:href="@{/css/app.css(v=91)}"><link rel="stylesheet" th:href="@{/css/winter-wonderland.css(v=1)}"><link rel="stylesheet" th:href="@{/css/winter-wonderland.css(v=1)}"><script defer th:src="@{/js/winter-wonderland.js(v=1)}"></script></head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Shop products, discover local businesses, book services and rentals, and explore learning with ASMJ Shoppe."><title>ASMJ Shoppe | One Platform. Many Possibilities.</title><link rel="stylesheet" th:href="@{/css/app.css(v=92)}"><link rel="stylesheet" th:href="@{/css/winter-wonderland.css(v=1)}"><link rel="stylesheet" th:href="@{/css/winter-wonderland.css(v=1)}"><script defer th:src="@{/js/winter-wonderland.js(v=1)}"></script></head>
 <body class="landing-page"><header th:replace="~{fragments/layout :: header}"></header>
 <main id="main-content" tabindex="-1" class="home-redesign">
   <div th:if="${successMessage != null}" class="alert alert-success" role="status" th:text="${successMessage}"></div><div th:if="${errorMessage != null}" class="alert alert-error" role="alert" th:text="${errorMessage}"></div>
@@ -33,6 +33,37 @@
   </nav>
   <div th:replace="~{advertising/slots :: banners(${adsByPlacement['HOME_HERO']})}"></div>
   <div th:replace="~{advertising/slots :: banners(${adsByPlacement['HOME_CARD']})}"></div>
+  <section class="shop-home-section" aria-labelledby="shop-home-categories">
+    <div class="shop-home-heading"><div><div class="eyebrow">START EXPLORING</div><h2 id="shop-home-categories">Shop by interest</h2><p>Discover everyday shopping and the wider ASMJ Shoppe marketplace.</p></div><a class="home-text-link" th:href="@{/products}">Browse all products →</a></div>
+    <div class="shop-category-strip">
+      <a th:href="@{/products}"><span>🥬</span><b>Daily essentials</b><small>Everyday shopping</small></a>
+      <a th:href="@{/products}"><span>📱</span><b>Electronics</b><small>Useful technology</small></a>
+      <a th:href="@{/products}"><span>👕</span><b>Fashion</b><small>Style and lifestyle</small></a>
+      <a th:href="@{/products}"><span>🏠</span><b>Home &amp; kitchen</b><small>For your home</small></a>
+      <a th:href="@{/products}"><span>📚</span><b>Stationery</b><small>Study and office</small></a>
+      <a th:href="@{/services}"><span>🧰</span><b>Local services</b><small>Find professionals</small></a>
+      <a th:href="@{/rentals}"><span>🚗</span><b>Vehicle rentals</b><small>Travel with a driver</small></a>
+      <a th:href="@{/tutor-connect/tutors}"><span>🎓</span><b>Tutor Connect</b><small>Learn with tutors</small></a>
+    </div>
+  </section>
+  <section class="shop-home-section" th:if="${!#lists.isEmpty(homeBudgetProducts)}" aria-labelledby="shop-home-budget">
+    <div class="shop-home-heading"><div><div class="eyebrow">VALUE FINDS</div><h2 id="shop-home-budget">Products under ₹499</h2><p>Explore currently listed products priced at ₹499 or less.</p></div><a class="home-text-link" th:href="@{/products}">See all products →</a></div>
+    <div class="shop-product-rail">
+      <article class="shop-mini-product" th:each="p : ${homeBudgetProducts}">
+        <a class="shop-mini-image" th:href="@{/products/{id}(id=${p.id})}"><img th:src="${p.imageUrl}" th:alt="${p.name}" loading="lazy"></a>
+        <div class="shop-mini-body"><small th:text="${p.categoryName != null ? p.categoryName : 'Marketplace find'}">Category</small><a class="shop-mini-name" th:href="@{/products/{id}(id=${p.id})}" th:text="${p.name}">Product name</a><strong th:text="${p.price != null ? '₹'+#numbers.formatDecimal(p.price,1,2) : 'View price'}">₹0.00</strong><span class="shop-mini-vendor" th:text="${'By '+p.vendorName}">Vendor</span></div>
+      </article>
+    </div>
+  </section>
+  <section class="shop-home-section" th:if="${!#lists.isEmpty(homeFeaturedProducts)}" aria-labelledby="shop-home-new">
+    <div class="shop-home-heading"><div><div class="eyebrow">FRESH FINDS</div><h2 id="shop-home-new">Recently added products</h2><p>Discover the latest active listings from ASMJ Shoppe sellers.</p></div><a class="home-text-link" th:href="@{/products}">Explore catalogue →</a></div>
+    <div class="shop-product-rail">
+      <article class="shop-mini-product" th:each="p : ${homeFeaturedProducts}">
+        <a class="shop-mini-image" th:href="@{/products/{id}(id=${p.id})}"><img th:src="${p.imageUrl}" th:alt="${p.name}" loading="lazy"></a>
+        <div class="shop-mini-body"><small th:text="${p.categoryName != null ? p.categoryName : 'New listing'}">Category</small><a class="shop-mini-name" th:href="@{/products/{id}(id=${p.id})}" th:text="${p.name}">Product name</a><strong th:text="${p.price != null ? '₹'+#numbers.formatDecimal(p.price,1,2) : 'View price'}">₹0.00</strong><span class="shop-mini-vendor" th:text="${'By '+p.vendorName}">Vendor</span></div>
+      </article>
+    </div>
+  </section>
   <form class="ad-pin-filter" method="get" th:action="@{/ads/target-pin}"><label for="adTargetPin">See local promotions</label><input id="adTargetPin" name="pinCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Enter PIN code" th:value="${adTargetPin}"><button class="btn btn-small ad-pin-apply" type="submit">Apply PIN</button></form>
   <section class="home-discovery superapp-discovery" id="explore">
     <div class="home-section-head">

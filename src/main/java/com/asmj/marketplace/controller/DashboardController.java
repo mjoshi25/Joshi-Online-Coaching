@@ -32,6 +32,7 @@ import java.math.BigDecimal;
 import java.security.Principal;
 import java.util.List;
 import java.util.Comparator;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -54,7 +55,14 @@ public class DashboardController {
  private final WishlistRepository wishlists;
  private final RecentlyViewedRepository recentlyViewed;
  public DashboardController(UserAccountRepository users,VendorManagementService vendorManagement,VendorApplicationConversationRepository applicationChats,MarketplaceOrderRepository orders,ProductRepository products,ProductReviewRepository reviews,RentalBookingRepository rentalBookings,ServiceBookingRepository serviceBookings,TutorEngagementRepository tutorEngagements,WishlistRepository wishlists,RecentlyViewedRepository recentlyViewed,RentalVehicleRepository rentalVehicles,CommissionLedgerRepository commissionLedgers,ServiceProviderRepository serviceProviders,ServiceListingRepository serviceListings,ServiceBookingRepository serviceMarketplaceBookings,TutorProfileRepository tutorProfiles,AdCampaignRepository adCampaigns,ShopAdvertisementRepository shopAdvertisements,OrderComplaintRepository orderComplaints){this.users=users;this.vendorManagement=vendorManagement;this.applicationChats=applicationChats;this.orders=orders;this.products=products;this.reviews=reviews;this.rentalBookings=rentalBookings;this.serviceBookings=serviceBookings;this.tutorEngagements=tutorEngagements;this.wishlists=wishlists;this.recentlyViewed=recentlyViewed;this.rentalVehicles=rentalVehicles;this.commissionLedgers=commissionLedgers;this.serviceProviders=serviceProviders;this.serviceListings=serviceListings;this.serviceMarketplaceBookings=serviceMarketplaceBookings;this.tutorProfiles=tutorProfiles;this.adCampaigns=adCampaigns;this.shopAdvertisements=shopAdvertisements;this.orderComplaints=orderComplaints;}
- @GetMapping("/") public String home(){return "home";}
+ @GetMapping("/") public String home(Model model){
+  List<Product> latest=products.findByStatusOrderByCreatedAtDesc(ProductStatus.ACTIVE,PageRequest.of(0,12)).getContent();
+  List<Product> budget=products.findByStatusOrderByCreatedAtDesc(ProductStatus.ACTIVE,PageRequest.of(0,40)).getContent()
+      .stream().filter(p->p.getPrice()!=null&&p.getPrice().compareTo(new BigDecimal("499"))<=0).limit(8).toList();
+  model.addAttribute("homeFeaturedProducts",latest);
+  model.addAttribute("homeBudgetProducts",budget);
+  return "home";
+ }
  @GetMapping("/dashboard") public String dashboard(Principal principal){UserAccount user=users.findByEmailIgnoreCase(principal.getName()).orElseThrow();if(user.getRole()==Role.ROLE_ADMIN)return "redirect:/admin/dashboard";if(user.getRole()==Role.ROLE_VENDOR)return user.getVendorStatus()==VendorStatus.APPROVED?"redirect:/vendor/dashboard":"redirect:/vendor/pending";if(user.getRole()==Role.ROLE_CUSTOMER)return "redirect:/customer/dashboard";return "redirect:/login?error";}
  @GetMapping("/admin/dashboard") public String adminDashboard(Model model){
   model.addAttribute("pageTitle","Admin dashboard");model.addAttribute("dashboardRole","ADMIN");model.addAttribute("dashboardSubtitle","A single view of marketplace health, approvals and operations.");
