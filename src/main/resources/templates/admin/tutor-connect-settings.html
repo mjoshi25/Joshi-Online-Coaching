@@ -14,7 +14,7 @@
     .tutor-settings-section h2{margin:0 0 18px;color:#3b174d;font-size:19px}
     .tutor-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
     .tutor-settings-field{display:grid;gap:7px;min-width:0;color:#5c4a64;font-size:12px;font-weight:800}
-    .tutor-settings-field input{width:100%;min-width:0;min-height:43px;padding:10px 12px;border:1px solid #d9d2e1;border-radius:10px;background:#fff;color:#292331;font:inherit;font-size:14px;font-weight:500}
+    .tutor-settings-field input,.tutor-settings-field textarea{width:100%;min-width:0;min-height:43px;padding:10px 12px;border:1px solid #d9d2e1;border-radius:10px;background:#fff;color:#292331;font:inherit;font-size:14px;font-weight:500}
     .tutor-settings-help{margin:7px 0 0;color:#817487;font-size:12px;font-weight:400;line-height:1.6}
     .tutor-settings-checks{display:grid;gap:13px}
     .tutor-settings-check{display:flex;align-items:flex-start;gap:11px;margin:0;color:#51445b;font-size:13px;line-height:1.55;font-weight:650}
@@ -43,6 +43,10 @@
       <div class="tutor-settings-checks">
         <label class="tutor-settings-check"><input type="checkbox" th:field="*{enabled}"><span><strong>Enable Tutor Connect</strong><small>Controls availability of Tutor Connect services.</small></span></label>
         <label class="tutor-settings-check"><input type="checkbox" th:field="*{aiStudyHelpEnabled}"><span><strong>Enable AI Study Help for customers</strong><small>When enabled, signed-in Customer/Parent accounts see the Study Help menu and can submit text or image questions. Requires Gemini to be configured and enabled.</small></span></label>
+        <label class="tutor-settings-field" style="margin-top:8px">Customer email IDs allowed to use AI Study Help
+          <textarea th:field="*{aiStudyHelpAllowedEmails}" rows="5" maxlength="12000" placeholder="parent1@example.com&#10;parent2@example.com"></textarea>
+          <span class="tutor-settings-help">Enter registered Customer/Parent account email addresses. Separate addresses with commas, semicolons or new lines. Only these accounts see the menu and can open or submit Study Help questions. Save settings to apply changes.</span>
+        </label>
         <label class="tutor-settings-check"><input type="checkbox" th:field="*{tutorApprovalRequired}"><span><strong>Require Admin approval</strong><small>Tutor profiles must be approved before they become searchable.</small></span></label>
         <label class="tutor-settings-check"><input type="checkbox" th:field="*{qualificationVerificationRequired}"><span><strong>Require qualification verification</strong><small>Display a verified qualification badge only after the required checks are complete.</small></span></label>
       </div>

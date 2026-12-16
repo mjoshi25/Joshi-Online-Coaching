@@ -10,6 +10,7 @@ public class TutorConnectSettings {
     @Id private String id = "global";
     private boolean enabled;
     private boolean aiStudyHelpEnabled = false;
+    private String aiStudyHelpAllowedEmails = "";
     private long teacherRegistrationFeePaise = 0L;
     private int registrationValidityDays = 365;
     private double defaultMonthlyCommissionPercent = 5.0d;
@@ -25,6 +26,8 @@ public class TutorConnectSettings {
 
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
+    public String getAiStudyHelpAllowedEmails() { return aiStudyHelpAllowedEmails; }
+    public void setAiStudyHelpAllowedEmails(String value) { this.aiStudyHelpAllowedEmails = value; }
     public boolean isAiStudyHelpEnabled() { return aiStudyHelpEnabled; }
     public void setAiStudyHelpEnabled(boolean value) { this.aiStudyHelpEnabled = value; }
     public boolean isEnabled() { return enabled; }

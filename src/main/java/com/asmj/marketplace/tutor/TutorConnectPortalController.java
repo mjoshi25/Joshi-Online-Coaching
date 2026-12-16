@@ -16,15 +16,15 @@ public class TutorConnectPortalController {
     private UserAccount account(Principal p){return users.findByEmailIgnoreCase(p.getName()).orElseThrow();}
     private UserAccount customer(Principal p){UserAccount u=account(p);if(u.getRole()!=Role.ROLE_CUSTOMER)throw new IllegalStateException("Please sign in with a customer/parent account to manage student profiles.");return u;}
     @GetMapping("/tutor-connect/study-help") public String studyHelp(Principal p,Model m){
-        if(!settings.get().isEnabled() || !settings.get().isAiStudyHelpEnabled()){m.addAttribute("closed",true);return "tutor/study-help";}
         UserAccount u=customer(p);
+        if(!settings.isAiStudyHelpAllowed(u.getEmail())){m.addAttribute("closed",true);return "tutor/study-help";}
         m.addAttribute("studentProfiles",students.list(u));
         m.addAttribute("studyHelpEnabled", true);
         return "tutor/study-help";
     }
     @PostMapping("/tutor-connect/study-help/ask") public String askStudyQuestion(@RequestParam String studentProfileId,@RequestParam String subject,@RequestParam(value="question",required=false,defaultValue="") String question,@RequestParam(value="studyImage",required=false) org.springframework.web.multipart.MultipartFile studyImage,@RequestParam(value="cameraImage",required=false) org.springframework.web.multipart.MultipartFile cameraImage,Principal p,Model m){
         UserAccount guardian=customer(p);
-        if(!settings.get().isEnabled() || !settings.get().isAiStudyHelpEnabled()){m.addAttribute("closed",true);return "tutor/study-help";}
+        if(!settings.isAiStudyHelpAllowed(guardian.getEmail())){m.addAttribute("closed",true);return "tutor/study-help";}
         m.addAttribute("studentProfiles",students.list(guardian));
         m.addAttribute("studyHelpEnabled",true);
         m.addAttribute("selectedStudentId",studentProfileId);
