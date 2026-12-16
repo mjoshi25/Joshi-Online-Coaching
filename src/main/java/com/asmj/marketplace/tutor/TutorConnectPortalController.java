@@ -22,7 +22,7 @@ public class TutorConnectPortalController {
         m.addAttribute("studyHelpEnabled", true);
         return "tutor/study-help";
     }
-    @PostMapping("/tutor-connect/study-help/ask") public String askStudyQuestion(@RequestParam String studentProfileId,@RequestParam String subject,@RequestParam String question,Principal p,Model m){
+    @PostMapping("/tutor-connect/study-help/ask") public String askStudyQuestion(@RequestParam String studentProfileId,@RequestParam String subject,@RequestParam(value="question",required=false,defaultValue="") String question,@RequestParam(value="studyImage",required=false) org.springframework.web.multipart.MultipartFile studyImage,Principal p,Model m){
         UserAccount guardian=customer(p);
         if(!settings.get().isEnabled()){m.addAttribute("closed",true);return "tutor/study-help";}
         m.addAttribute("studentProfiles",students.list(guardian));
@@ -34,9 +34,14 @@ public class TutorConnectPortalController {
             TutorStudentProfile learner=studentProfiles.findById(studentProfileId)
                 .filter(x->guardian.getId().equals(x.getGuardianUserId()) && x.isGuardianConsent() && TutorStudentService.CONSENT_VERSION.equals(x.getConsentVersion()))
                 .orElseThrow(()->new IllegalArgumentException("Choose a learner profile with current parent/guardian consent."));
-            m.addAttribute("answer",studyHelp.answer(learner,subject,question));
+            if (studyImage != null && !studyImage.isEmpty()) {
+                m.addAttribute("answer",studyHelp.answer(learner,subject,question,studyImage.getBytes(),studyImage.getContentType()));
+                m.addAttribute("uploadedImageName",studyImage.getOriginalFilename());
+            } else {
+                m.addAttribute("answer",studyHelp.answer(learner,subject,question));
+            }
             m.addAttribute("answeredFor",learner.getStudentDisplayName());
-        } catch(RuntimeException ex) { m.addAttribute("studyError",ex.getMessage()); }
+        } catch(Exception ex) { m.addAttribute("studyError",ex.getMessage()); }
         return "tutor/study-help";
     }
     @GetMapping("/tutor-connect/students") public String students(Principal p,Model m){if(!settings.get().isEnabled()){m.addAttribute("closed",true);return "tutor/students";}UserAccount u=customer(p);m.addAttribute("students",students.list(u));m.addAttribute("student",new TutorStudentProfile());m.addAttribute("editing",false);m.addAttribute("consentVersion",TutorStudentService.CONSENT_VERSION);return "tutor/students";}

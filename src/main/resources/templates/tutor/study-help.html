@@ -26,7 +26,7 @@
         <article class="tutor-study-feature"><span>💬</span><h3>Ask study questions</h3><p>Ask in everyday language and get explanations designed for learning.</p></article>
         <article class="tutor-study-feature"><span>📖</span><h3>Understand topics</h3><p>Break difficult concepts into clear, manageable steps.</p></article>
         <article class="tutor-study-feature"><span>📝</span><h3>Practise and revise</h3><p>Work towards practice questions, quizzes and revision activities.</p></article>
-        <article class="tutor-study-feature"><span>📷</span><h3>Get help with a question</h3><p>Image-based homework and textbook question support is planned.</p></article>
+        <article class="tutor-study-feature"><span>📷</span><h3>Get help with a question</h3><p>Upload a clear photo of a textbook or homework question and ask for an explanation.</p></article>
       </div>
 
       <section class="study-ask-card" aria-labelledby="study-ask-title">
@@ -35,7 +35,7 @@
           Please create a learner profile and accept the parent/guardian consent before asking a study question.
           <a th:href="@{/tutor-connect/students}" class="alert-link">Create a learner profile</a>.
         </div>
-        <form th:unless="${#lists.isEmpty(studentProfiles)}" th:action="@{/tutor-connect/study-help/ask}" method="post" class="study-ask-form">
+        <form th:unless="${#lists.isEmpty(studentProfiles)}" th:action="@{/tutor-connect/study-help/ask}" method="post" enctype="multipart/form-data" class="study-ask-form">
           <div class="study-form-grid">
             <div><label for="studentProfileId">Who is learning?</label><select id="studentProfileId" name="studentProfileId" required>
               <option value="">Select learner</option>
@@ -47,14 +47,20 @@
             </select></div>
           </div>
           <label for="question">Your question</label>
-          <textarea id="question" name="question" rows="4" maxlength="1200" required placeholder="Example: Why does 1/2 equal 2/4? Please explain with an example." th:text="${question}"></textarea>
+          <textarea id="question" name="question" rows="4" maxlength="1200" placeholder="Example: Please explain question 3 step by step. You can leave this blank if you attach a picture." th:text="${question}"></textarea>
+          <div class="study-image-upload">
+            <label for="studyImage">Add a picture of your question (optional)</label>
+            <input id="studyImage" name="studyImage" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" />
+            <small>Take a photo with your camera or choose an existing image. JPG, PNG or WebP; maximum 5 MB.</small>
+            <span id="studyImageName" class="study-image-name" aria-live="polite"></span>
+          </div>
           <div class="study-form-footer"><small>Maximum 1,200 characters. Do not include passwords, phone numbers or other private information.</small><button type="submit" class="btn btn-primary study-ask-button">✨ Ask AI</button></div>
         </form>
         <div th:if="${studyError}" class="alert alert-warning mt-3" role="alert" th:text="${studyError}"></div>
         <article th:if="${answer}" class="study-answer mt-4" aria-live="polite"><div class="study-answer-top"><div><span>AI EXPLANATION</span><h3>Let's understand it together</h3></div><span class="study-answer-for" th:text="${'For ' + answeredFor}">For learner</span></div><div class="study-answer-body" th:text="${answer}"></div><p class="study-answer-note">Learning tip: Read the explanation together and ask the learner to explain the idea in their own words. AI answers can make mistakes; a parent or teacher should review important work.</p></article>
       </section>
       <div class="tutor-study-next">
-        <div><strong>More learning tools are coming in later phases</strong><p>Image questions, camera capture, practice quizzes and saved learning history will be added separately. This phase does not save AI conversations.</p></div>
+        <div><strong>More learning tools are coming in later phases</strong><p>Practice quizzes and saved learning history will be added in later phases. Image questions can now be submitted with a typed question; conversations and uploaded images are not saved as learning history in this phase.</p></div>
         <div class="tutor-study-actions"><a class="btn btn-outline-primary" th:href="@{/tutor-connect/classroom}">Open my classroom</a><a class="btn btn-outline-primary" th:href="@{/tutor-connect/students}">Manage learners</a></div>
       </div>
       <div class="tutor-study-privacy"><strong>Learning privacy</strong><p>Only the signed-in parent/guardian can use learner profiles linked to their account. Questions are sent to Gemini to generate an answer and are not stored as learning history in this phase. A parent or guardian should supervise use and review answers.</p></div>
@@ -87,6 +93,13 @@
     @media(max-width:850px){.tutor-study-features{grid-template-columns:repeat(2,minmax(0,1fr))}.tutor-study-next{align-items:flex-start;flex-direction:column}}
     @media(max-width:520px){.tutor-study-features{grid-template-columns:1fr}.tutor-study-actions{width:100%}.tutor-study-actions .btn{width:100%}.study-form-grid{grid-template-columns:1fr}.study-form-footer{align-items:stretch;flex-direction:column}.study-ask-button{width:100%}.study-answer-top{align-items:flex-start;flex-direction:column}}
   </style>
+  <script>
+    (function(){
+      const input=document.getElementById('studyImage');
+      const name=document.getElementById('studyImageName');
+      if(input && name){input.addEventListener('change',function(){name.textContent=input.files && input.files.length ? 'Selected: '+input.files[0].name : '';});}
+    })();
+  </script>
 </section>
 </div>
 </body>
