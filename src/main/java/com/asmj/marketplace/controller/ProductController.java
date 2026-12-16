@@ -44,7 +44,18 @@ public class ProductController {
         }
         if(subcategoryName!=null&&!subcategoryName.isBlank())visible=visible.stream().filter(p->subcategoryName.equals(p.getSubcategoryName())).toList();
         if(q!=null&&!q.isBlank()){String term=q.trim().toLowerCase();visible=visible.stream().filter(p->(p.getName()!=null&&p.getName().toLowerCase().contains(term))||(p.getDescription()!=null&&p.getDescription().toLowerCase().contains(term))).toList();}
-        model.addAttribute("products",visible);model.addAttribute("categories",categories.findByActiveTrueOrderByNameAsc());model.addAttribute("selectedCategory",categoryId==null?"":categoryId);model.addAttribute("selectedCategoryKey",category==null?"":category);model.addAttribute("selectedSubcategory",subcategoryName==null?"":subcategoryName);model.addAttribute("searchTerm",q==null?"":q);return "product/catalog";
+        model.addAttribute("products",visible);model.addAttribute("categories",categories.findByActiveTrueOrderByNameAsc());model.addAttribute("selectedCategory",categoryId==null?"":categoryId);model.addAttribute("selectedCategoryKey",category==null?"":category);model.addAttribute("selectedCategoryLabel",productCategoryLabel(category));model.addAttribute("selectedSubcategory",subcategoryName==null?"":subcategoryName);model.addAttribute("searchTerm",q==null?"":q);return "product/catalog";
+    }
+    private String productCategoryLabel(String key){
+        if(key==null)return "";
+        return switch(key.trim().toLowerCase(java.util.Locale.ROOT)){
+            case "daily-essentials" -> "Daily essentials";
+            case "electronics" -> "Electronics";
+            case "fashion" -> "Fashion";
+            case "home-kitchen" -> "Home & kitchen";
+            case "stationery" -> "Stationery";
+            default -> key.replace('-',' ');
+        };
     }
     private java.util.Set<String> productCategoryTerms(String key){
         String k=key.trim().toLowerCase(java.util.Locale.ROOT);
