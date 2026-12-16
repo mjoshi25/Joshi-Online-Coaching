@@ -36,6 +36,11 @@ public class NotificationController {
   m.addAttribute("notificationCategories",java.util.List.of("ALL","ORDER","APPROVAL","COMPLAINT","RENTAL_BOOKING","RENTAL_VEHICLE","RENTAL_DRIVER","AD_CAMPAIGN","SHOP_ADVERTISEMENT","EMERGENCY_REQUEST","VENDOR_APPLICATION_CHAT"));
   return "notifications/index";
  }
+ @GetMapping("/notifications/unread-count")
+ @ResponseBody
+ public java.util.Map<String,Long> unreadCount(Principal p) {
+  return java.util.Map.of("unreadCount", service.unread(current(p).getId()));
+ }
  @PostMapping("/notifications/read-all") public String readAll(Principal p){service.markAllRead(current(p).getId());return "redirect:/notifications";}
  @GetMapping("/notifications/{id}/open") public String open(@PathVariable String id,Principal p,RedirectAttributes ra){UserAccount u=current(p);MarketplaceNotification n=service.owned(id,u.getId());service.markRead(n);String type=n.getTargetType()==null?"":n.getTargetType().toUpperCase();String target=n.getTargetId();
   if("APPROVAL".equals(type)&&target!=null){var c=approvals.findById(target).orElse(null);if(c==null){ra.addFlashAttribute("errorMessage","This approval request is no longer available.");return "redirect:/notifications";}if(u.getRole()==Role.ROLE_ADMIN)return "redirect:/admin/approval-center/"+target;if(u.getId().equals(c.getOwnerUserId()))return "redirect:/my-approval-requests/"+target;return "auth/access-denied";}

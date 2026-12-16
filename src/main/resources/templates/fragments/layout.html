@@ -27,9 +27,9 @@
     </form>
 
     <div class="header-utilities">
-      <a sec:authorize="isAuthenticated()" class="notification-bell" th:href="@{/notifications}" aria-label="Notifications" title="Notifications">
+      <a sec:authorize="isAuthenticated()" class="notification-bell" th:href="@{/notifications}" aria-label="Notifications" title="Notifications" data-notification-bell data-count-url="@{/notifications/unread-count}">
         <span aria-hidden="true">🔔</span><span class="notification-bell-label">Notifications</span>
-        <span class="notification-count" th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}" th:text="${unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}">0</span>
+        <span class="notification-count" data-notification-count aria-live="polite" th:classappend="${unreadNotificationCount == null or unreadNotificationCount == 0 ? ' is-empty' : ''}" th:text="${unreadNotificationCount != null and unreadNotificationCount > 99 ? '99+' : (unreadNotificationCount != null ? unreadNotificationCount : 0)}">0</span>
       </a>
       <a class="header-cart" th:href="@{/cart}" aria-label="Shopping cart">
         <span class="header-cart-icon" aria-hidden="true">🛒</span>
@@ -198,6 +198,50 @@
 </script>
 
 <script th:src="@{/js/winter-wonderland.js(v=1)}"></script>
+
+
+
+<script sec:authorize="isAuthenticated()">
+(function () {
+  const bell = document.querySelector('[data-notification-bell]');
+  const badge = document.querySelector('[data-notification-count]');
+  if (!bell || !badge || bell.dataset.pollingReady === 'true') return;
+  bell.dataset.pollingReady = 'true';
+  const endpoint = bell.getAttribute('data-count-url') || '/notifications/unread-count';
+  let previous = Number((badge.textContent || '0').trim()) || 0;
+  let inFlight = false;
+  async function refreshNotificationCount() {
+    if (inFlight || document.visibilityState === 'hidden') return;
+    inFlight = true;
+    try {
+      const response = await fetch(endpoint, {
+        method: 'GET',
+        credentials: 'same-origin',
+        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        cache: 'no-store'
+      });
+      if (!response.ok) return;
+      const payload = await response.json();
+      const count = Math.max(0, Number(payload.unreadCount) || 0);
+      badge.textContent = count > 99 ? '99+' : String(count);
+      badge.classList.toggle('is-empty', count === 0);
+      bell.setAttribute('aria-label', count > 0 ? 'Notifications, ' + count + ' unread' : 'Notifications');
+      bell.title = count > 0 ? count + ' unread notification(s)' : 'Notifications';
+      if (count > previous && 'Notification' in window && Notification.permission === 'granted' && document.visibilityState === 'hidden') {
+        // The app does not request browser permission automatically. In-page badge remains the default.
+      }
+      previous = count;
+    } catch (error) {
+      // Keep the last known count; transient network errors must not break navigation.
+    } finally {
+      inFlight = false;
+    }
+  }
+  refreshNotificationCount();
+  window.setInterval(refreshNotificationCount, 30000);
+  document.addEventListener('visibilitychange', refreshNotificationCount);
+})();
+</script>
 
 </body>
 </html>
