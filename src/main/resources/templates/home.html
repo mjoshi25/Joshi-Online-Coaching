@@ -8,12 +8,13 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <meta name="theme-color" content="#421064">
 
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Shop products, discover local businesses, book services and rentals, and explore learning with ASMJ Shoppe."><title>ASMJ Shoppe | One Platform. Many Possibilities.</title><link rel="stylesheet" th:href="@{/css/app.css(v=93)}"><link rel="stylesheet" th:href="@{/css/winter-wonderland.css(v=1)}"><link rel="stylesheet" th:href="@{/css/winter-wonderland.css(v=1)}"><script defer th:src="@{/js/winter-wonderland.js(v=1)}"></script></head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Shop products, discover local businesses, book services and rentals, and explore learning with ASMJ Shoppe."><title>ASMJ Shoppe | One Platform. Many Possibilities.</title><link rel="stylesheet" th:href="@{/css/app.css(v=93)}"><link rel="stylesheet" th:href="@{/css/winter-wonderland.css(v=1)}"><link rel="stylesheet" th:href="@{/css/immersive-experience.css(v=1)}"><script defer th:src="@{/js/winter-wonderland.js(v=1)}"></script></head>
 <body class="landing-page"><header th:replace="~{fragments/layout :: header}"></header>
 <main id="main-content" tabindex="-1" class="home-redesign">
   <div th:if="${successMessage != null}" class="alert alert-success" role="status" th:text="${successMessage}"></div><div th:if="${errorMessage != null}" class="alert alert-error" role="alert" th:text="${errorMessage}"></div>
-  <section class="market-hero">
+  <section class="market-hero immersive-store-entrance" aria-label="Welcome to ASMJ Shoppe">
     <div class="market-hero-inner">
+      <div class="store-entrance-label"><span class="store-entrance-mark">A</span><span><strong>Welcome to your marketplace</strong><small>Discover a new way to shop, connect and explore</small></span><span class="store-open-indicator"><i></i> OPEN</span></div>
       <div class="market-hero-copy"><div class="eyebrow hero-kicker"><span class="live-dot"></span> YOUR EVERYDAY MARKETPLACE, ALL IN ONE PLACE</div>
         <h1>Shop local.<br><span>Discover more.</span></h1>
         <p>Explore products from independent sellers, discover advertised shops and book vehicles with drivers. One convenient marketplace for everyday needs.</p>
@@ -23,7 +24,7 @@
       <div class="market-hero-visual" aria-label="Shopping bags and marketplace illustration"><div class="hero-glow"></div><div class="hero-product-tile tile-back"><span>DISCOVER</span><b>Everyday<br>essentials</b><i>✦</i></div><div class="hero-product-tile tile-front"><div class="hero-bag-art">🛍️</div><strong>Shop across India</strong><small>Find something you love</small><div class="hero-mini-tags"><span>Local finds</span><span>New favourites</span></div></div><div class="hero-float hero-float-top">✦ Independent sellers</div><div class="hero-float hero-float-bottom">♡ Made for easy shopping</div></div>
     </div>
   </section>
-  <nav class="market-quick-links" aria-label="Primary shopping destinations">
+  <nav class="market-quick-links immersive-department-nav" aria-label="Explore marketplace departments">
     <a th:href="@{/products}"><span>🛍️</span><b>Shop products</b><small>Explore the catalogue</small></a>
     <a th:href="@{/shops}"><span>🏬</span><b>Discover shops</b><small>Meet participating sellers</small></a>
     <a sec:authorize="hasRole('CUSTOMER')" th:if="${aiStudyHelpMenuEnabled}" class="ai-search-quick-link" th:href="@{/tutor-connect/study-help}"><span>📚</span><b>Study Help</b><small>Learn with Tutor Connect</small></a>
@@ -31,7 +32,7 @@
   </nav>
   <div th:replace="~{advertising/slots :: banners(${adsByPlacement['HOME_HERO']})}"></div>
   <div th:replace="~{advertising/slots :: banners(${adsByPlacement['HOME_CARD']})}"></div>
-  <section class="shop-home-section" aria-labelledby="shop-home-categories">
+  <section class="shop-home-section immersive-department-section" aria-labelledby="shop-home-categories">
     <div class="shop-home-heading"><div><div class="eyebrow">START EXPLORING</div><h2 id="shop-home-categories">Shop by interest</h2><p>Discover everyday shopping and the wider ASMJ Shoppe marketplace.</p></div><a class="home-text-link" th:href="@{/products}">Browse all products →</a></div>
     <div class="shop-category-strip">
       <a th:href="@{/products(category='daily-essentials')}"><span>🥬</span><b>Daily essentials</b><small>Everyday shopping</small></a>

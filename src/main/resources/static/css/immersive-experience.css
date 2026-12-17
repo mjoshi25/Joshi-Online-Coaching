@@ -1,0 +1,106 @@
+/* ASMJ Shoppe Immersive Experience — Phases 1 & 2
+   Shared visual tokens and responsive storefront language. No application logic is changed. */
+:root{
+  --asmj-immersive-ink:#24152d;
+  --asmj-immersive-muted:#756b7d;
+  --asmj-immersive-plum:#3c1554;
+  --asmj-immersive-plum-deep:#230d35;
+  --asmj-immersive-lilac:#f5eef8;
+  --asmj-immersive-gold:#f4bd53;
+  --asmj-immersive-mint:#dff4eb;
+  --asmj-immersive-line:#eadfec;
+  --asmj-immersive-surface:#fff;
+  --asmj-immersive-shadow:0 16px 42px rgba(48,20,61,.075);
+  --asmj-immersive-radius:20px;
+  color-scheme:light;
+}
+html{scroll-behavior:smooth;scroll-padding-top:105px}
+body{color:var(--asmj-immersive-ink);background:linear-gradient(180deg,#fbf8fc 0,#f8f6fa 36%,#fff 100%);}
+body :where(button,a,input,select,textarea){-webkit-tap-highlight-color:transparent}
+body :where(button,.btn,a){transition-duration:.2s}
+:where(.panel,.form-panel,.metric-card,.category-admin-card,.service-detail-panel,.service-booking-panel,.cart-items-panel,.cart-summary-panel,.checkout-form-panel,.checkout-summary-panel){border-color:var(--asmj-immersive-line);box-shadow:0 8px 26px rgba(48,20,61,.045)}
+:where(.dashboard-wrap,.catalog-wrap,.page-shell){max-width:1440px}
+:where(.dashboard-wrap,.catalog-wrap){padding-bottom:48px}
+:where(.page-heading h1,.dashboard-wrap>h1){color:var(--asmj-immersive-plum);letter-spacing:-.035em}
+:where(.page-heading,.catalog-heading){margin-bottom:25px}
+:where(.panel,.form-panel){border-radius:17px}
+:where(input,select,textarea){border-color:#e3d8e8}
+:where(input,select,textarea):focus{border-color:#8d5aa2;box-shadow:0 0 0 3px rgba(112,56,137,.11)}
+:where(.btn,.header-search button){border-radius:11px}
+:where(.btn):focus-visible,:where(a,button,summary):focus-visible{outline-color:#d99c36}
+.site-header{background:rgba(255,255,255,.94)!important;border-bottom:1px solid rgba(226,211,231,.9)!important;box-shadow:0 7px 26px rgba(43,15,58,.085)!important;backdrop-filter:blur(18px)}
+.header-main{min-height:78px}
+.header-search{border-color:#e3d4e9;background:#fcf9fd;border-radius:14px}
+.header-search button{background:linear-gradient(135deg,#f6c96f,#f0b64c);color:#351b06}
+.header-cart,.notification-bell,.header-signin,.header-join{border-radius:12px}
+.header-links{gap:5px}
+.header-links .header-nav-link,.header-links .nav-menu-trigger{border-radius:10px}
+.nav-dropdown{border-color:var(--asmj-immersive-line);border-radius:15px;box-shadow:0 18px 45px rgba(39,13,52,.15)}
+.site-footer{border-top:1px solid var(--asmj-immersive-line);background:#fcf9fd;color:#776b7e}
+/* Homepage: make the opening viewport feel like entering a real, welcoming store. */
+.landing-page{background:linear-gradient(180deg,#f9f3fa 0,#fbf9fc 520px,#fff 100%)}
+.market-hero.immersive-store-entrance{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 82% 16%,rgba(248,205,120,.22),transparent 31%),radial-gradient(ellipse at 8% 90%,rgba(151,91,174,.25),transparent 34%),linear-gradient(118deg,#260d38 0%,#43165b 52%,#633274 100%)}
+.market-hero.immersive-store-entrance:before,.market-hero.immersive-store-entrance:after{content:"";position:absolute;z-index:-1;border:1px solid rgba(255,255,255,.11);border-radius:50%;pointer-events:none}
+.market-hero.immersive-store-entrance:before{width:560px;height:560px;right:-180px;top:-330px;box-shadow:0 0 0 36px rgba(255,255,255,.025),0 0 0 82px rgba(255,255,255,.02)}
+.market-hero.immersive-store-entrance:after{width:360px;height:360px;left:-220px;bottom:-270px;box-shadow:0 0 0 28px rgba(255,255,255,.025),0 0 0 65px rgba(255,255,255,.02)}
+.market-hero-inner{position:relative;padding-top:76px}
+.store-entrance-label{position:absolute;top:20px;left:0;right:0;display:flex;align-items:center;gap:11px;color:#fff;z-index:4}
+.store-entrance-mark{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(255,255,255,.42);border-radius:11px;background:rgba(255,255,255,.12);color:#ffda91;font-weight:950;font-size:17px}
+.store-entrance-label>span:nth-child(2){display:grid;gap:2px}
+.store-entrance-label strong{font-size:11px;letter-spacing:.025em}
+.store-entrance-label small{color:#e4d4e9;font-size:9px}
+.store-open-indicator{display:inline-flex;align-items:center;gap:7px;margin-left:auto;padding:7px 10px;border:1px solid rgba(255,255,255,.22);border-radius:30px;background:rgba(255,255,255,.09);font-size:9px;font-weight:900;letter-spacing:.11em}
+.store-open-indicator i{width:7px;height:7px;border-radius:50%;background:#7de0aa;box-shadow:0 0 0 4px rgba(125,224,170,.14)}
+.market-hero-copy h1{max-width:650px;text-wrap:balance}
+.market-hero-copy h1 span{color:#ffda91;text-shadow:0 5px 28px rgba(255,218,145,.13)}
+.market-hero-copy>p{max-width:590px}
+.market-primary{box-shadow:0 10px 26px rgba(245,188,80,.22)}
+.market-secondary{backdrop-filter:blur(8px)}
+.market-hero-visual{perspective:900px}
+.hero-product-tile{transition:transform .35s ease,box-shadow .35s ease}
+.market-hero-visual:hover .tile-back{transform:rotate(-12deg) translateY(-5px)}
+.market-hero-visual:hover .tile-front{transform:rotate(7deg) translateY(-7px)}
+.market-quick-links.immersive-department-nav{position:relative;z-index:5;border:1px solid rgba(231,218,235,.95);background:rgba(255,255,255,.97);box-shadow:0 18px 48px rgba(48,20,61,.13);backdrop-filter:blur(16px)}
+.market-quick-links.immersive-department-nav>a{position:relative;overflow:hidden;border:1px solid transparent}
+.market-quick-links.immersive-department-nav>a:hover{border-color:#eadced;background:linear-gradient(135deg,#fcf8fd,#fff8e9)}
+.market-quick-links.immersive-department-nav>a>span{background:linear-gradient(145deg,#f1e6f5,#fff2d7);box-shadow:inset 0 1px 0 #fff}
+.shop-home-section.immersive-department-section{border-color:#eadfec;box-shadow:var(--asmj-immersive-shadow);background:linear-gradient(145deg,#fff 0%,#fdfafd 100%)}
+.shop-home-section .shop-home-heading h2,.home-section-head h2{color:#351347}
+.shop-category-strip a{border:1px solid #f0e7f1;border-radius:15px;background:linear-gradient(145deg,#fff,#fcf8fd);transition:transform .2s,border-color .2s,box-shadow .2s}
+.shop-category-strip a:hover{transform:translateY(-3px);border-color:#dfc9e5;box-shadow:0 10px 24px rgba(54,20,69,.08)}
+.shop-product-rail{scroll-snap-type:x mandatory;scroll-padding:12px}
+.shop-mini-product{scroll-snap-align:start;border-color:#eee4ef;border-radius:16px;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.shop-mini-product:hover{transform:translateY(-3px);box-shadow:0 13px 28px rgba(48,20,61,.1)}
+.superapp-card{border-radius:19px;box-shadow:0 8px 26px rgba(48,20,61,.045)}
+.superapp-card:hover{border-color:#dfc9e5}
+.seller-banner{background:radial-gradient(circle at 90% 20%,rgba(247,204,113,.18),transparent 27%),linear-gradient(115deg,#2b103e,#5b2671 72%,#754181)}
+/* Touch-first mobile behavior: compact header, readable controls, no horizontal page overflow. */
+@media(max-width:760px){
+ html{scroll-padding-top:75px}
+ body{overflow-x:hidden}
+ .header-main{min-height:0}
+ .header-search{border-radius:11px}
+ .market-hero.immersive-store-entrance{border-radius:0 0 24px 24px}
+ .market-hero-inner{padding-top:72px;padding-bottom:34px}
+ .store-entrance-label{top:15px;gap:8px}
+ .store-entrance-mark{width:30px;height:30px;border-radius:9px}
+ .store-entrance-label strong{font-size:10px}
+ .store-entrance-label small{font-size:8px;max-width:210px}
+ .store-open-indicator{padding:6px 8px;font-size:8px}
+ .market-hero-copy h1{margin-top:16px}
+ .market-hero-visual{min-height:260px}
+ .market-quick-links.immersive-department-nav{border-radius:17px}
+ .shop-home-section.immersive-department-section{box-shadow:0 8px 24px rgba(48,20,61,.055)}
+ .seller-banner{border-radius:19px}
+}
+@media(max-width:420px){
+ .store-entrance-label small{max-width:170px}
+ .store-open-indicator{gap:5px}
+ .market-hero-visual{min-height:235px}
+ .hero-product-tile{width:180px;min-height:215px;padding:15px}
+ .hero-bag-art{height:105px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
