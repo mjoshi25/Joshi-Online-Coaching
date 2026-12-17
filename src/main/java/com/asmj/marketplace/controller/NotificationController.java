@@ -33,7 +33,7 @@ public class NotificationController {
   var visible=all.stream().filter(n->"ALL".equals(selected)||selected.equalsIgnoreCase(n.getTargetType()==null?"OTHER":n.getTargetType())).toList();
   m.addAttribute("notifications",visible);m.addAttribute("unreadCount",service.unread(u.getId()));
   m.addAttribute("selectedCategory",selected);
-  m.addAttribute("notificationCategories",java.util.List.of("ALL","ORDER","APPROVAL","COMPLAINT","RENTAL_BOOKING","RENTAL_VEHICLE","RENTAL_DRIVER","AD_CAMPAIGN","SHOP_ADVERTISEMENT","EMERGENCY_REQUEST","VENDOR_APPLICATION_CHAT"));
+  m.addAttribute("notificationCategories",java.util.List.of("ALL","ORDER","APPROVAL","COMPLAINT","RENTAL_BOOKING","RENTAL_VEHICLE","RENTAL_DRIVER","AD_CAMPAIGN","SHOP_ADVERTISEMENT","EMERGENCY_REQUEST","VENDOR_APPLICATION_CHAT","PRODUCT_CHAT","SERVICE_BOOKING","SERVICE_PROVIDER","TUTOR_CONNECT","TUTOR_BILL","TUTOR_CLASS"));
   return "notifications/index";
  }
  @GetMapping("/notifications/unread-count")
@@ -52,6 +52,12 @@ public class NotificationController {
   if("RENTAL_VEHICLE".equals(type)&&target!=null){var v=rentalVehicles.findById(target).orElse(null);if(v==null){ra.addFlashAttribute("errorMessage","This rental vehicle is no longer available.");return "redirect:/notifications";}if(u.getRole()==Role.ROLE_ADMIN)return "redirect:/admin/rentals";if(u.getRole()==Role.ROLE_VENDOR&&u.getId().equals(v.getOwnerUserId()))return "redirect:/vendor/rentals";return "auth/access-denied";}
   if("RENTAL_DRIVER".equals(type)&&target!=null){var d=rentalDrivers.findById(target).orElse(null);if(d==null){ra.addFlashAttribute("errorMessage","This driver profile is no longer available.");return "redirect:/notifications";}if(u.getRole()==Role.ROLE_ADMIN)return "redirect:/admin/rental-drivers";if(u.getRole()==Role.ROLE_VENDOR&&u.getId().equals(d.getOwnerUserId()))return "redirect:/vendor/rentals";if(u.getRole()==Role.ROLE_DRIVER&&u.getId().equals(d.getUserId())){ra.addFlashAttribute("infoMessage","Driver trip details are available in the ASMJ Shoppe driver app.");return "redirect:/notifications";}return "auth/access-denied";}
   if("SHOP_ADVERTISEMENT".equals(type)&&target!=null){var a=shopAdvertisements.findById(target).orElse(null);if(a==null){ra.addFlashAttribute("errorMessage","This shop advertisement is no longer available.");return "redirect:/notifications";}if(u.getRole()==Role.ROLE_ADMIN)return "redirect:/admin/shop-advertising";if(u.getRole()==Role.ROLE_VENDOR&&u.getId().equals(a.getVendorUserId()))return "redirect:/vendor/shop-advertising";return "auth/access-denied";}
+  if("PRODUCT_CHAT".equals(type)&&target!=null)return "redirect:/chat/"+target;
+  if("SERVICE_BOOKING".equals(type)&&target!=null){if(u.getRole()==Role.ROLE_ADMIN)return "redirect:/admin/services";if(u.getRole()==Role.ROLE_VENDOR)return "redirect:/provider/services";if(u.getRole()==Role.ROLE_CUSTOMER)return "redirect:/customer/service-bookings";return "auth/access-denied";}
+  if("SERVICE_PROVIDER".equals(type)&&target!=null){if(u.getRole()==Role.ROLE_ADMIN)return "redirect:/admin/services";return "auth/access-denied";}
+  if("TUTOR_CONNECT".equals(type)){if(u.getRole()==Role.ROLE_ADMIN)return "redirect:/admin/tutor-connect/applications";if(u.getRole()==Role.ROLE_CUSTOMER)return "redirect:/tutor-connect/enquiries";if(u.getRole()==Role.ROLE_VENDOR)return "redirect:/tutor-connect/enquiries";return "auth/access-denied";}
+  if("TUTOR_BILL".equals(type)){if(u.getRole()==Role.ROLE_ADMIN)return "redirect:/admin/tutor-connect/billing";if(u.getRole()==Role.ROLE_CUSTOMER)return "redirect:/tutor-connect/billing";if(u.getRole()==Role.ROLE_VENDOR)return "redirect:/tutor-connect/billing";return "auth/access-denied";}
+  if("TUTOR_CLASS".equals(type)){if(u.getRole()==Role.ROLE_CUSTOMER)return "redirect:/tutor-connect/classroom";if(u.getRole()==Role.ROLE_VENDOR)return "redirect:/tutor-connect/classroom";return "auth/access-denied";}
   ra.addFlashAttribute("infoMessage","This notification does not have an available action page.");return "redirect:/notifications";
  }
 }
