@@ -172,6 +172,12 @@
     .study-ai-message .chat-markdown h1{font-size:1.16rem}.study-ai-message .chat-markdown h2{font-size:1.08rem}.study-ai-message .chat-markdown h3{font-size:1rem}
     .study-ai-message .chat-markdown ol,.study-ai-message .chat-markdown ul{margin:7px 0 11px;padding-left:24px}
     .study-ai-message .chat-markdown li{margin:5px 0}
+    .study-ai-message .study-answer-section{margin:11px 0 5px;padding-top:2px;line-height:1.6}
+    .study-ai-message .study-answer-section strong{display:block;color:#246b48;margin-bottom:3px}
+    .study-ai-message .study-answer-step{margin:7px 0;line-height:1.65}
+    .study-ai-message .study-answer-step strong{color:#334155}
+    .study-ai-message .chat-markdown>p{margin:5px 0;line-height:1.65}
+    .study-ai-message .chat-markdown>h3{padding-bottom:5px;border-bottom:1px solid #e3e8e5}
     .study-ai-message .study-answer-section{margin:11px 0 6px;padding:8px 10px;border-left:3px solid #8a68a8;background:#faf8fc}
     .study-ai-message .study-answer-section strong{color:#563476}
     .study-ai-message .study-answer-step{margin:8px 0;padding:7px 10px;border-radius:8px;background:#fff}
@@ -232,15 +238,22 @@
   <script>
   (function(){
     function esc(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
-    function inline(v){return esc(v).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');}
-    function splitSections(text){
-      var s=String(text||'').replace(/\r/g,' ').replace(/[ \t]+/g,' ');
-      s=s.replace(/\s+(?=(?:What we need to find|Key idea|Remember|Examples?|Step\s*\d+|Final Answer|Answer|Try it|Practice question|Quick check)\s*:)/gi,'\n');
-      s=s.replace(/\s+(?=\*\*(?:What we need to find|Key idea|Remember|Examples?|Step\s*\d+|Final Answer|Answer|Try it|Practice question|Quick check)\*\*)/gi,'\n');
-      s=s.replace(/([.!?])\s+(?=#{1,3}\s)/g,'$1\n');
-      s=s.replace(/\s+(?=\d+[.)]\s+(?:Step|[A-Z]))/g,'\n');
-      s=s.replace(/\s{2,}/g,' ');
-      return s.split('\n').map(function(line){return line.trim();}).filter(Boolean).join('\n');
+    function inline(v){
+      return esc(v)
+        .replace(/`([^`]+)`/g,'<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+        .replace(/\*([^*]+)\*/g,'<em>$1</em>');
+    }
+    function prepareLines(source){
+      var s=String(source||'').replace(/\r\n?/g,'\n');
+      // Split headings and instructional labels even when Gemini puts the entire answer on one line.
+      s=s.replace(/[ \t]*(#{1,3}\s+)/g,'\n$1');
+      s=s.replace(/[ \t]+(?=(?:What we need to find|Key idea|Remember|Examples?|Step\s*\d+|Final Answer|Try it|Practice question|Quick check)\s*:)/gi,'\n');
+      s=s.replace(/[ \t]+(?=\*\*(?:What we need to find|Key idea|Remember|Examples?|Step\s*\d+|Final Answer|Try it|Practice question|Quick check)\s*:?\*\*)/gi,'\n');
+      s=s.replace(/[ \t]+(?=\|\s*[^|]+\s*\|)/g,'\n');
+      // Put common labels that Gemini bolds with punctuation inside the bold span on their own line.
+      s=s.replace(/\*\*(Final Answer|Try it|Key idea|Remember|Examples?)\s*:\*\*/gi,'\n**$1:**');
+      return s.split('\n').map(function(x){return x.trim();}).filter(Boolean);
     }
     function cells(line){return line.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(function(x){return x.trim();});}
     function isRule(line){return /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(line.trim());}
@@ -251,32 +264,42 @@
       return html+'</tbody></table></div>';
     }
     function renderMarkdown(source){
-      var cleaned=splitSections(String(source||'').replace(/\r/g,'')
+      var lines=prepareLines(String(source||'')
         .replace(/\\\((.*?)\\\)/gs,'$1').replace(/\\\[([\s\S]*?)\\\]/g,'$1')
         .replace(/\$\$([\s\S]*?)\$\$/g,'$1').replace(/\$([^$\n]+)\$/g,'$1')
         .replace(/\\times/g,' × ').replace(/\\cdot/g,' · ').replace(/\\div/g,' ÷ ')
         .replace(/\\quad|\\qquad/g,' ').replace(/\\hline/g,'')
         .replace(/\\begin\{array\}\{[^{}]*\{[^{}]*\}[^{}]*\}/g,'')
         .replace(/\\begin\{array\}\{[^{}]*\}/g,'').replace(/\\end\{array\}/g,''));
-      var lines=cleaned.split('\n'),out=[],list=null,paragraph=[];
-      function flush(){if(paragraph.length){out.push('<p>'+paragraph.map(inline).join('<br>')+'</p>');paragraph=[];}}
-      function close(){if(list){out.push('</'+list+'>');list=null;}}
+      var out=[],list=null;
+      function closeList(){if(list){out.push('</'+list+'>');list=null;}}
       for(var i=0;i<lines.length;i++){
-        var line=lines[i].trim(),m;
-        if(!line){flush();close();continue;}
-        if(line.indexOf('|')>=0&&i+1<lines.length&&isRule(lines[i+1])){flush();close();var head=line,rows=[];i+=2;while(i<lines.length&&lines[i].indexOf('|')>=0){rows.push(lines[i++]);}i--;out.push(renderTable(head,rows));continue;}
-        if((m=line.match(/^(#{1,3})\s+(.+)$/))){flush();close();out.push('<h'+m[1].length+'>'+inline(m[2])+'</h'+m[1].length+'>');continue;}
-        if((m=line.match(/^(What we need to find|Key idea|Remember|Examples?|Final Answer|Try it|Practice question|Quick check)\s*:\s*(.*)$/i))){flush();close();out.push('<p class="study-answer-section"><strong>'+esc(m[1])+':</strong>'+(m[2]?' '+inline(m[2]):'')+'</p>');continue;}
-        if((m=line.match(/^\*\*(Final Answer|Try it|Key idea|Remember|Examples?)\*\*\s*:?\s*(.*)$/i))){flush();close();out.push('<p class="study-answer-section"><strong>'+esc(m[1])+':</strong>'+(m[2]?' '+inline(m[2]):'')+'</p>');continue;}
-        if((m=line.match(/^(Step\s*\d+)\s*:\s*(.*)$/i))){flush();close();out.push('<p class="study-answer-step"><strong>'+esc(m[1])+':</strong>'+(m[2]?' '+inline(m[2]):'')+'</p>');continue;}
-        if((m=line.match(/^[-*]\s+(.+)$/))){flush();if(list!=='ul'){close();out.push('<ul>');list='ul';}out.push('<li>'+inline(m[1])+'</li>');continue;}
-        if((m=line.match(/^\d+[.)]\s+(.+)$/))){flush();if(list!=='ol'){close();out.push('<ol>');list='ol';}out.push('<li>'+inline(m[1])+'</li>');continue;}
-        if(/^---+$/.test(line)){flush();close();out.push('<hr>');continue;}
-        paragraph.push(line);
+        var line=lines[i],m;
+        if(line.indexOf('|')>=0&&i+1<lines.length&&isRule(lines[i+1])){
+          closeList();var head=line,rows=[];i+=2;
+          while(i<lines.length&&lines[i].indexOf('|')>=0){rows.push(lines[i++]);}
+          i--;out.push(renderTable(head,rows));continue;
+        }
+        if((m=line.match(/^(#{1,3})\s+(.+)$/))){closeList();out.push('<h'+m[1].length+'>'+inline(m[2])+'</h'+m[1].length+'>');continue;}
+        if((m=line.match(/^(What we need to find|Key idea|Remember|Examples?|Final Answer|Try it|Practice question|Quick check)\s*:\s*(.*)$/i))){
+          closeList();out.push('<div class="study-answer-section"><strong>'+esc(m[1])+':</strong>'+(m[2]?' <span>'+inline(m[2])+'</span>':'')+'</div>');continue;
+        }
+        if((m=line.match(/^\*\*(What we need to find|Key idea|Remember|Examples?|Final Answer|Try it|Practice question|Quick check)\s*:?\*\*\s*(.*)$/i))){
+          closeList();out.push('<div class="study-answer-section"><strong>'+esc(m[1])+':</strong>'+(m[2]?' <span>'+inline(m[2])+'</span>':'')+'</div>');continue;
+        }
+        if((m=line.match(/^(Step\s*\d+)\s*:\s*(.*)$/i))){
+          closeList();out.push('<div class="study-answer-step"><strong>'+esc(m[1])+':</strong>'+(m[2]?' <span>'+inline(m[2])+'</span>':'')+'</div>');continue;
+        }
+        if((m=line.match(/^[-*]\s+(.+)$/))){if(list!=='ul'){closeList();out.push('<ul>');list='ul';}out.push('<li>'+inline(m[1])+'</li>');continue;}
+        if((m=line.match(/^\d+[.)]\s+(.+)$/))){if(list!=='ol'){closeList();out.push('<ol>');list='ol';}out.push('<li>'+inline(m[1])+'</li>');continue;}
+        closeList();
+        if(/^---+$/.test(line)){out.push('<hr>');continue;}
+        // Each source line becomes its own paragraph so steps never collapse back into one block.
+        out.push('<p>'+inline(line)+'</p>');
       }
-      flush();close();return out.join('');
+      closeList();return out.join('');
     }
-    document.addEventListener('DOMContentLoaded',function(){
+    function init(){
       document.querySelectorAll('.chat-markdown').forEach(function(el){el.innerHTML=renderMarkdown(el.textContent||'');});
       var search=document.getElementById('learningHistorySearch'),list=document.getElementById('learningHistoryList'),noResults=document.getElementById('studyHistoryNoResults');
       if(search&&list){search.addEventListener('input',function(){var q=search.value.trim().toLowerCase(),visible=0;list.querySelectorAll('.study-history-item').forEach(function(item){var show=!q||(item.getAttribute('data-search')||'').includes(q);item.hidden=!show;if(show)visible++;});if(noResults)noResults.hidden=visible>0||!q;});}
@@ -284,7 +307,8 @@
       if(transcript&&document.body.getAttribute('data-study-response')==='true')transcript.scrollTop=transcript.scrollHeight;
       var question=document.getElementById('question');
       if(question){question.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();var f=question.closest('form');if(f)f.requestSubmit();}});}
-    });
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
   })();
   </script>
   <script>
