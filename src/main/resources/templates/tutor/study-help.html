@@ -193,6 +193,11 @@ document.addEventListener('DOMContentLoaded',function(){
     .tutor-study-chat-page .chat-ai .chat-markdown li{margin:3px 0}
     .tutor-study-chat-page .chat-ai .chat-markdown code{padding:1px 4px;border-radius:4px;background:#e5e5e5}
     .tutor-study-chat-page .chat-ai .chat-markdown pre{padding:12px;border-radius:8px;background:#202633;color:#fff;overflow-x:auto}
+    .tutor-study-chat-page .chat-ai .study-table-wrap{max-width:100%;overflow-x:auto;margin:12px 0}
+    .tutor-study-chat-page .chat-ai .study-markdown-table{width:100%;border-collapse:collapse;background:#fff;font-size:.96rem}
+    .tutor-study-chat-page .chat-ai .study-markdown-table th,.tutor-study-chat-page .chat-ai .study-markdown-table td{padding:9px 12px;border:1px solid #d9dfe5;text-align:left;white-space:normal}
+    .tutor-study-chat-page .chat-ai .study-markdown-table th{background:#e9f2ec;color:#17633d;font-weight:700}
+    .tutor-study-chat-page .chat-ai .chat-markdown h3{margin-top:4px}
     .tutor-study-chat-page .study-chat-empty{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;color:#697386}
     .tutor-study-chat-page .study-chat-empty .empty-icon{margin-bottom:10px;font-size:2rem}
     .tutor-study-chat-page .study-chat-empty strong{color:#333}
@@ -335,32 +340,37 @@ document.addEventListener('DOMContentLoaded',function(){
       .replace(/\\begin\{array\}\{[^{}]*\{[^{}]*\}[^{}]*\}/g,'')
       .replace(/\\begin\{array\}\{[^{}]*\}/g,'').replace(/\\end\{array\}/g,'')
       .replace(/(\S)\s+(#{1,3}\s)/g,'$1\n$2')
-      .replace(/([^#])\s+(Step\s+\d+\s*:)/gi,'$1\n$2')
-      .replace(/\s+(\*\*Final Answer\*\*)/g,'\n$1');
-    var lines=cleaned.split('\n');
-    var out=[], list=null, paragraph=[];
-    function flushP(){
-      if(paragraph.length){out.push('<p>'+paragraph.map(inline).join('<br>')+'</p>');paragraph=[];}
-    }
+      .replace(/\s+(What we need to find:|Final Answer:|Try it:)/gi,'\n$1')
+      .replace(/\s+(Step\s+\d+\s*:)/gi,'\n$1')
+      .replace(/\s+(\*\*Final Answer\*\*|\*\*Try it\*\*)/g,'\n$1');
+    var lines=cleaned.split('\n'), out=[], list=null, paragraph=[];
+    function escHtml(v){return esc(v);}
+    function flushP(){if(paragraph.length){out.push('<p>'+paragraph.map(inline).join('<br>')+'</p>');paragraph=[];}}
     function closeList(){if(list){out.push('</'+list+'>');list=null;}}
-    lines.forEach(function(line){
-      var t=line.trim(), m;
-      if(!t){flushP();closeList();return;}
-      if((m=t.match(/^(#{1,3})\s+(.+)$/))){
-        flushP();closeList();out.push('<h'+m[1].length+'>'+inline(m[2])+'</h'+m[1].length+'>');return;
+    function cells(line){return line.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(function(x){return x.trim();});}
+    function isTableRule(line){return /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(line.trim());}
+    function renderTable(header, rows){
+      var h=cells(header), html='<div class="study-table-wrap"><table class="study-markdown-table"><thead><tr>';
+      h.forEach(function(c){html+='<th>'+inline(c)+'</th>';});
+      html+='</tr></thead><tbody>';
+      rows.forEach(function(row){var c=cells(row);html+='<tr>';h.forEach(function(_,i){html+='<td>'+inline(c[i]||'')+'</td>';});html+='</tr>';});
+      return html+'</tbody></table></div>';
+    }
+    for(var i=0;i<lines.length;i++){
+      var t=lines[i].trim(), m;
+      if(!t){flushP();closeList();continue;}
+      if(t.indexOf('|')>=0 && i+1<lines.length && isTableRule(lines[i+1])){
+        flushP();closeList();var header=t, rows=[];i+=2;
+        while(i<lines.length && lines[i].trim().indexOf('|')>=0){rows.push(lines[i].trim());i++;}
+        i--;out.push(renderTable(header,rows));continue;
       }
-      if((m=t.match(/^[-*]\s+(.+)$/))){
-        flushP();if(list!=='ul'){closeList();out.push('<ul>');list='ul';}
-        out.push('<li>'+inline(m[1])+'</li>');return;
-      }
-      if((m=t.match(/^\d+[.)]\s+(.+)$/))){
-        flushP();if(list!=='ol'){closeList();out.push('<ol>');list='ol';}
-        out.push('<li>'+inline(m[1])+'</li>');return;
-      }
-      if(/^---+$/.test(t)){flushP();closeList();out.push('<hr>');return;}
-      if(t.charAt(0)==='>'){flushP();closeList();out.push('<blockquote>'+inline(t.replace(/^>\s?/,''))+'</blockquote>');return;}
+      if((m=t.match(/^(#{1,3})\s+(.+)$/))){flushP();closeList();out.push('<h'+m[1].length+'>'+inline(m[2])+'</h'+m[1].length+'>');continue;}
+      if((m=t.match(/^[-*]\s+(.+)$/))){flushP();if(list!=='ul'){closeList();out.push('<ul>');list='ul';}out.push('<li>'+inline(m[1])+'</li>');continue;}
+      if((m=t.match(/^\d+[.)]\s+(.+)$/))){flushP();if(list!=='ol'){closeList();out.push('<ol>');list='ol';}out.push('<li>'+inline(m[1])+'</li>');continue;}
+      if(/^---+$/.test(t)){flushP();closeList();out.push('<hr>');continue;}
+      if(t.charAt(0)==='>'){flushP();closeList();out.push('<blockquote>'+inline(t.replace(/^>\s?/,''))+'</blockquote>');continue;}
       paragraph.push(t);
-    });
+    }
     flushP();closeList();return out.join('');
   }
   document.addEventListener('DOMContentLoaded',function(){
