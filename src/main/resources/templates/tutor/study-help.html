@@ -7,136 +7,117 @@
 <body th:attr="data-study-response=${studyResponseUpdated}">
 <div th:replace="~{fragments/layout :: layout(~{::section})}">
 <section>
-  <main class="container py-2 tutor-study-page tutor-study-chat-page">
-    <div class="tutor-study-hero chat-page-hero">
-      <span class="tutor-study-eyebrow">ASMJ TUTOR CONNECT</span>
-      <h1>Study smarter with AI Study Help</h1>
-      <p>Get help understanding lessons, practise what you learn and continue your learning journey alongside your Tutor Connect classes.</p>
-      <span class="tutor-study-status">Ask a question · Learn step by step</span>
-    </div>
+  <main class="tutor-study-page tutor-study-chat-page">
+    <div th:if="${closed}" class="alert alert-info">Tutor Connect is temporarily unavailable. Please try again later.</div>
 
-    <div th:if="${closed}" class="alert alert-info mt-4">Tutor Connect is temporarily unavailable. Please try again later.</div>
-
-    <div th:unless="${closed}" class="tutor-study-content">
-      <div class="tutor-study-intro">
-        <h2>Your learning workspace</h2>
-        <p>Ask a school question and get a simple, step-by-step explanation from the AI study assistant.</p>
-      </div>
-      <div class="tutor-study-features">
-        <article class="tutor-study-feature"><span>💬</span><h3>Ask study questions</h3><p>Ask in everyday language and get explanations designed for learning.</p></article>
-        <article class="tutor-study-feature"><span>📖</span><h3>Understand topics</h3><p>Break difficult concepts into clear, manageable steps.</p></article>
-        <article class="tutor-study-feature"><span>📝</span><h3>Practise and revise</h3><p>Work towards practice questions, quizzes and revision activities.</p></article>
-        <article class="tutor-study-feature"><span>📷</span><h3>Get help with a question</h3><p>Upload a clear photo of a textbook or homework question and ask for an explanation.</p></article>
-      </div>
-
-      <section class="learning-history-panel" aria-labelledby="learning-history-title" th:unless="${activeConversation != null}">
-        <div class="learning-history-head">
-          <div><span class="study-ask-kicker">YOUR LEARNING JOURNEY</span><h2 id="learning-history-title">Learning history</h2>
-          <p>Find an earlier question, reopen its explanation and continue with a follow-up.</p></div>
-          <a class="btn btn-outline-primary" th:href="@{/tutor-connect/study-help}">＋ New learning session</a>
+    <div th:unless="${closed}" class="study-workspace">
+      <aside class="study-history" aria-label="Learning history">
+        <div class="study-history-top">
+          <div>
+            <h2>Chat history</h2>
+            <p>Your saved study conversations</p>
+          </div>
+          <a class="study-new-chat" th:href="@{/tutor-connect/study-help}" aria-label="Start a new chat" title="Start a new chat">＋</a>
         </div>
-        <input id="learningHistorySearch" type="search" class="form-control" placeholder="Search your saved questions and subjects…" aria-label="Search learning history">
-        <div class="learning-history-list" id="learningHistoryList">
-          <article class="learning-history-item" th:each="item : ${learningHistory}" th:attr="data-search=${(item.title + ' ' + item.subject + ' ' + item.learnerName).toLowerCase()}">
-            <div class="learning-history-copy">
+        <label class="study-history-search">
+          <span aria-hidden="true">⌕</span>
+          <input id="learningHistorySearch" type="search" placeholder="Search chats…" aria-label="Search chat history">
+        </label>
+        <nav class="study-history-list" id="learningHistoryList">
+          <a class="study-history-item"
+             th:each="item : ${learningHistory}"
+             th:href="@{/tutor-connect/study-help(conversationId=${item.id})}"
+             th:attr="data-search=${(item.title + ' ' + item.subject + ' ' + item.learnerName).toLowerCase()}"
+             th:classappend="${activeConversation != null and item.id == activeConversation.id} ? ' active' : ''">
+            <span class="study-history-icon" aria-hidden="true">▤</span>
+            <span class="study-history-copy">
               <strong th:text="${item.title}">Previous question</strong>
-              <span><span th:text="${item.subject}">Subject</span> · <span th:text="${item.learnerName}">Learner</span> · <time th:text="${#temporals.format(item.updatedAt,'dd MMM yyyy, hh:mm a')}">Date</time></span>
-              <small th:text="${item.turns.size() + ' question(s) in this conversation'}">Conversation</small>
-            </div>
-            <a class="btn btn-sm btn-outline-primary" th:href="@{/tutor-connect/study-help(conversationId=${item.id})}">Continue</a>
-          </article>
-          <p class="learning-history-empty" th:if="${#lists.isEmpty(learningHistory)}">Your saved AI learning conversations will appear here after your first question.</p>
-        </div>
-       
-<style>
-.learning-history-panel{margin:24px 0;padding:clamp(18px,3vw,28px);border:1px solid #e5dced;border-radius:19px;background:linear-gradient(135deg,#fbf7fd,#fff);box-shadow:0 10px 28px rgba(40,18,58,.05)}
-.learning-history-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
-.learning-history-head h2{margin:6px 0;color:#29113b;font-weight:850}
-.learning-history-head p{margin:0;color:#687386}
-.learning-history-list{display:grid;gap:10px;margin-top:14px}
-.learning-history-item{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 16px;border:1px solid #eadfed;border-radius:14px;background:#fff}
-.learning-history-copy{display:grid;gap:4px;min-width:0}.learning-history-copy strong{color:#29113b;overflow-wrap:anywhere}
-.learning-history-copy span,.learning-history-copy small{color:#737080;font-size:.86rem}
-.learning-history-empty{padding:18px;text-align:center;color:#6d6875;border:1px dashed #d9c5e2;border-radius:13px}
-.learning-transcript{margin-top:18px;padding:18px;border:1px solid #e7ddec;border-radius:17px;background:#fcf9fe}
-.learning-transcript-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.learning-transcript-head h3{font-size:1.1rem;color:#29113b}
-.learning-transcript-head span{padding:5px 10px;border-radius:999px;background:#efe5f5;color:#51236f;font-size:.8rem;font-weight:700}
-.learning-turn{display:grid;gap:10px;margin-top:14px}.learning-question,.learning-response{padding:13px 15px;border-radius:12px;white-space:normal}
-.learning-question{background:#f1eaf7}.learning-response{background:#fff;border:1px solid #ece4ef}
-.learning-turn p{margin:6px 0 0;white-space:pre-wrap;line-height:1.6}
-.learning-followup-hint{margin:14px 0 0;color:#5c4770;font-size:.9rem}
-@media(max-width:650px){.learning-history-head{flex-direction:column}.learning-history-item{align-items:flex-start;flex-direction:column}.learning-history-item .btn{width:100%}.learning-transcript-head{align-items:flex-start;flex-direction:column}}
-</style>
-<script>
-document.addEventListener('DOMContentLoaded',function(){
- const input=document.getElementById('learningHistorySearch');
- const list=document.getElementById('learningHistoryList');
- if(!input||!list)return;
- input.addEventListener('input',function(){
-   const q=input.value.trim().toLowerCase();
-   list.querySelectorAll('.learning-history-item').forEach(function(item){
-     item.hidden=!!q && !(item.getAttribute('data-search')||'').includes(q);
-   });
- });
-});
-</script>
-</section>
+              <small><span th:text="${item.subject}">Subject</span> · <span th:text="${item.learnerName}">Learner</span></small>
+              <small th:text="${item.turns.size() + ' messages'}">Messages</small>
+            </span>
+          </a>
+          <p class="study-history-empty" th:if="${#lists.isEmpty(learningHistory)}">Your conversations will appear here after your first question.</p>
+          <p class="study-history-empty" id="studyHistoryNoResults" hidden>No matching conversations.</p>
+        </nav>
+        <a class="study-history-new-link" th:href="@{/tutor-connect/study-help}">＋ New chat</a>
+      </aside>
 
-      <section class="study-ask-card" id="studyChat" aria-labelledby="study-ask-title">
-        <div class="study-ask-heading chat-toolbar">
-          <h2 id="study-ask-title">AI Study Help</h2>
+      <section class="study-chat-panel" aria-labelledby="study-ask-title">
+        <header class="study-chat-header">
+          <div>
+            <h1 id="study-ask-title">AI Study Help</h1>
+            <p th:text="${activeConversation != null ? activeConversation.subject + ' · Private learning chat' : 'Ask a question and learn step by step'}">Ask a question and learn step by step</p>
+          </div>
           <span class="chat-status">Chat</span>
-        </div>
+        </header>
+
+        <div th:if="${studyError}" class="alert alert-warning study-inline-alert" role="alert" th:text="${studyError}"></div>
+
         <div th:if="${activeConversation == null}" class="study-chat-empty">
-          <div class="empty-icon">💬</div>
-          <strong>Start a conversation with your AI Study Assistant</strong>
-          <p>Ask a question and your conversation will appear here.</p>
+          <div class="study-empty-icon">✦</div>
+          <strong>What would you like to learn today?</strong>
+          <p>Ask your first question below. Your chat will be saved in your history.</p>
         </div>
-        <div th:if="${activeConversation != null}" class="learning-transcript" id="learningTranscript">
-          <article class="learning-turn" th:each="turn : ${activeConversation.turns}">
-            <div class="learning-question chat-bubble chat-user">
-              <div class="chat-sender">You</div>
+
+        <div th:if="${activeConversation != null}" class="study-transcript" id="learningTranscript" aria-live="polite">
+          <article class="study-turn" th:each="turn : ${activeConversation.turns}">
+            <div class="study-user-message">
+              <span class="study-message-label">You</span>
               <p th:text="${turn.question}">Question</p>
             </div>
-            <div class="learning-response chat-bubble chat-ai">
-              <div class="chat-sender">AI Study Assistant</div>
+            <div class="study-ai-message">
+              <span class="study-message-label">AI Study Assistant</span>
               <div class="chat-markdown" th:text="${turn.answer}">Answer</div>
             </div>
           </article>
         </div>
-        <div th:if="${#lists.isEmpty(studentProfiles)}" class="alert alert-info">
-          Please create a learner profile and accept the parent/guardian consent before asking a study question.
-          <a th:href="@{/tutor-connect/students}" class="alert-link">Create a learner profile</a>.
+
+        <div th:if="${#lists.isEmpty(studentProfiles)}" class="study-no-learner">
+          Please create a learner profile and accept parent/guardian consent before asking a study question.
+          <a th:href="@{/tutor-connect/students}">Create a learner profile</a>.
         </div>
-        <form th:unless="${#lists.isEmpty(studentProfiles)}" th:action="@{/tutor-connect/study-help/ask}" method="post" enctype="multipart/form-data" class="study-ask-form">
+        <form th:unless="${#lists.isEmpty(studentProfiles)}"
+              th:action="@{/tutor-connect/study-help/ask}" method="post"
+              enctype="multipart/form-data" class="study-composer">
           <input type="hidden" name="conversationId" th:value="${activeConversation != null ? activeConversation.id : ''}">
+          <div class="study-new-chat-fields" th:if="${activeConversation == null}">
+            <label>
+              <span>Learner</span>
+              <select id="studentProfileId" name="studentProfileId" required>
+                <option value="">Select learner</option>
+                <option th:each="learner : ${studentProfiles}"
+                        th:value="${learner.id}"
+                        th:text="${learner.studentDisplayName + ' · ' + learner.grade}"
+                        th:selected="${learner.id == selectedStudentId}"
+                        th:disabled="${!learner.guardianConsent or learner.consentVersion != 'TUTOR-GUARDIAN-CONSENT-1.0'}"></option>
+              </select>
+            </label>
+            <label>
+              <span>Subject</span>
+              <select id="subject" name="subject" required>
+                <option value="">Choose subject</option>
+                <option th:each="item : ${ {'Mathematics','English','EVS','Science','Social Studies','Computer Studies','Other'} }"
+                        th:value="${item}" th:text="${item}" th:selected="${item == selectedSubject}"></option>
+              </select>
+            </label>
+          </div>
           <div th:if="${activeConversation != null}">
             <input type="hidden" name="studentProfileId" th:value="${activeConversation.learnerProfileId}">
             <input type="hidden" name="subject" th:value="${activeConversation.subject}">
           </div>
-          <div class="study-form-grid" th:if="${activeConversation == null}">
-            <div><label for="studentProfileId">Learner</label><select id="studentProfileId" name="studentProfileId" required>
-              <option value="">Select learner</option>
-              <option th:each="learner : ${studentProfiles}" th:value="${learner.id}" th:text="${learner.studentDisplayName + ' · ' + learner.grade}" th:selected="${learner.id == selectedStudentId}" th:disabled="${!learner.guardianConsent or learner.consentVersion != 'TUTOR-GUARDIAN-CONSENT-1.0'}"></option>
-            </select></div>
-            <div><label for="subject">Subject</label><select id="subject" name="subject" required>
-              <option value="">Choose subject</option>
-              <option th:each="item : ${ {'Mathematics','English','EVS','Science','Social Studies','Computer Studies','Other'} }" th:value="${item}" th:text="${item}" th:selected="${item == selectedSubject}"></option>
-            </select></div>
-          </div>
           <textarea id="question" name="question" rows="2" maxlength="1200"
-            th:attr="placeholder=${activeConversation != null ? 'Ask a follow-up question…' : 'Ask your study question…'}"
-            th:text="${question}" aria-label="Your message"></textarea>
-          <div class="study-composer-actions">
-            <div class="study-image-upload">
-              <label class="attach-picture" for="studyImage">▣ <span>Attach a picture</span></label>
-              <input id="studyImage" name="studyImage" type="file" accept="image/jpeg,image/png,image/webp" />
-              <button id="openStudyCamera" class="camera-attach" type="button" aria-label="Take a picture">📷</button>
-              <input id="cameraImage" name="cameraImage" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+                    th:attr="placeholder=${activeConversation != null ? 'Ask a follow-up question…' : 'Type your question…'}"
+                    th:text="${question}" aria-label="Your message"></textarea>
+          <div class="study-composer-footer">
+            <div class="study-attach-actions">
+              <label class="study-attach-button" for="studyImage">▣ <span>Attach a picture</span></label>
+              <input id="studyImage" name="studyImage" type="file" accept="image/jpeg,image/png,image/webp">
+              <button id="openStudyCamera" type="button" class="study-camera-button" aria-label="Take a picture" title="Take a picture">📷</button>
+              <input id="cameraImage" name="cameraImage" type="file" accept="image/jpeg,image/png,image/webp" hidden>
               <span id="studyImageName" class="study-image-name" aria-live="polite"></span>
               <span id="studyCameraError" class="study-camera-error" role="alert"></span>
             </div>
-            <button type="submit" class="btn btn-primary study-ask-button">Send</button>
+            <button type="submit" class="study-send-button">Send</button>
           </div>
           <div id="studyCameraPanel" class="study-camera-panel" hidden>
             <video id="studyCameraVideo" autoplay playsinline muted></video>
@@ -146,113 +127,166 @@ document.addEventListener('DOMContentLoaded',function(){
               <button id="closeStudyCamera" class="btn btn-outline-secondary" type="button">Close camera</button>
             </div>
           </div>
-          <div th:if="${studyError}" class="alert alert-warning mt-2" role="alert" th:text="${studyError}"></div>
         </form>
       </section>
-      <div class="tutor-study-next">
-        <div><strong>More learning tools are coming in later phases</strong><p>Your questions and AI explanations are saved in your parent account so you can reopen a session and ask follow-up questions. Uploaded image files are not retained in learning history.</p></div>
-        <div class="tutor-study-actions"><a class="btn btn-outline-primary" th:href="@{/tutor-connect/classroom}">Open my classroom</a><a class="btn btn-outline-primary" th:href="@{/tutor-connect/students}">Manage learners</a></div>
-      </div>
-      <div class="tutor-study-privacy"><strong>Learning privacy</strong><p>Only the signed-in parent/guardian can use learner profiles linked to their account. Learning questions and AI explanations are stored in your parent account's private learning history. Uploaded image files are processed for the answer but are not stored. A parent or guardian should supervise use and review answers.</p></div>
     </div>
   </main>
+
   <style>
-    /* Approved Study Help chat design */
-    .tutor-study-chat-page{
-      width:min(1600px,calc(100vw - 36px))!important;
-      max-width:1600px!important;
-      margin-left:auto!important;margin-right:auto!important;
-      padding:8px 0 0!important;
-      box-sizing:border-box;
+    .tutor-study-chat-page{width:min(1500px,calc(100% - 32px));max-width:1500px;margin:8px auto 20px;padding:0!important;box-sizing:border-box}
+    .study-workspace{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px;align-items:start}
+    .study-history,.study-chat-panel{border:1px solid #e2e5eb;border-radius:16px;background:#fff;box-shadow:0 3px 14px rgba(25,35,55,.045)}
+    .study-history{padding:14px;min-height:360px;max-height:calc(100vh - 190px);display:flex;flex-direction:column;overflow:hidden}
+    .study-history-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+    .study-history-top h2{margin:0;font-size:1rem;font-weight:750;color:#273449}
+    .study-history-top p{margin:3px 0 0;color:#778195;font-size:.76rem}
+    .study-new-chat{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#eee8f7;color:#613b85;text-decoration:none;font-size:1.35rem}
+    .study-history-search{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e2e5eb;border-radius:10px;color:#7a8291}
+    .study-history-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;font-size:.85rem}
+    .study-history-list{display:grid;gap:5px;overflow-y:auto;min-height:0;margin:12px -4px 8px;padding:0 4px}
+    .study-history-item{display:flex;gap:9px;align-items:flex-start;padding:10px 9px;border-radius:10px;color:#374151;text-decoration:none;min-width:0}
+    .study-history-item:hover{background:#f7f5fa;color:#3f2860}
+    .study-history-item.active{background:#f0eaf7;color:#42265f}
+    .study-history-icon{flex:0 0 22px;color:#79549a}
+    .study-history-copy{display:grid;gap:3px;min-width:0}
+    .study-history-copy strong{font-size:.82rem;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+    .study-history-copy small{font-size:.71rem;color:#7a8291;line-height:1.3}
+    .study-history-empty{padding:12px 8px;color:#7a8291;font-size:.8rem;line-height:1.5}
+    .study-history-new-link{display:block;margin-top:auto;padding:10px;border-top:1px solid #edf0f3;color:#5c3a7b;text-decoration:none;font-size:.83rem;font-weight:700}
+    .study-chat-panel{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+    .study-chat-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #edf0f3}
+    .study-chat-header h1{margin:0;color:#202b3b;font-size:1.12rem;font-weight:700}
+    .study-chat-header p{margin:3px 0 0;color:#778195;font-size:.78rem}
+    .chat-status{flex:0 0 auto;padding:4px 10px;border-radius:999px;background:#e0f5e8;color:#18834c;font-size:.76rem;font-weight:700}
+    .study-transcript{display:grid;gap:18px;max-height:min(58vh,620px);overflow-y:auto;padding:18px 20px 10px;overscroll-behavior:contain}
+    .study-turn{display:grid;gap:12px;min-width:0}
+    .study-user-message{justify-self:end;max-width:min(82%,760px);text-align:right;padding:0 2px}
+    .study-message-label{display:block;margin-bottom:4px;color:#687386;font-size:.76rem;font-weight:700}
+    .study-user-message p{margin:0;color:#263244;font-size:.98rem;line-height:1.55;overflow-wrap:anywhere}
+    .study-ai-message{justify-self:stretch;max-width:100%;padding:13px 15px;border:1px solid #e0e2e6;border-radius:13px;background:#f4f5f6;color:#252b35;min-width:0}
+    .study-ai-message .study-message-label{color:#23804f}
+    .study-ai-message .chat-markdown{font-size:.96rem;line-height:1.65;overflow-wrap:anywhere}
+    .study-ai-message .chat-markdown p{margin:0 0 9px}
+    .study-ai-message .chat-markdown p:last-child{margin-bottom:0}
+    .study-ai-message .chat-markdown h1,.study-ai-message .chat-markdown h2,.study-ai-message .chat-markdown h3{margin:12px 0 7px;color:#202b3b;font-weight:750;line-height:1.35}
+    .study-ai-message .chat-markdown h1{font-size:1.16rem}.study-ai-message .chat-markdown h2{font-size:1.08rem}.study-ai-message .chat-markdown h3{font-size:1rem}
+    .study-ai-message .chat-markdown ol,.study-ai-message .chat-markdown ul{margin:7px 0 11px;padding-left:24px}
+    .study-ai-message .chat-markdown li{margin:5px 0}
+    .study-ai-message .study-answer-section{margin:11px 0 6px;padding:8px 10px;border-left:3px solid #8a68a8;background:#faf8fc}
+    .study-ai-message .study-answer-section strong{color:#563476}
+    .study-ai-message .study-answer-step{margin:8px 0;padding:7px 10px;border-radius:8px;background:#fff}
+    .study-ai-message .study-answer-step strong{color:#245f45}
+    .study-ai-message .chat-markdown strong{font-weight:750;color:#273449}
+    .study-ai-message .study-table-wrap{max-width:100%;overflow-x:auto;margin:10px 0}
+    .study-ai-message .study-markdown-table{width:100%;border-collapse:collapse;background:#fff;font-size:.9rem}
+    .study-ai-message .study-markdown-table th,.study-ai-message .study-markdown-table td{padding:8px 10px;border:1px solid #d9dfe5;text-align:left}
+    .study-ai-message .study-markdown-table th{background:#e9f2ec;color:#17633d}
+    .study-chat-empty{padding:22px 20px 8px;color:#697386}
+    .study-empty-icon{display:grid;place-items:center;width:36px;height:36px;margin-bottom:8px;border-radius:11px;background:#f0eafa;color:#6b4391;font-size:1.2rem}
+    .study-chat-empty strong{color:#273449;font-size:.95rem}
+    .study-chat-empty p{margin:4px 0 0;font-size:.82rem}
+    .study-composer{margin:0;padding:12px 16px 13px;border-top:1px solid #edf0f3;background:#fff}
+    .study-new-chat-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+    .study-new-chat-fields label{display:grid;gap:3px;margin:0;color:#687386;font-size:.73rem}
+    .study-new-chat-fields select{width:100%;padding:6px 9px;border:1px solid #e1e5eb;border-radius:8px;background:#fff;color:#303b4c;font-size:.82rem}
+    .study-composer textarea{display:block;width:100%;min-height:44px;max-height:130px;padding:7px 2px;border:0;outline:0;resize:vertical;color:#202b3b;font-size:.95rem;box-shadow:none}
+    .study-composer textarea:focus{outline:0;box-shadow:none}
+    .study-composer-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .study-attach-actions{display:flex;align-items:center;gap:9px;min-width:0}
+    .study-attach-actions input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+    .study-attach-button{display:inline-flex;align-items:center;gap:6px;margin:0;color:#687386;font-size:.78rem;cursor:pointer}
+    .study-camera-button{border:0;background:transparent;color:#687386}
+    .study-image-name{font-size:.72rem;color:#28734e;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .study-send-button{padding:7px 16px;border:0;border-radius:10px;background:#65348a;color:#fff;font-size:.82rem;font-weight:700}
+    .study-send-button:hover{background:#51256f}
+    .study-camera-panel{margin-top:10px}
+    .study-camera-panel video{max-width:100%;max-height:220px}
+    .study-camera-controls{display:flex;gap:8px;margin-top:8px}
+    .study-camera-error{color:#b42318;font-size:.75rem}
+    .study-no-learner{padding:10px;color:#8a4b10;font-size:.82rem}
+    .study-inline-alert{margin:10px 16px}
+    @media(max-width:850px){
+      .study-workspace{grid-template-columns:220px minmax(0,1fr);gap:10px}
+      .study-history{padding:10px}
     }
-    .tutor-study-chat-page .chat-page-hero,
-    .tutor-study-chat-page .tutor-study-intro,
-    .tutor-study-chat-page .tutor-study-features,
-    .tutor-study-chat-page .learning-history-panel,
-    .tutor-study-chat-page .tutor-study-next,
-    .tutor-study-chat-page .tutor-study-privacy{display:none!important}
-    .tutor-study-chat-page .tutor-study-content{margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
-    .tutor-study-chat-page .study-ask-card{display:flex;flex-direction:column;min-height:560px;height:calc(100dvh - 150px);max-height:none;margin:0;padding:0;overflow:hidden;border:1px solid #dedede;border-radius:20px;background:#fff;box-shadow:none}
-    .tutor-study-chat-page .chat-toolbar{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;margin:0;padding:17px 18px;border:0;border-bottom:1px solid #f0f0f0;background:#fff}
-    .tutor-study-chat-page .chat-toolbar h2{margin:0;color:#252525;font-size:1.2rem;font-weight:600}
-    .tutor-study-chat-page .chat-status{padding:4px 10px;border-radius:999px;background:#e0f5e8;color:#18834c;font-size:.78rem;font-weight:700}
-    .tutor-study-chat-page .learning-transcript{display:flex;flex:1 1 auto;flex-direction:column;gap:24px;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:24px 18px 14px;border:0;border-radius:0;background:#fff;scroll-behavior:smooth}
-    .tutor-study-chat-page .learning-turn{display:contents}
-    .tutor-study-chat-page .chat-bubble{max-width:88%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
-    .tutor-study-chat-page .chat-user{align-self:flex-end;text-align:right}
-    .tutor-study-chat-page .chat-ai{align-self:stretch;max-width:88%;padding:14px 15px;border:1px solid #d9d9d9;border-radius:15px;background:#f2f2f2;text-align:left}
-    .tutor-study-chat-page .chat-sender{margin-bottom:4px;color:#18804b;font-size:.88rem;font-weight:600}
-    .tutor-study-chat-page .chat-user .chat-sender{color:#666}
-    .tutor-study-chat-page .chat-bubble p{margin:0;color:#222;font-size:1.08rem;line-height:1.55;overflow-wrap:anywhere}
-    .tutor-study-chat-page .chat-ai .chat-markdown{color:#222;font-size:1.08rem;line-height:1.62;overflow-wrap:anywhere}
-    .tutor-study-chat-page .chat-ai .chat-markdown p{margin:0 0 8px;font-size:inherit}
-    .tutor-study-chat-page .chat-ai .chat-markdown p:last-child{margin-bottom:0}
-    .tutor-study-chat-page .chat-ai .chat-markdown h1,.tutor-study-chat-page .chat-ai .chat-markdown h2,.tutor-study-chat-page .chat-ai .chat-markdown h3{margin:12px 0 6px;color:#222;font-weight:700}
-    .tutor-study-chat-page .chat-ai .chat-markdown h1{font-size:1.2rem}.tutor-study-chat-page .chat-ai .chat-markdown h2{font-size:1.12rem}.tutor-study-chat-page .chat-ai .chat-markdown h3{font-size:1.02rem}
-    .tutor-study-chat-page .chat-ai .chat-markdown ul,.tutor-study-chat-page .chat-ai .chat-markdown ol{margin:7px 0;padding-left:24px}
-    .tutor-study-chat-page .chat-ai .chat-markdown li{margin:3px 0}
-    .tutor-study-chat-page .chat-ai .chat-markdown code{padding:1px 4px;border-radius:4px;background:#e5e5e5}
-    .tutor-study-chat-page .chat-ai .chat-markdown pre{padding:12px;border-radius:8px;background:#202633;color:#fff;overflow-x:auto}
-    .tutor-study-chat-page .chat-ai .study-table-wrap{max-width:100%;overflow-x:auto;margin:12px 0}
-    .tutor-study-chat-page .chat-ai .study-markdown-table{width:100%;border-collapse:collapse;background:#fff;font-size:.96rem}
-    .tutor-study-chat-page .chat-ai .study-markdown-table th,.tutor-study-chat-page .chat-ai .study-markdown-table td{padding:9px 12px;border:1px solid #d9dfe5;text-align:left;white-space:normal}
-    .tutor-study-chat-page .chat-ai .study-markdown-table th{background:#e9f2ec;color:#17633d;font-weight:700}
-    .tutor-study-chat-page .chat-ai .chat-markdown h3{margin-top:4px}
-    .tutor-study-chat-page .study-chat-empty{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;color:#697386}
-    .tutor-study-chat-page .study-chat-empty .empty-icon{margin-bottom:10px;font-size:2rem}
-    .tutor-study-chat-page .study-chat-empty strong{color:#333}
-    .tutor-study-chat-page .study-ask-form{position:sticky;bottom:0;z-index:5;flex:0 0 auto;margin:0;padding:14px 18px 12px;border:1px solid #e0e0e0;border-radius:17px;background:#fff;box-shadow:none}
-    .tutor-study-chat-page .study-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 10px}
-    .tutor-study-chat-page .study-ask-form label{margin:3px 0 5px;color:#5d6675;font-size:.82rem}
-    .tutor-study-chat-page .study-ask-form select{width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:8px;background:#fff}
-    .tutor-study-chat-page .study-ask-form textarea{display:block;width:100%;min-height:40px;max-height:140px;margin:0;padding:3px 0 8px;border:0;border-radius:0;background:#fff;color:#222;font-size:1rem;resize:vertical;box-shadow:none}
-    .tutor-study-chat-page .study-ask-form textarea:focus{outline:none;box-shadow:none}
-    .tutor-study-chat-page .study-composer-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
-    .tutor-study-chat-page .study-image-upload{display:flex;align-items:center;gap:9px;min-width:0;margin:0}
-    .tutor-study-chat-page .study-image-upload input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-    .tutor-study-chat-page .attach-picture{display:inline-flex;align-items:center;gap:7px;margin:0!important;color:#656565!important;font-size:.82rem!important;cursor:pointer}
-    .tutor-study-chat-page .camera-attach{padding:3px 5px;border:0;background:transparent;color:#666}
-    .tutor-study-chat-page .study-image-name{display:inline-block;max-width:180px;margin:0;color:#28734e;font-size:.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .tutor-study-chat-page .study-ask-button{min-width:64px;padding:5px 13px;border:0;border-radius:999px;background:#e4f1ff;color:#1682d8;font-size:.85rem;font-weight:600}
-    .tutor-study-chat-page .study-ask-button:hover{background:#d3e8ff;color:#086dbd}
-    .tutor-study-chat-page .study-camera-panel{margin-top:10px}
-    .tutor-study-chat-page .study-camera-panel video{max-height:220px}
-    .tutor-study-chat-page .alert{margin:10px 18px}
     @media(max-width:650px){
-      .tutor-study-chat-page{width:calc(100vw - 16px)!important;max-width:none!important;padding:6px 0 0!important}
-      .tutor-study-chat-page .study-ask-card{height:calc(100dvh - 112px);min-height:480px;border-radius:14px}
-      .tutor-study-chat-page .chat-toolbar{padding:13px 14px}
-      .tutor-study-chat-page .learning-transcript{gap:20px;padding:18px 12px 12px}
-      .tutor-study-chat-page .chat-bubble,.tutor-study-chat-page .chat-ai{max-width:96%}
-      .tutor-study-chat-page .chat-bubble p,.tutor-study-chat-page .chat-ai .chat-markdown{font-size:1rem}
-      .tutor-study-chat-page .study-ask-form{padding:11px 12px}
-      .tutor-study-chat-page .study-form-grid{grid-template-columns:1fr 1fr;gap:8px}
+      .tutor-study-chat-page{width:calc(100% - 16px);margin:5px auto 12px}
+      .study-workspace{grid-template-columns:1fr;gap:8px}
+      .study-history{min-height:0;max-height:none;padding:8px 10px}
+      .study-history-top{margin-bottom:7px}
+      .study-history-top p{display:none}
+      .study-history-search{padding:6px 8px}
+      .study-history-list{display:flex;max-height:100px;overflow-x:auto;overflow-y:hidden;margin:6px -2px 2px}
+      .study-history-item{flex:0 0 190px;padding:7px}
+      .study-history-copy small:last-child{display:none}
+      .study-history-new-link{display:none}
+      .study-chat-header{padding:11px 13px}
+      .study-transcript{max-height:52vh;padding:13px 12px 8px}
+      .study-ai-message{padding:11px 12px}
+      .study-composer{padding:9px 11px}
+      .study-new-chat-fields{gap:7px}
+      .study-user-message{max-width:92%}
     }
-    .tutor-study-hero{padding:clamp(28px,5vw,56px);border-radius:24px;background:linear-gradient(120deg,#142d4b,#176b80);color:#fff;box-shadow:0 16px 42px rgba(18,48,78,.16)}
-    .tutor-study-eyebrow{display:inline-block;margin-bottom:14px;font-size:.75rem;font-weight:800;letter-spacing:.13em;color:#ffd39a}
-    .tutor-study-hero h1{max-width:760px;font-size:clamp(2rem,4.5vw,3.2rem);font-weight:850;letter-spacing:-.04em}
-    .tutor-study-hero p{max-width:720px;color:#e2edf5;font-size:1.05rem;line-height:1.65}
-    .tutor-study-status{display:inline-block;margin-top:10px;padding:8px 13px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(255,255,255,.1);font-size:.82rem}
-    .tutor-study-content{margin-top:28px;padding:clamp(20px,3vw,32px);border:1px solid #e7e8ef;border-radius:20px;background:#fff}
-    .tutor-study-intro h2{font-size:1.5rem;font-weight:800;color:#192a42}
-    .tutor-study-intro p,.tutor-study-feature p,.tutor-study-next p,.tutor-study-privacy p{color:#687386;line-height:1.6}
-    .tutor-study-features{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}
-    .tutor-study-feature{padding:20px;border:1px solid #e8e9f0;border-radius:16px;background:#fbfbfd}
-    .tutor-study-feature>span{display:grid;place-items:center;width:46px;height:46px;margin-bottom:13px;border-radius:14px;background:#f0eafa;font-size:1.45rem}
-    .tutor-study-feature h3{font-size:1rem;font-weight:750;color:#202b40}
-    .tutor-study-feature p{margin:0;font-size:.88rem}
-    .tutor-study-next{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px;border-radius:16px;background:#f4f7fb}
-    .tutor-study-next strong,.tutor-study-privacy strong{color:#1d2b43}
-    .tutor-study-next p{margin:7px 0 0;max-width:620px}
-    .tutor-study-actions{display:flex;flex-wrap:wrap;gap:9px}
-    .tutor-study-privacy{margin-top:18px;padding:18px 20px;border-left:4px solid #7c55a5;background:#faf8fc;border-radius:8px}
-    .tutor-study-privacy p{margin:5px 0 0;font-size:.9rem}
-    .study-ask-card{margin-top:24px;padding:clamp(20px,3vw,30px);border:1px solid #e5e8f0;border-radius:18px;background:#fff;box-shadow:0 12px 32px rgba(22,38,65,.06)}
-    .study-ask-heading{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:22px}.study-ask-kicker{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:#6b3b91}.study-ask-heading h2{margin:7px 0;font-size:1.55rem;font-weight:850;color:#192a42}.study-ask-heading p{margin:0;color:#687386}.study-ask-icon{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:15px;background:#f1eafa;color:#63258a;font-size:1.5rem}
-    .study-image-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.study-image-upload input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.study-image-action{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:112px;padding:14px;border:1.5px dashed #b9a6d0;border-radius:13px;background:#fbf8ff;text-align:center;cursor:pointer}.study-image-action span{font-size:1.55rem}.study-image-action strong{color:#38234e}.study-image-action small{color:#697487;font-weight:400}.study-image-action:focus-within,.study-image-action:hover{border-color:#70449a;background:#f4edfb}.study-image-name{display:block;margin-top:8px;color:#276444;font-weight:650}.study-camera-panel{margin-top:14px;padding:12px;border:1px solid #d9dce5;border-radius:14px;background:#101827}.study-camera-panel video{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:9px;background:#05080d}.study-camera-controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.study-camera-error{display:block;margin-top:8px;color:#b42318;font-size:.9rem}.study-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.study-ask-form label{display:block;margin:12px 0 7px;font-weight:750;color:#26354b}.study-ask-form select,.study-ask-form textarea{display:block;width:100%;padding:12px 13px;border:1px solid #d8dce5;border-radius:10px;background:#fff;color:#243247}.study-ask-form textarea{resize:vertical;min-height:120px}.study-form-footer{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:12px}.study-form-footer small{color:#738095;line-height:1.5}.study-ask-button{min-width:150px;padding:11px 20px;font-weight:750}.study-answer{padding:22px;border:1px solid #d9e8df;border-radius:15px;background:#f8fcf9}.study-answer-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.study-answer-top span:first-child{font-size:.7rem;letter-spacing:.12em;font-weight:850;color:#26734b}.study-answer-top h3{margin:5px 0 0;font-size:1.2rem;font-weight:800;color:#203a2d}.study-answer-for{padding:6px 10px;border-radius:999px;background:#e7f4eb;color:#286444;font-size:.8rem}.study-answer-body{margin-top:16px;color:#263b30;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}.study-answer-note{margin:18px 0 0;padding-top:12px;border-top:1px solid #dcebe1;color:#65776b;font-size:.85rem;line-height:1.55}
-    @media(max-width:850px){.tutor-study-features{grid-template-columns:repeat(2,minmax(0,1fr))}.tutor-study-next{align-items:flex-start;flex-direction:column}}
-    @media(max-width:520px){.study-image-actions{grid-template-columns:1fr 1fr}.study-image-action{min-height:100px;padding:10px}.tutor-study-features{grid-template-columns:1fr}.tutor-study-actions{width:100%}.tutor-study-actions .btn{width:100%}.study-form-grid{grid-template-columns:1fr}.study-form-footer{align-items:stretch;flex-direction:column}.study-ask-button{width:100%}.study-answer-top{align-items:flex-start;flex-direction:column}}
   </style>
+
+  <script>
+  (function(){
+    function esc(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+    function inline(v){return esc(v).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');}
+    function splitSections(text){
+      var s=String(text||'').replace(/\r/g,' ').replace(/[ \t]+/g,' ');
+      s=s.replace(/\s+(?=(?:What we need to find|Key idea|Remember|Examples?|Step\s*\d+|Final Answer|Answer|Try it|Practice question|Quick check)\s*:)/gi,'\n');
+      s=s.replace(/\s+(?=\*\*(?:What we need to find|Key idea|Remember|Examples?|Step\s*\d+|Final Answer|Answer|Try it|Practice question|Quick check)\*\*)/gi,'\n');
+      s=s.replace(/([.!?])\s+(?=#{1,3}\s)/g,'$1\n');
+      s=s.replace(/\s+(?=\d+[.)]\s+(?:Step|[A-Z]))/g,'\n');
+      s=s.replace(/\s{2,}/g,' ');
+      return s.split('\n').map(function(line){return line.trim();}).filter(Boolean).join('\n');
+    }
+    function cells(line){return line.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(function(x){return x.trim();});}
+    function isRule(line){return /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(line.trim());}
+    function renderTable(head,rows){
+      var h=cells(head),html='<div class="study-table-wrap"><table class="study-markdown-table"><thead><tr>';
+      h.forEach(function(x){html+='<th>'+inline(x)+'</th>';});html+='</tr></thead><tbody>';
+      rows.forEach(function(row){var c=cells(row);html+='<tr>';h.forEach(function(_,i){html+='<td>'+inline(c[i]||'')+'</td>';});html+='</tr>';});
+      return html+'</tbody></table></div>';
+    }
+    function renderMarkdown(source){
+      var cleaned=splitSections(String(source||'').replace(/\r/g,'')
+        .replace(/\\\((.*?)\\\)/gs,'$1').replace(/\\\[([\s\S]*?)\\\]/g,'$1')
+        .replace(/\$\$([\s\S]*?)\$\$/g,'$1').replace(/\$([^$\n]+)\$/g,'$1')
+        .replace(/\\times/g,' × ').replace(/\\cdot/g,' · ').replace(/\\div/g,' ÷ ')
+        .replace(/\\quad|\\qquad/g,' ').replace(/\\hline/g,'')
+        .replace(/\\begin\{array\}\{[^{}]*\{[^{}]*\}[^{}]*\}/g,'')
+        .replace(/\\begin\{array\}\{[^{}]*\}/g,'').replace(/\\end\{array\}/g,''));
+      var lines=cleaned.split('\n'),out=[],list=null,paragraph=[];
+      function flush(){if(paragraph.length){out.push('<p>'+paragraph.map(inline).join('<br>')+'</p>');paragraph=[];}}
+      function close(){if(list){out.push('</'+list+'>');list=null;}}
+      for(var i=0;i<lines.length;i++){
+        var line=lines[i].trim(),m;
+        if(!line){flush();close();continue;}
+        if(line.indexOf('|')>=0&&i+1<lines.length&&isRule(lines[i+1])){flush();close();var head=line,rows=[];i+=2;while(i<lines.length&&lines[i].indexOf('|')>=0){rows.push(lines[i++]);}i--;out.push(renderTable(head,rows));continue;}
+        if((m=line.match(/^(#{1,3})\s+(.+)$/))){flush();close();out.push('<h'+m[1].length+'>'+inline(m[2])+'</h'+m[1].length+'>');continue;}
+        if((m=line.match(/^(What we need to find|Key idea|Remember|Examples?|Final Answer|Try it|Practice question|Quick check)\s*:\s*(.*)$/i))){flush();close();out.push('<p class="study-answer-section"><strong>'+esc(m[1])+':</strong>'+(m[2]?' '+inline(m[2]):'')+'</p>');continue;}
+        if((m=line.match(/^\*\*(Final Answer|Try it|Key idea|Remember|Examples?)\*\*\s*:?\s*(.*)$/i))){flush();close();out.push('<p class="study-answer-section"><strong>'+esc(m[1])+':</strong>'+(m[2]?' '+inline(m[2]):'')+'</p>');continue;}
+        if((m=line.match(/^(Step\s*\d+)\s*:\s*(.*)$/i))){flush();close();out.push('<p class="study-answer-step"><strong>'+esc(m[1])+':</strong>'+(m[2]?' '+inline(m[2]):'')+'</p>');continue;}
+        if((m=line.match(/^[-*]\s+(.+)$/))){flush();if(list!=='ul'){close();out.push('<ul>');list='ul';}out.push('<li>'+inline(m[1])+'</li>');continue;}
+        if((m=line.match(/^\d+[.)]\s+(.+)$/))){flush();if(list!=='ol'){close();out.push('<ol>');list='ol';}out.push('<li>'+inline(m[1])+'</li>');continue;}
+        if(/^---+$/.test(line)){flush();close();out.push('<hr>');continue;}
+        paragraph.push(line);
+      }
+      flush();close();return out.join('');
+    }
+    document.addEventListener('DOMContentLoaded',function(){
+      document.querySelectorAll('.chat-markdown').forEach(function(el){el.innerHTML=renderMarkdown(el.textContent||'');});
+      var search=document.getElementById('learningHistorySearch'),list=document.getElementById('learningHistoryList'),noResults=document.getElementById('studyHistoryNoResults');
+      if(search&&list){search.addEventListener('input',function(){var q=search.value.trim().toLowerCase(),visible=0;list.querySelectorAll('.study-history-item').forEach(function(item){var show=!q||(item.getAttribute('data-search')||'').includes(q);item.hidden=!show;if(show)visible++;});if(noResults)noResults.hidden=visible>0||!q;});}
+      var transcript=document.getElementById('learningTranscript');
+      if(transcript&&document.body.getAttribute('data-study-response')==='true')transcript.scrollTop=transcript.scrollHeight;
+      var question=document.getElementById('question');
+      if(question){question.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();var f=question.closest('form');if(f)f.requestSubmit();}});}
+    });
+  })();
+  </script>
   <script>
     (function(){
       const cameraInput=document.getElementById('cameraImage');
@@ -319,72 +353,5 @@ document.addEventListener('DOMContentLoaded',function(){
   </script>
 </section>
 </div>
-<script>
-(function(){
-  function esc(v){
-    return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-  }
-  function inline(v){
-    return esc(v)
-      .replace(/`([^`]+)`/g,'<code>$1</code>')
-      .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
-      .replace(/\*([^*]+)\*/g,'<em>$1</em>');
-  }
-  function renderMarkdown(source){
-    var cleaned=String(source||'').replace(/\r/g,'')
-      .replace(/\\\((.*?)\\\)/gs,'$1').replace(/\\\[([\s\S]*?)\\\]/g,'$1')
-      .replace(/\$\$([\s\S]*?)\$\$/g,'$1').replace(/\$([^$\n]+)\$/g,'$1')
-      .replace(/\\times/g,' × ').replace(/\\cdot/g,' · ').replace(/\\div/g,' ÷ ')
-      .replace(/\\quad|\\qquad/g,' ').replace(/\\hline/g,'')
-      .replace(/\\begin\{array\}\{[^{}]*\{[^{}]*\}[^{}]*\}/g,'')
-      .replace(/\\begin\{array\}\{[^{}]*\}/g,'').replace(/\\end\{array\}/g,'')
-      .replace(/(\S)\s+(#{1,3}\s)/g,'$1\n$2')
-      .replace(/\s+(What we need to find:|Final Answer:|Try it:)/gi,'\n$1')
-      .replace(/\s+(Step\s+\d+\s*:)/gi,'\n$1')
-      .replace(/\s+(\*\*Final Answer\*\*|\*\*Try it\*\*)/g,'\n$1');
-    var lines=cleaned.split('\n'), out=[], list=null, paragraph=[];
-    function escHtml(v){return esc(v);}
-    function flushP(){if(paragraph.length){out.push('<p>'+paragraph.map(inline).join('<br>')+'</p>');paragraph=[];}}
-    function closeList(){if(list){out.push('</'+list+'>');list=null;}}
-    function cells(line){return line.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(function(x){return x.trim();});}
-    function isTableRule(line){return /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(line.trim());}
-    function renderTable(header, rows){
-      var h=cells(header), html='<div class="study-table-wrap"><table class="study-markdown-table"><thead><tr>';
-      h.forEach(function(c){html+='<th>'+inline(c)+'</th>';});
-      html+='</tr></thead><tbody>';
-      rows.forEach(function(row){var c=cells(row);html+='<tr>';h.forEach(function(_,i){html+='<td>'+inline(c[i]||'')+'</td>';});html+='</tr>';});
-      return html+'</tbody></table></div>';
-    }
-    for(var i=0;i<lines.length;i++){
-      var t=lines[i].trim(), m;
-      if(!t){flushP();closeList();continue;}
-      if(t.indexOf('|')>=0 && i+1<lines.length && isTableRule(lines[i+1])){
-        flushP();closeList();var header=t, rows=[];i+=2;
-        while(i<lines.length && lines[i].trim().indexOf('|')>=0){rows.push(lines[i].trim());i++;}
-        i--;out.push(renderTable(header,rows));continue;
-      }
-      if((m=t.match(/^(#{1,3})\s+(.+)$/))){flushP();closeList();out.push('<h'+m[1].length+'>'+inline(m[2])+'</h'+m[1].length+'>');continue;}
-      if((m=t.match(/^[-*]\s+(.+)$/))){flushP();if(list!=='ul'){closeList();out.push('<ul>');list='ul';}out.push('<li>'+inline(m[1])+'</li>');continue;}
-      if((m=t.match(/^\d+[.)]\s+(.+)$/))){flushP();if(list!=='ol'){closeList();out.push('<ol>');list='ol';}out.push('<li>'+inline(m[1])+'</li>');continue;}
-      if(/^---+$/.test(t)){flushP();closeList();out.push('<hr>');continue;}
-      if(t.charAt(0)==='>'){flushP();closeList();out.push('<blockquote>'+inline(t.replace(/^>\s?/,''))+'</blockquote>');continue;}
-      paragraph.push(t);
-    }
-    flushP();closeList();return out.join('');
-  }
-  document.addEventListener('DOMContentLoaded',function(){
-    document.querySelectorAll('.chat-ai .chat-markdown').forEach(function(el){
-      el.innerHTML=renderMarkdown(el.textContent||'');
-    });
-    var transcript=document.getElementById('learningTranscript');
-    var updated=document.body.getAttribute('data-study-response')==='true';
-    if(transcript&&updated){transcript.scrollTop=transcript.scrollHeight;}
-    var box=document.getElementById('question');
-    if(box){box.addEventListener('keydown',function(e){
-      if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();var form=box.closest('form');if(form)form.requestSubmit();}
-    });}
-  });
-})();
-</script>\n</body>
+</body>
 </html>

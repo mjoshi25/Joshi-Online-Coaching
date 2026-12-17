@@ -45,7 +45,9 @@ public class TutorStudyHelpService {
         String prompt = "You are ASMJ Tutor Connect's patient, child-safe school tutor. " +
             "Teach directly at the learner's grade level. Be concise, clear and instructional; never answer as a story, speech or long chatty paragraph. " +
             "Do not start with greetings or filler praise. " +
-            "FORMAT IS IMPORTANT: Put every heading, numbered step, calculation, final answer and practice question on its own new line. " +
+            "FORMAT IS IMPORTANT: Return readable Markdown, not one paragraph. Put the title on its own line. Put each section label and each numbered step on a separate line, followed by a blank line between sections. " +
+            "Use exactly these labels where relevant: What we need to find:, Step 1:, Step 2:, Step 3:, Final Answer:, Try it:. " +
+            "Never put Step 1, Step 2, Step 3, Final Answer or Try it in the middle of a paragraph. " +
             "Use Markdown headings such as ### 5 Multiplication Table, bold labels, numbered lists and blank lines between sections. " +
             "For a normal explanation, use: What we need to find; Step 1; Step 2; Step 3 as needed; **Final Answer**; **Try it**. " +
             "Each step must be a separate line or paragraph, with one action and a short reason. Keep sentences short and use no more than 5 steps unless needed. " +
@@ -86,6 +88,7 @@ public class TutorStudyHelpService {
             String result = answerText.toString().trim();
             // Convert common TeX math wrappers to plain school-friendly notation.
             result = normalizeLearnerAnswer(result);
+            result = normalizeTutorFormatting(result);
             if (!StringUtils.hasText(result)) {
                 String reason = response.path("promptFeedback").path("blockReason").asText("");
                 if (StringUtils.hasText(reason)) throw new IllegalStateException("This question or image could not be processed safely. Please try a different learning question.");
@@ -102,6 +105,20 @@ public class TutorStudyHelpService {
             log.error("Gemini Study Help request failed: {}", ex.getClass().getSimpleName());
             throw new IllegalStateException("Study Help could not complete the AI request. Please try again shortly.");
         }
+    }
+
+    /**
+     * Gemini occasionally emits section markers inline despite the formatting instructions.
+     * Split known tutor sections before saving so both current and reopened chats remain readable.
+     */
+    private String normalizeTutorFormatting(String value) {
+        if (value == null) return "";
+        String result = value.replace("\r\n", "\n").replace('\r', '\n');
+        result = result.replaceAll("(?i)\\s+(?=(?:What we need to find|Key idea|Remember|Examples?|Step\\s*\\d+|Final Answer|Try it|Practice question|Quick check)\\s*:)", "\n");
+        result = result.replaceAll("(?i)\\s+(?=\\*\\*(?:What we need to find|Key idea|Remember|Examples?|Step\\s*\\d+|Final Answer|Try it|Practice question|Quick check)\\*\\*)", "\n");
+        result = result.replaceAll("(?<!^)[ \\t]+(?=###\\s)", "\n");
+        result = result.replaceAll("[ \\t]+\\n", "\n").replaceAll("\\n{3,}", "\n\n").trim();
+        return result;
     }
 
     private String normalizeLearnerAnswer(String value) {
