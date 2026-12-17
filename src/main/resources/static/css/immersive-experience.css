@@ -104,3 +104,164 @@ body :where(button,.btn,a){transition-duration:.2s}
  html{scroll-behavior:auto}
  *,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+
+/* Phase 1–2 visual correction: unify homepage section geometry and strengthen
+   the storefront hierarchy. Scoped to the landing page to avoid side effects. */
+.home-redesign {
+  --home-content-width: 1280px;
+  --home-gutter: clamp(18px, 3.2vw, 48px);
+  position: relative;
+  isolation: isolate;
+  padding-bottom: clamp(42px, 6vw, 84px);
+  background:
+    radial-gradient(ellipse at 8% 35%, rgba(238, 222, 246, .58), transparent 34%),
+    radial-gradient(ellipse at 92% 62%, rgba(255, 239, 211, .58), transparent 30%),
+    #fff;
+}
+.home-redesign > .market-hero {
+  width: 100%;
+  margin-inline: 0;
+}
+.home-redesign > .market-quick-links {
+  width: min(var(--home-content-width), calc(100% - 2 * var(--home-gutter)));
+  box-sizing: border-box;
+  margin-inline: auto;
+}
+.home-redesign > .shop-home-section,
+.home-redesign > .home-discovery,
+.home-redesign > .home-services-section,
+.home-redesign > .home-how {
+  width: min(var(--home-content-width), calc(100% - 2 * var(--home-gutter))) !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+  margin: clamp(28px, 4vw, 52px) auto !important;
+}
+.home-redesign > .shop-home-section {
+  padding: clamp(22px, 3vw, 38px) !important;
+  border: 1px solid #eadfec;
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(250,245,252,.96));
+  box-shadow: 0 14px 38px rgba(48,20,61,.065);
+}
+.home-redesign > .home-discovery {
+  padding: clamp(24px, 3.2vw, 42px) !important;
+  border: 1px solid #e9deee;
+  border-radius: 26px;
+  background: linear-gradient(135deg, #fbf7fd 0%, #fff 58%, #fff9ed 100%);
+  box-shadow: 0 14px 38px rgba(48,20,61,.055);
+}
+.home-redesign > .home-services-section {
+  display: block;
+  padding: clamp(24px, 3.2vw, 42px) !important;
+  border: 1px solid #eadfec;
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255,224,169,.28), transparent 32%),
+    linear-gradient(135deg, #f8f1fb 0%, #fff 72%);
+  box-shadow: 0 14px 38px rgba(48,20,61,.06);
+}
+.home-redesign > .home-services-section > .home-section-head {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 0 26px !important;
+  padding: 0 !important;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.home-redesign > .home-services-section .service-category-tiles {
+  display: grid;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px !important;
+}
+.home-redesign > .home-services-section .service-category-tile {
+  min-width: 0;
+  min-height: 158px !important;
+  box-sizing: border-box;
+  padding: 22px !important;
+  border: 1px solid #e8dced !important;
+  border-radius: 19px !important;
+  background: rgba(255,255,255,.94) !important;
+  box-shadow: 0 8px 24px rgba(48,20,61,.055) !important;
+}
+.home-redesign > .home-services-section .service-category-tile:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 30px rgba(48,20,61,.11) !important;
+}
+.home-redesign > .home-how {
+  padding: clamp(22px, 3vw, 38px) 0 !important;
+}
+.home-redesign .home-section-head h2,
+.home-redesign .shop-home-heading h2 {
+  letter-spacing: -.045em;
+}
+.home-redesign .shop-category-strip {
+  gap: 14px;
+}
+.home-redesign .shop-category-strip > a {
+  min-width: 0;
+  min-height: 148px;
+  justify-content: center;
+  padding: 20px 16px;
+}
+.home-redesign .shop-category-strip > a > span {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #f0e4f5, #fff0d8);
+}
+.home-redesign .shop-product-rail {
+  gap: 16px;
+}
+.home-redesign .shop-mini-product {
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(48,20,61,.055);
+}
+@media (max-width: 900px) {
+  .home-redesign > .home-services-section .service-category-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .home-redesign {
+    --home-gutter: 14px;
+  }
+  .home-redesign > .shop-home-section,
+  .home-redesign > .home-discovery,
+  .home-redesign > .home-services-section,
+  .home-redesign > .home-how {
+    margin: 22px auto !important;
+    padding: 20px 16px !important;
+    border-radius: 20px;
+  }
+  .home-redesign > .home-services-section > .home-section-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .home-redesign > .home-services-section .service-category-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px !important;
+  }
+  .home-redesign > .home-services-section .service-category-tile {
+    min-height: 136px !important;
+    padding: 16px !important;
+  }
+  .home-redesign .shop-category-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 420px) {
+  .home-redesign > .home-services-section .service-category-tiles {
+    grid-template-columns: 1fr;
+  }
+}
+
