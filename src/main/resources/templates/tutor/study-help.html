@@ -83,15 +83,15 @@ document.addEventListener('DOMContentLoaded',function(){
 </section>
 
       <section class="study-ask-card" id="studyChat" aria-labelledby="study-ask-title">
+        <div th:if="${activeConversation == null}" class="study-chat-empty"><div class="empty-icon">💬</div><strong>Start a conversation with your AI study assistant</strong><p class="mb-0">Your questions and explanations will appear here as a continuous chat.</p></div>
         <div th:if="${activeConversation != null}" class="learning-transcript" id="learningTranscript">
-          <div class="learning-transcript-head"><h3 th:text="${activeConversation.title}">Learning conversation</h3><span th:text="${activeConversation.subject}">Subject</span></div>
+          <div class="learning-transcript-head"><div><h3 th:text="${activeConversation.title}">Learning conversation</h3><small class="chat-subtitle">Your private study conversation</small></div><span th:text="${activeConversation.subject}">Subject</span></div>
           <article class="learning-turn" th:each="turn : ${activeConversation.turns}">
-            <div class="learning-question"><strong>Your question</strong><p th:text="${turn.question}">Question</p></div>
-            <div class="learning-response"><strong>AI explanation</strong><p th:text="${turn.answer}">Answer</p></div>
+            <div class="learning-question chat-bubble chat-user"><div class="chat-sender"><span class="chat-avatar">You</span><strong>You</strong></div><p th:text="${turn.question}">Question</p></div>
+            <div class="learning-response chat-bubble chat-ai"><div class="chat-sender"><span class="chat-avatar">AI</span><strong>AI Study Assistant</strong></div><p th:text="${turn.answer}">Answer</p></div>
           </article>
           <p class="learning-followup-hint">Type your next question in the message box below. It will stay in this conversation and use the recent chat context.</p>
         </div>
-      <section class="study-ask-card" aria-labelledby="study-ask-title">
         <div class="study-ask-heading"><div><span class="study-ask-kicker" th:text="${activeConversation != null ? 'CONTINUE YOUR CONVERSATION' : 'YOUR AI STUDY ASSISTANT'}">YOUR AI STUDY ASSISTANT</span><h2 id="study-ask-title" th:text="${activeConversation != null ? 'Continue learning' : 'What would you like to learn today?'}">What would you like to learn today?</h2><p th:text="${activeConversation != null ? 'Your follow-up question will be added to this same chat.' : 'Choose a learner and subject, then type a question in your own words.'}">Choose a learner and subject, then type a question in your own words.</p></div><span class="study-ask-icon">✦</span></div>
         <div th:if="${#lists.isEmpty(studentProfiles)}" class="alert alert-info">
           Please create a learner profile and accept the parent/guardian consent before asking a study question.
@@ -144,6 +144,39 @@ document.addEventListener('DOMContentLoaded',function(){
   </main>
   <style>
     .tutor-study-page{max-width:1120px}
+    .study-ask-card{padding:0;overflow:hidden;background:#f7f8fc;border:1px solid #e1e5ee;border-radius:22px}
+    .study-ask-heading{padding:22px 24px 16px;margin:0;background:#fff;border-bottom:1px solid #e8ebf2}
+    .learning-transcript{margin:0;padding:22px clamp(14px,3vw,28px);border:0;border-radius:0;background:#f7f8fc}
+    .learning-transcript-head{padding-bottom:14px;border-bottom:1px solid #e6e9f0}
+    .learning-transcript-head h3{margin:0 0 3px;font-size:1.12rem;font-weight:800}
+    .chat-subtitle{color:#778195;font-size:.82rem}
+    .learning-turn{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+    .chat-bubble{max-width:min(82%,720px);padding:13px 16px;border-radius:17px;box-shadow:0 2px 7px rgba(25,35,55,.045)}
+    .chat-user{align-self:flex-end;background:#e9e2f6;border:1px solid #ded3ef;border-bottom-right-radius:5px}
+    .chat-ai{align-self:flex-start;background:#fff;border:1px solid #e6e9ef;border-bottom-left-radius:5px}
+    .chat-sender{display:flex;align-items:center;gap:8px;font-size:.82rem;color:#4d5262}
+    .chat-avatar{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#fff;color:#55327a;font-size:.68rem;font-weight:850}
+    .chat-ai .chat-avatar{background:#e8f3f0;color:#17634f}
+    .chat-bubble p{margin:7px 0 0;line-height:1.68;overflow-wrap:anywhere}
+    .learning-followup-hint{display:none}
+    .study-ask-form{margin:0;padding:18px clamp(14px,3vw,26px) 22px;background:#fff;border-top:1px solid #e7eaf1}
+    .study-ask-form>label{margin-top:8px}
+    .study-ask-form textarea{min-height:78px;max-height:220px;resize:vertical;border-radius:16px;background:#fbfcff}
+    .study-form-grid{margin-bottom:10px}
+    .study-image-upload{margin-top:12px}
+    .study-form-footer{margin-top:14px}
+    .study-ask-button{border-radius:999px;min-width:160px}
+    .study-chat-empty{padding:32px 22px;text-align:center;background:#f7f8fc;color:#647084}
+    .study-chat-empty .empty-icon{font-size:2rem;margin-bottom:8px}
+    @media(max-width:650px){
+      .chat-bubble{max-width:94%}
+      .study-ask-heading{padding:18px}
+      .learning-transcript{padding:16px 12px}
+      .study-ask-form{padding:14px 14px 18px}
+      .study-form-grid{grid-template-columns:1fr}
+      .study-form-footer{align-items:stretch;flex-direction:column}
+      .study-ask-button{width:100%}
+    }
     .learning-transcript{scroll-margin-top:18px}
     #studyChat{scroll-margin-top:18px}
     .learning-transcript .learning-turn:last-child{padding-bottom:4px}
