@@ -1,0 +1,174 @@
+
+/* ASMJ Shoppe immersive workspace system – Phases 6–8
+   Visual-only layer for vendor, admin, tutor, rental and service workspaces. */
+:root {
+  --ws-ink:#29113b; --ws-purple:#511477; --ws-deep:#351047;
+  --ws-gold:#f3a12e; --ws-line:#eadfed; --ws-soft:#fbf7fd;
+  --ws-muted:#77717e; --ws-shadow:0 14px 36px rgba(47,17,63,.065);
+}
+body:has(.dashboard-wrap), body:has(.tutor-dashboard), body:has(.tc-hero),
+body:has(.rental-marketplace), body:has(.service-dashboard), body:has(.provider-dashboard) {
+  background:
+    radial-gradient(ellipse at 0% 8%,rgba(239,225,247,.48),transparent 34%),
+    radial-gradient(ellipse at 100% 50%,rgba(255,239,215,.38),transparent 32%),
+    #fff;
+  color:var(--ws-ink);
+}
+.dashboard-wrap, .container.tutor-dashboard, .rental-wrap,
+.provider-dashboard, .service-dashboard {
+  max-width:1280px;
+}
+.dashboard-wrap > .page-heading,
+.dashboard-wrap > .dashboard-welcome,
+.dashboard-wrap > .workspace-command-bar,
+.dashboard-wrap > .rental-hero,
+.dashboard-wrap > .rental-section-heading,
+.dashboard-wrap > .tc-hero,
+.container.tutor-dashboard > .tc-hero {
+  border-radius:22px;
+}
+.dashboard-wrap > .page-heading,
+.dashboard-wrap > .dashboard-welcome {
+  padding:clamp(20px,3vw,34px);
+  border:1px solid var(--ws-line);
+  background:linear-gradient(125deg,#fbf6fd 0%,#fff 58%,#fff8ec 100%);
+  box-shadow:var(--ws-shadow);
+}
+.dashboard-wrap > .page-heading h1,
+.dashboard-wrap > .dashboard-welcome h1,
+.dashboard-wrap > h1,
+.container.tutor-dashboard h1,
+.rental-wrap h1 {
+  color:var(--ws-ink);
+  letter-spacing:-.045em;
+}
+.dashboard-wrap .panel,
+.dashboard-wrap .stat-card,
+.dashboard-wrap .metric-card,
+.dashboard-wrap .workspace-card,
+.dashboard-wrap .dashboard-card,
+.dashboard-wrap .product-card,
+.dashboard-wrap .order-card,
+.dashboard-wrap .table-wrap,
+.container.tutor-dashboard .tc-panel,
+.container.tutor-dashboard .tc-session,
+.rental-wrap .panel,
+.rental-wrap .vehicle-card,
+.provider-dashboard .panel,
+.service-dashboard .panel {
+  border:1px solid var(--ws-line);
+  border-radius:19px;
+  background:rgba(255,255,255,.94);
+  box-shadow:0 9px 26px rgba(47,17,63,.05);
+}
+.dashboard-wrap .panel,
+.container.tutor-dashboard .tc-panel,
+.rental-wrap .panel { padding:clamp(16px,2.2vw,24px); }
+.dashboard-wrap .eyebrow,
+.container.tutor-dashboard .eyebrow,
+.rental-wrap .rental-kicker {
+  color:#9a5b22;
+  letter-spacing:.13em;
+  font-weight:800;
+}
+.dashboard-wrap .actions,
+.dashboard-wrap .page-heading .actions,
+.dashboard-wrap .workspace-command-actions {
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+}
+.dashboard-wrap .btn, .container.tutor-dashboard .tc-action,
+.rental-wrap .btn, .provider-dashboard .btn, .service-dashboard .btn {
+  border-radius:11px;
+  font-weight:700;
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.dashboard-wrap .btn.primary, .dashboard-wrap .btn:not(.secondary):not(.danger),
+.rental-wrap .btn.primary {
+  box-shadow:0 7px 17px rgba(81,20,119,.14);
+}
+.dashboard-wrap .btn:hover, .container.tutor-dashboard .tc-action:hover,
+.rental-wrap .btn:hover { transform:translateY(-1px); }
+.dashboard-wrap input, .dashboard-wrap select, .dashboard-wrap textarea,
+.container.tutor-dashboard input, .container.tutor-dashboard select,
+.container.tutor-dashboard textarea, .rental-wrap input, .rental-wrap select,
+.rental-wrap textarea {
+  border-radius:11px;
+}
+.dashboard-wrap table, .container.tutor-dashboard table, .rental-wrap table {
+  border-collapse:separate;
+  border-spacing:0;
+  overflow:hidden;
+  border-radius:14px;
+}
+.dashboard-wrap th, .container.tutor-dashboard th, .rental-wrap th {
+  color:var(--ws-deep);
+  background:#f7f0fa;
+  font-weight:750;
+}
+.dashboard-wrap td, .dashboard-wrap th,
+.container.tutor-dashboard td, .container.tutor-dashboard th,
+.rental-wrap td, .rental-wrap th {
+  padding:12px 14px;
+  border-bottom:1px solid #f0e8f2;
+}
+.dashboard-wrap .notice, .dashboard-wrap .alert,
+.container.tutor-dashboard .alert, .rental-wrap .notice {
+  border-radius:13px;
+}
+.dashboard-wrap .status-pill, .dashboard-wrap .badge,
+.container.tutor-dashboard .tc-pill {
+  border-radius:999px;
+}
+.dashboard-wrap .product-grid,
+.dashboard-wrap .vehicle-grid,
+.rental-wrap .vehicle-grid {
+  gap:16px;
+}
+.dashboard-wrap .product-card:hover,
+.dashboard-wrap .panel:hover,
+.rental-wrap .vehicle-card:hover {
+  border-color:#d9c5e2;
+  box-shadow:0 15px 30px rgba(47,17,63,.09);
+}
+.container.tutor-dashboard .tc-hero,
+.dashboard-wrap .rental-hero {
+  padding:clamp(22px,3.2vw,38px);
+  border:1px solid #eadcf0;
+  background:linear-gradient(125deg,#f7effb 0%,#fff 58%,#fff4df 100%);
+  box-shadow:var(--ws-shadow);
+}
+.container.tutor-dashboard .tc-session { padding:18px; }
+.container.tutor-dashboard .tc-action { background:var(--ws-purple); }
+.rental-wrap .rental-hero {
+  border-radius:24px;
+  overflow:hidden;
+}
+.dashboard-wrap .empty-state, .dashboard-wrap .empty-panel {
+  padding:36px 24px;
+  border:1px dashed #d9c5e2;
+  border-radius:20px;
+  background:linear-gradient(135deg,#fbf6fd,#fffaf1);
+  text-align:center;
+}
+@media(max-width:900px) {
+  .dashboard-wrap, .container.tutor-dashboard, .rental-wrap,
+  .provider-dashboard, .service-dashboard {
+    width:calc(100% - 30px);
+  }
+}
+@media(max-width:767px) {
+  .dashboard-wrap > .page-heading,
+  .dashboard-wrap > .dashboard-welcome { padding:20px 17px; }
+  .dashboard-wrap .page-heading { align-items:flex-start; gap:14px; }
+  .dashboard-wrap .page-heading .actions { width:100%; }
+  .dashboard-wrap .page-heading .actions .btn { flex:1 1 auto; }
+  .dashboard-wrap .panel, .container.tutor-dashboard .tc-panel,
+  .rental-wrap .panel { border-radius:16px; }
+  .dashboard-wrap .table-responsive { border-radius:13px; }
+  .dashboard-wrap table { min-width:640px; }
+  .container.tutor-dashboard .tc-hero { padding:20px 17px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .dashboard-wrap .btn, .container.tutor-dashboard .tc-action,
+  .rental-wrap .btn { transition:none; }
+}

@@ -6,7 +6,8 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <meta name="theme-color" content="#421064">
 
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title th:text="${pageTitle} + ' | ASMJ Shoppe'">Dashboard</title><link rel="stylesheet" th:href="@{/css/app.css(v=57)}"></head><body class="dashboard-page"><header th:replace="~{fragments/layout :: header}"></header><main class="dashboard-wrap redesigned-dashboard" id="main-content" tabindex="-1">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title th:text="${pageTitle} + ' | ASMJ Shoppe'">Dashboard</title><link rel="stylesheet" th:href="@{/css/app.css(v=57)}">  <link rel="stylesheet" th:href="@{/css/immersive-workspaces-phases-6-8.css(v=1)}">
+</head><body class="dashboard-page"><header th:replace="~{fragments/layout :: header}"></header><main class="dashboard-wrap redesigned-dashboard" id="main-content" tabindex="-1">
 <div class="dashboard-welcome"><div><div class="eyebrow">ASMJ SHOPPE WORKSPACE</div><h1 th:text="${pageTitle}">Dashboard</h1><p class="welcome-line" th:if="${signedInUser != null}" th:text="${'Welcome back, '+signedInUser.fullName+'. Here is your marketplace overview.'}">Welcome!</p><p class="dashboard-email" th:if="${signedInUser != null}" th:text="${signedInUser.email}">Account</p></div><div class="dashboard-welcome-mark">A</div></div>
 <section class="workspace-command-bar" aria-label="Workspace overview">
   <div class="workspace-command-copy">

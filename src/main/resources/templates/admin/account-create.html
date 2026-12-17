@@ -9,6 +9,7 @@
     .account-create-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.account-create-grid .field{display:flex;flex-direction:column;gap:.4rem}.account-create-grid input,.account-create-grid select{width:100%;min-height:46px}.account-create-grid .full{grid-column:1/-1}.vendor-fields{display:none;grid-column:1/-1;padding:1rem;border:1px solid rgba(90,55,120,.16);border-radius:14px;background:rgba(248,244,252,.65)}.vendor-fields.visible{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.account-create-actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.4rem}.helper-note{font-size:.9rem;color:var(--muted,#687080);line-height:1.5}.role-security-note{padding:.85rem 1rem;border-radius:12px;background:#f3effb;color:#4b286d;margin:1rem 0}
     @media(max-width:640px){.account-create-grid,.vendor-fields.visible{grid-template-columns:1fr}.account-create-grid .full,.vendor-fields{grid-column:1}.account-create-actions>*{width:100%;text-align:center}}
   </style>
+  <link rel="stylesheet" th:href="@{/css/immersive-workspaces-phases-6-8.css(v=1)}">
 </head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
