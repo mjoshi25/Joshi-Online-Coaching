@@ -73,6 +73,7 @@ public class TutorConnectPortalController {
             m.addAttribute("answeredFor",learner.getStudentDisplayName());
             m.addAttribute("activeConversation",saved);
             m.addAttribute("selectedConversationId",saved.getId());
+            m.addAttribute("studyResponseUpdated",true);
             m.addAttribute("learningHistory",learningHistory.list(guardian.getId()));
         } catch(Exception ex) { m.addAttribute("studyError",ex.getMessage()); }
         return "tutor/study-help";

@@ -4,7 +4,7 @@
   <title>AI Study Help | Tutor Connect</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
-<body>
+<body th:attr="data-study-response=${studyResponseUpdated}">
 <div th:replace="~{fragments/layout :: layout(~{::section})}">
 <section>
   <main class="container py-4 tutor-study-page">
@@ -29,7 +29,7 @@
         <article class="tutor-study-feature"><span>📷</span><h3>Get help with a question</h3><p>Upload a clear photo of a textbook or homework question and ask for an explanation.</p></article>
       </div>
 
-      <section class="learning-history-panel" aria-labelledby="learning-history-title">
+      <section class="learning-history-panel" aria-labelledby="learning-history-title" th:unless="${activeConversation != null}">
         <div class="learning-history-head">
           <div><span class="study-ask-kicker">YOUR LEARNING JOURNEY</span><h2 id="learning-history-title">Learning history</h2>
           <p>Find an earlier question, reopen its explanation and continue with a follow-up.</p></div>
@@ -82,8 +82,17 @@ document.addEventListener('DOMContentLoaded',function(){
 </script>
 </section>
 
+      <section class="study-ask-card" id="studyChat" aria-labelledby="study-ask-title">
+        <div th:if="${activeConversation != null}" class="learning-transcript" id="learningTranscript">
+          <div class="learning-transcript-head"><h3 th:text="${activeConversation.title}">Learning conversation</h3><span th:text="${activeConversation.subject}">Subject</span></div>
+          <article class="learning-turn" th:each="turn : ${activeConversation.turns}">
+            <div class="learning-question"><strong>Your question</strong><p th:text="${turn.question}">Question</p></div>
+            <div class="learning-response"><strong>AI explanation</strong><p th:text="${turn.answer}">Answer</p></div>
+          </article>
+          <p class="learning-followup-hint">Type your next question in the message box below. It will stay in this conversation and use the recent chat context.</p>
+        </div>
       <section class="study-ask-card" aria-labelledby="study-ask-title">
-        <div class="study-ask-heading"><div><span class="study-ask-kicker">YOUR AI STUDY ASSISTANT</span><h2 id="study-ask-title">What would you like to learn today?</h2><p>Choose a learner and subject, then type a question in your own words.</p></div><span class="study-ask-icon">✦</span></div>
+        <div class="study-ask-heading"><div><span class="study-ask-kicker" th:text="${activeConversation != null ? 'CONTINUE YOUR CONVERSATION' : 'YOUR AI STUDY ASSISTANT'}">YOUR AI STUDY ASSISTANT</span><h2 id="study-ask-title" th:text="${activeConversation != null ? 'Continue learning' : 'What would you like to learn today?'}">What would you like to learn today?</h2><p th:text="${activeConversation != null ? 'Your follow-up question will be added to this same chat.' : 'Choose a learner and subject, then type a question in your own words.'}">Choose a learner and subject, then type a question in your own words.</p></div><span class="study-ask-icon">✦</span></div>
         <div th:if="${#lists.isEmpty(studentProfiles)}" class="alert alert-info">
           Please create a learner profile and accept the parent/guardian consent before asking a study question.
           <a th:href="@{/tutor-connect/students}" class="alert-link">Create a learner profile</a>.
@@ -101,7 +110,7 @@ document.addEventListener('DOMContentLoaded',function(){
             </select></div>
           </div>
           <label for="question">Your question</label>
-          <textarea id="question" name="question" rows="4" maxlength="1200" placeholder="Example: Please explain question 3 step by step. You can leave this blank if you attach a picture." th:text="${question}"></textarea>
+          <textarea id="question" name="question" rows="4" maxlength="1200" th:attr="placeholder=${activeConversation != null ? 'Ask a follow-up question in this chat…' : 'Example: Please explain question 3 step by step. You can leave this blank if you attach a picture.'}" th:text="${question}"></textarea>
           <div class="study-image-upload">
             <label>Add a picture of your question (optional)</label>
             <div class="study-image-actions">
@@ -122,18 +131,9 @@ document.addEventListener('DOMContentLoaded',function(){
             <span id="studyImageName" class="study-image-name" aria-live="polite"></span>
             <span id="studyCameraError" class="study-camera-error" role="alert"></span>
           </div>
-          <div class="study-form-footer"><small>Maximum 1,200 characters. Do not include passwords, phone numbers or other private information.</small><button type="submit" class="btn btn-primary study-ask-button">✨ Ask AI</button></div>
+          <div class="study-form-footer"><small>Maximum 1,200 characters. Do not include passwords, phone numbers or other private information.</small><button type="submit" class="btn btn-primary study-ask-button" th:text="${activeConversation != null ? 'Send follow-up' : '✨ Ask AI'}">✨ Ask AI</button></div>
         </form>
         <div th:if="${studyError}" class="alert alert-warning mt-3" role="alert" th:text="${studyError}"></div>
-        <div th:if="${activeConversation != null}" class="learning-transcript">
-          <div class="learning-transcript-head"><h3 th:text="${activeConversation.title}">Learning conversation</h3><span th:text="${activeConversation.subject}">Subject</span></div>
-          <article class="learning-turn" th:each="turn : ${activeConversation.turns}">
-            <div class="learning-question"><strong>Your question</strong><p th:text="${turn.question}">Question</p></div>
-            <div class="learning-response"><strong>AI explanation</strong><p th:text="${turn.answer}">Answer</p></div>
-          </article>
-          <p class="learning-followup-hint">Ask another question below to continue this conversation. The AI will use recent context from this session.</p>
-        </div>
-        <article th:if="${answer}" class="study-answer mt-4" aria-live="polite"><div class="study-answer-top"><div><span>AI EXPLANATION</span><h3>Let's understand it together</h3></div><span class="study-answer-for" th:text="${'For ' + answeredFor}">For learner</span></div><div class="study-answer-body" th:text="${answer}"></div><p class="study-answer-note">Learning tip: Read the explanation together and ask the learner to explain the idea in their own words. AI answers can make mistakes; a parent or teacher should review important work.</p></article>
       </section>
       <div class="tutor-study-next">
         <div><strong>More learning tools are coming in later phases</strong><p>Your questions and AI explanations are saved in your parent account so you can reopen a session and ask follow-up questions. Uploaded image files are not retained in learning history.</p></div>
@@ -144,6 +144,11 @@ document.addEventListener('DOMContentLoaded',function(){
   </main>
   <style>
     .tutor-study-page{max-width:1120px}
+    .learning-transcript{scroll-margin-top:18px}
+    #studyChat{scroll-margin-top:18px}
+    .learning-transcript .learning-turn:last-child{padding-bottom:4px}
+    .study-ask-form{margin-top:18px;padding-top:16px;border-top:1px solid #e8e2ed}
+    .study-ask-form textarea{scroll-margin-top:24px}
     .tutor-study-hero{padding:clamp(28px,5vw,56px);border-radius:24px;background:linear-gradient(120deg,#142d4b,#176b80);color:#fff;box-shadow:0 16px 42px rgba(18,48,78,.16)}
     .tutor-study-eyebrow{display:inline-block;margin-bottom:14px;font-size:.75rem;font-weight:800;letter-spacing:.13em;color:#ffd39a}
     .tutor-study-hero h1{max-width:760px;font-size:clamp(2rem,4.5vw,3.2rem);font-weight:850;letter-spacing:-.04em}
@@ -231,6 +236,17 @@ document.addEventListener('DOMContentLoaded',function(){
       });
       window.addEventListener('pagehide',stopCamera);
     })();
+    document.addEventListener('DOMContentLoaded',function(){
+      const transcript=document.getElementById('learningTranscript');
+      const questionBox=document.getElementById('question');
+      const updated=document.body.getAttribute('data-study-response') === 'true';
+      if(transcript && updated){
+        requestAnimationFrame(function(){
+          transcript.scrollIntoView({behavior:'auto',block:'start'});
+          if(questionBox) questionBox.focus({preventScroll:true});
+        });
+      }
+    });
   </script>
 </section>
 </div>
