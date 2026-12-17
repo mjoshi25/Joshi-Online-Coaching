@@ -7,8 +7,8 @@
 <body th:attr="data-study-response=${studyResponseUpdated}">
 <div th:replace="~{fragments/layout :: layout(~{::section})}">
 <section>
-  <main class="container py-4 tutor-study-page">
-    <div class="tutor-study-hero">
+  <main class="container py-2 tutor-study-page tutor-study-chat-page">
+    <div class="tutor-study-hero chat-page-hero">
       <span class="tutor-study-eyebrow">ASMJ TUTOR CONNECT</span>
       <h1>Study smarter with AI Study Help</h1>
       <p>Get help understanding lessons, practise what you learn and continue your learning journey alongside your Tutor Connect classes.</p>
@@ -83,24 +83,39 @@ document.addEventListener('DOMContentLoaded',function(){
 </section>
 
       <section class="study-ask-card" id="studyChat" aria-labelledby="study-ask-title">
-        <div th:if="${activeConversation == null}" class="study-chat-empty"><div class="empty-icon">💬</div><strong>Start a conversation with your AI study assistant</strong><p class="mb-0">Your questions and explanations will appear here as a continuous chat.</p></div>
-        <div th:if="${activeConversation != null}" class="learning-transcript" id="learningTranscript">
-          <div class="learning-transcript-head"><div><h3 th:text="${activeConversation.title}">Learning conversation</h3><small class="chat-subtitle">Your private study conversation</small></div><span th:text="${activeConversation.subject}">Subject</span></div>
-          <article class="learning-turn" th:each="turn : ${activeConversation.turns}">
-            <div class="learning-question chat-bubble chat-user"><div class="chat-sender"><span class="chat-avatar">You</span><strong>You</strong></div><p th:text="${turn.question}">Question</p></div>
-            <div class="learning-response chat-bubble chat-ai"><div class="chat-sender"><span class="chat-avatar">AI</span><strong>AI Study Assistant</strong></div><p th:text="${turn.answer}">Answer</p></div>
-          </article>
-          <p class="learning-followup-hint">Type your next question in the message box below. It will stay in this conversation and use the recent chat context.</p>
+        <div class="study-ask-heading chat-toolbar">
+          <h2 id="study-ask-title">AI Study Help</h2>
+          <span class="chat-status">Chat</span>
         </div>
-        <div class="study-ask-heading"><div><span class="study-ask-kicker" th:text="${activeConversation != null ? 'CONTINUE YOUR CONVERSATION' : 'YOUR AI STUDY ASSISTANT'}">YOUR AI STUDY ASSISTANT</span><h2 id="study-ask-title" th:text="${activeConversation != null ? 'Continue learning' : 'What would you like to learn today?'}">What would you like to learn today?</h2><p th:text="${activeConversation != null ? 'Your follow-up question will be added to this same chat.' : 'Choose a learner and subject, then type a question in your own words.'}">Choose a learner and subject, then type a question in your own words.</p></div><span class="study-ask-icon">✦</span></div>
+        <div th:if="${activeConversation == null}" class="study-chat-empty">
+          <div class="empty-icon">💬</div>
+          <strong>Start a conversation with your AI Study Assistant</strong>
+          <p>Ask a question and your conversation will appear here.</p>
+        </div>
+        <div th:if="${activeConversation != null}" class="learning-transcript" id="learningTranscript">
+          <article class="learning-turn" th:each="turn : ${activeConversation.turns}">
+            <div class="learning-question chat-bubble chat-user">
+              <div class="chat-sender">You</div>
+              <p th:text="${turn.question}">Question</p>
+            </div>
+            <div class="learning-response chat-bubble chat-ai">
+              <div class="chat-sender">AI Study Assistant</div>
+              <div class="chat-markdown" th:text="${turn.answer}">Answer</div>
+            </div>
+          </article>
+        </div>
         <div th:if="${#lists.isEmpty(studentProfiles)}" class="alert alert-info">
           Please create a learner profile and accept the parent/guardian consent before asking a study question.
           <a th:href="@{/tutor-connect/students}" class="alert-link">Create a learner profile</a>.
         </div>
         <form th:unless="${#lists.isEmpty(studentProfiles)}" th:action="@{/tutor-connect/study-help/ask}" method="post" enctype="multipart/form-data" class="study-ask-form">
           <input type="hidden" name="conversationId" th:value="${activeConversation != null ? activeConversation.id : ''}">
-          <div class="study-form-grid">
-            <div><label for="studentProfileId">Who is learning?</label><select id="studentProfileId" name="studentProfileId" required>
+          <div th:if="${activeConversation != null}">
+            <input type="hidden" name="studentProfileId" th:value="${activeConversation.learnerProfileId}">
+            <input type="hidden" name="subject" th:value="${activeConversation.subject}">
+          </div>
+          <div class="study-form-grid" th:if="${activeConversation == null}">
+            <div><label for="studentProfileId">Learner</label><select id="studentProfileId" name="studentProfileId" required>
               <option value="">Select learner</option>
               <option th:each="learner : ${studentProfiles}" th:value="${learner.id}" th:text="${learner.studentDisplayName + ' · ' + learner.grade}" th:selected="${learner.id == selectedStudentId}" th:disabled="${!learner.guardianConsent or learner.consentVersion != 'TUTOR-GUARDIAN-CONSENT-1.0'}"></option>
             </select></div>
@@ -109,31 +124,30 @@ document.addEventListener('DOMContentLoaded',function(){
               <option th:each="item : ${ {'Mathematics','English','EVS','Science','Social Studies','Computer Studies','Other'} }" th:value="${item}" th:text="${item}" th:selected="${item == selectedSubject}"></option>
             </select></div>
           </div>
-          <label for="question">Your question</label>
-          <textarea id="question" name="question" rows="4" maxlength="1200" th:attr="placeholder=${activeConversation != null ? 'Ask a follow-up question in this chat…' : 'Example: Please explain question 3 step by step. You can leave this blank if you attach a picture.'}" th:text="${question}"></textarea>
-          <div class="study-image-upload">
-            <label>Add a picture of your question (optional)</label>
-            <div class="study-image-actions">
-              <button id="openStudyCamera" class="study-image-action" type="button"><span aria-hidden="true">📷</span><strong>Open camera</strong><small>Take a live photo here</small></button>
-              <label class="study-image-action" for="studyImage"><span aria-hidden="true">🖼️</span><strong>Choose an image</strong><small>Browse gallery or files</small></label>
+          <textarea id="question" name="question" rows="2" maxlength="1200"
+            th:attr="placeholder=${activeConversation != null ? 'Ask a follow-up question…' : 'Ask your study question…'}"
+            th:text="${question}" aria-label="Your message"></textarea>
+          <div class="study-composer-actions">
+            <div class="study-image-upload">
+              <label class="attach-picture" for="studyImage">▣ <span>Attach a picture</span></label>
               <input id="studyImage" name="studyImage" type="file" accept="image/jpeg,image/png,image/webp" />
+              <button id="openStudyCamera" class="camera-attach" type="button" aria-label="Take a picture">📷</button>
+              <input id="cameraImage" name="cameraImage" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+              <span id="studyImageName" class="study-image-name" aria-live="polite"></span>
+              <span id="studyCameraError" class="study-camera-error" role="alert"></span>
             </div>
-            <div id="studyCameraPanel" class="study-camera-panel" hidden>
-              <video id="studyCameraVideo" autoplay playsinline muted></video>
-              <canvas id="studyCameraCanvas" hidden></canvas>
-              <div class="study-camera-controls">
-                <button id="captureStudyPhoto" class="btn btn-primary" type="button">Capture photo</button>
-                <button id="closeStudyCamera" class="btn btn-outline-secondary" type="button">Close camera</button>
-              </div>
-            </div>
-            <small>Open camera uses the browser's live camera (not a file picker). Choose an image opens your gallery or files. Camera access requires HTTPS and permission. JPG, PNG or WebP; maximum 5 MB.</small>
-            <input id="cameraImage" name="cameraImage" type="file" accept="image/jpeg,image/png,image/webp" hidden />
-            <span id="studyImageName" class="study-image-name" aria-live="polite"></span>
-            <span id="studyCameraError" class="study-camera-error" role="alert"></span>
+            <button type="submit" class="btn btn-primary study-ask-button">Send</button>
           </div>
-          <div class="study-form-footer"><small>Maximum 1,200 characters. Do not include passwords, phone numbers or other private information.</small><button type="submit" class="btn btn-primary study-ask-button" th:text="${activeConversation != null ? 'Send follow-up' : '✨ Ask AI'}">✨ Ask AI</button></div>
+          <div id="studyCameraPanel" class="study-camera-panel" hidden>
+            <video id="studyCameraVideo" autoplay playsinline muted></video>
+            <canvas id="studyCameraCanvas" hidden></canvas>
+            <div class="study-camera-controls">
+              <button id="captureStudyPhoto" class="btn btn-primary" type="button">Capture photo</button>
+              <button id="closeStudyCamera" class="btn btn-outline-secondary" type="button">Close camera</button>
+            </div>
+          </div>
+          <div th:if="${studyError}" class="alert alert-warning mt-2" role="alert" th:text="${studyError}"></div>
         </form>
-        <div th:if="${studyError}" class="alert alert-warning mt-3" role="alert" th:text="${studyError}"></div>
       </section>
       <div class="tutor-study-next">
         <div><strong>More learning tools are coming in later phases</strong><p>Your questions and AI explanations are saved in your parent account so you can reopen a session and ask follow-up questions. Uploaded image files are not retained in learning history.</p></div>
@@ -143,45 +157,66 @@ document.addEventListener('DOMContentLoaded',function(){
     </div>
   </main>
   <style>
-    .tutor-study-page{max-width:1120px}
-    .study-ask-card{padding:0;overflow:hidden;background:#f7f8fc;border:1px solid #e1e5ee;border-radius:22px}
-    .study-ask-heading{padding:22px 24px 16px;margin:0;background:#fff;border-bottom:1px solid #e8ebf2}
-    .learning-transcript{margin:0;padding:22px clamp(14px,3vw,28px);border:0;border-radius:0;background:#f7f8fc}
-    .learning-transcript-head{padding-bottom:14px;border-bottom:1px solid #e6e9f0}
-    .learning-transcript-head h3{margin:0 0 3px;font-size:1.12rem;font-weight:800}
-    .chat-subtitle{color:#778195;font-size:.82rem}
-    .learning-turn{display:flex;flex-direction:column;gap:12px;margin-top:22px}
-    .chat-bubble{max-width:min(82%,720px);padding:13px 16px;border-radius:17px;box-shadow:0 2px 7px rgba(25,35,55,.045)}
-    .chat-user{align-self:flex-end;background:#e9e2f6;border:1px solid #ded3ef;border-bottom-right-radius:5px}
-    .chat-ai{align-self:flex-start;background:#fff;border:1px solid #e6e9ef;border-bottom-left-radius:5px}
-    .chat-sender{display:flex;align-items:center;gap:8px;font-size:.82rem;color:#4d5262}
-    .chat-avatar{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#fff;color:#55327a;font-size:.68rem;font-weight:850}
-    .chat-ai .chat-avatar{background:#e8f3f0;color:#17634f}
-    .chat-bubble p{margin:7px 0 0;line-height:1.68;overflow-wrap:anywhere}
-    .learning-followup-hint{display:none}
-    .study-ask-form{margin:0;padding:18px clamp(14px,3vw,26px) 22px;background:#fff;border-top:1px solid #e7eaf1}
-    .study-ask-form>label{margin-top:8px}
-    .study-ask-form textarea{min-height:78px;max-height:220px;resize:vertical;border-radius:16px;background:#fbfcff}
-    .study-form-grid{margin-bottom:10px}
-    .study-image-upload{margin-top:12px}
-    .study-form-footer{margin-top:14px}
-    .study-ask-button{border-radius:999px;min-width:160px}
-    .study-chat-empty{padding:32px 22px;text-align:center;background:#f7f8fc;color:#647084}
-    .study-chat-empty .empty-icon{font-size:2rem;margin-bottom:8px}
+    /* Approved Study Help chat design */
+    .tutor-study-chat-page{max-width:1040px;padding-top:8px!important;padding-bottom:0!important}
+    .tutor-study-chat-page .chat-page-hero,
+    .tutor-study-chat-page .tutor-study-intro,
+    .tutor-study-chat-page .tutor-study-features,
+    .tutor-study-chat-page .learning-history-panel,
+    .tutor-study-chat-page .tutor-study-next,
+    .tutor-study-chat-page .tutor-study-privacy{display:none!important}
+    .tutor-study-chat-page .tutor-study-content{margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+    .tutor-study-chat-page .study-ask-card{display:flex;flex-direction:column;min-height:560px;height:calc(100dvh - 105px);max-height:1000px;margin:0;padding:0;overflow:hidden;border:1px solid #dedede;border-radius:20px;background:#fff;box-shadow:none}
+    .tutor-study-chat-page .chat-toolbar{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;margin:0;padding:17px 18px;border:0;border-bottom:1px solid #f0f0f0;background:#fff}
+    .tutor-study-chat-page .chat-toolbar h2{margin:0;color:#252525;font-size:1.2rem;font-weight:600}
+    .tutor-study-chat-page .chat-status{padding:4px 10px;border-radius:999px;background:#e0f5e8;color:#18834c;font-size:.78rem;font-weight:700}
+    .tutor-study-chat-page .learning-transcript{display:flex;flex:1 1 auto;flex-direction:column;gap:24px;min-height:0;overflow-y:auto;margin:0;padding:24px 18px 14px;border:0;border-radius:0;background:#fff;scroll-behavior:smooth}
+    .tutor-study-chat-page .learning-turn{display:contents}
+    .tutor-study-chat-page .chat-bubble{max-width:88%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+    .tutor-study-chat-page .chat-user{align-self:flex-end;text-align:right}
+    .tutor-study-chat-page .chat-ai{align-self:stretch;max-width:88%;padding:14px 15px;border:1px solid #d9d9d9;border-radius:15px;background:#f2f2f2;text-align:left}
+    .tutor-study-chat-page .chat-sender{margin-bottom:4px;color:#18804b;font-size:.88rem;font-weight:600}
+    .tutor-study-chat-page .chat-user .chat-sender{color:#666}
+    .tutor-study-chat-page .chat-bubble p{margin:0;color:#222;font-size:1.08rem;line-height:1.55;overflow-wrap:anywhere}
+    .tutor-study-chat-page .chat-ai .chat-markdown{color:#222;font-size:1.08rem;line-height:1.62;overflow-wrap:anywhere}
+    .tutor-study-chat-page .chat-ai .chat-markdown p{margin:0 0 8px;font-size:inherit}
+    .tutor-study-chat-page .chat-ai .chat-markdown p:last-child{margin-bottom:0}
+    .tutor-study-chat-page .chat-ai .chat-markdown h1,.tutor-study-chat-page .chat-ai .chat-markdown h2,.tutor-study-chat-page .chat-ai .chat-markdown h3{margin:12px 0 6px;color:#222;font-weight:700}
+    .tutor-study-chat-page .chat-ai .chat-markdown h1{font-size:1.2rem}.tutor-study-chat-page .chat-ai .chat-markdown h2{font-size:1.12rem}.tutor-study-chat-page .chat-ai .chat-markdown h3{font-size:1.02rem}
+    .tutor-study-chat-page .chat-ai .chat-markdown ul,.tutor-study-chat-page .chat-ai .chat-markdown ol{margin:7px 0;padding-left:24px}
+    .tutor-study-chat-page .chat-ai .chat-markdown li{margin:3px 0}
+    .tutor-study-chat-page .chat-ai .chat-markdown code{padding:1px 4px;border-radius:4px;background:#e5e5e5}
+    .tutor-study-chat-page .chat-ai .chat-markdown pre{padding:12px;border-radius:8px;background:#202633;color:#fff;overflow-x:auto}
+    .tutor-study-chat-page .study-chat-empty{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;color:#697386}
+    .tutor-study-chat-page .study-chat-empty .empty-icon{margin-bottom:10px;font-size:2rem}
+    .tutor-study-chat-page .study-chat-empty strong{color:#333}
+    .tutor-study-chat-page .study-ask-form{position:sticky;bottom:0;z-index:5;flex:0 0 auto;margin:0;padding:14px 18px 12px;border:1px solid #e0e0e0;border-radius:17px;background:#fff;box-shadow:none}
+    .tutor-study-chat-page .study-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 10px}
+    .tutor-study-chat-page .study-ask-form label{margin:3px 0 5px;color:#5d6675;font-size:.82rem}
+    .tutor-study-chat-page .study-ask-form select{width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:8px;background:#fff}
+    .tutor-study-chat-page .study-ask-form textarea{display:block;width:100%;min-height:40px;max-height:140px;margin:0;padding:3px 0 8px;border:0;border-radius:0;background:#fff;color:#222;font-size:1rem;resize:vertical;box-shadow:none}
+    .tutor-study-chat-page .study-ask-form textarea:focus{outline:none;box-shadow:none}
+    .tutor-study-chat-page .study-composer-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .tutor-study-chat-page .study-image-upload{display:flex;align-items:center;gap:9px;min-width:0;margin:0}
+    .tutor-study-chat-page .study-image-upload input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+    .tutor-study-chat-page .attach-picture{display:inline-flex;align-items:center;gap:7px;margin:0!important;color:#656565!important;font-size:.82rem!important;cursor:pointer}
+    .tutor-study-chat-page .camera-attach{padding:3px 5px;border:0;background:transparent;color:#666}
+    .tutor-study-chat-page .study-image-name{display:inline-block;max-width:180px;margin:0;color:#28734e;font-size:.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .tutor-study-chat-page .study-ask-button{min-width:64px;padding:5px 13px;border:0;border-radius:999px;background:#e4f1ff;color:#1682d8;font-size:.85rem;font-weight:600}
+    .tutor-study-chat-page .study-ask-button:hover{background:#d3e8ff;color:#086dbd}
+    .tutor-study-chat-page .study-camera-panel{margin-top:10px}
+    .tutor-study-chat-page .study-camera-panel video{max-height:220px}
+    .tutor-study-chat-page .alert{margin:10px 18px}
     @media(max-width:650px){
-      .chat-bubble{max-width:94%}
-      .study-ask-heading{padding:18px}
-      .learning-transcript{padding:16px 12px}
-      .study-ask-form{padding:14px 14px 18px}
-      .study-form-grid{grid-template-columns:1fr}
-      .study-form-footer{align-items:stretch;flex-direction:column}
-      .study-ask-button{width:100%}
+      .tutor-study-chat-page{padding-left:8px!important;padding-right:8px!important}
+      .tutor-study-chat-page .study-ask-card{height:calc(100dvh - 90px);min-height:480px;border-radius:14px}
+      .tutor-study-chat-page .chat-toolbar{padding:13px 14px}
+      .tutor-study-chat-page .learning-transcript{gap:20px;padding:18px 12px 12px}
+      .tutor-study-chat-page .chat-bubble,.tutor-study-chat-page .chat-ai{max-width:96%}
+      .tutor-study-chat-page .chat-bubble p,.tutor-study-chat-page .chat-ai .chat-markdown{font-size:1rem}
+      .tutor-study-chat-page .study-ask-form{padding:11px 12px}
+      .tutor-study-chat-page .study-form-grid{grid-template-columns:1fr 1fr;gap:8px}
     }
-    .learning-transcript{scroll-margin-top:18px}
-    #studyChat{scroll-margin-top:18px}
-    .learning-transcript .learning-turn:last-child{padding-bottom:4px}
-    .study-ask-form{margin-top:18px;padding-top:16px;border-top:1px solid #e8e2ed}
-    .study-ask-form textarea{scroll-margin-top:24px}
     .tutor-study-hero{padding:clamp(28px,5vw,56px);border-radius:24px;background:linear-gradient(120deg,#142d4b,#176b80);color:#fff;box-shadow:0 16px 42px rgba(18,48,78,.16)}
     .tutor-study-eyebrow{display:inline-block;margin-bottom:14px;font-size:.75rem;font-weight:800;letter-spacing:.13em;color:#ffd39a}
     .tutor-study-hero h1{max-width:760px;font-size:clamp(2rem,4.5vw,3.2rem);font-weight:850;letter-spacing:-.04em}
@@ -269,19 +304,42 @@ document.addEventListener('DOMContentLoaded',function(){
       });
       window.addEventListener('pagehide',stopCamera);
     })();
-    document.addEventListener('DOMContentLoaded',function(){
-      const transcript=document.getElementById('learningTranscript');
-      const questionBox=document.getElementById('question');
-      const updated=document.body.getAttribute('data-study-response') === 'true';
-      if(transcript && updated){
-        requestAnimationFrame(function(){
-          transcript.scrollIntoView({behavior:'auto',block:'start'});
-          if(questionBox) questionBox.focus({preventScroll:true});
-        });
-      }
-    });
+
   </script>
 </section>
 </div>
-</body>
+<script>
+(function(){
+  function esc(v){return v.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+  function inline(v){
+    return esc(v).replace(/`([^`]+)`/g,'<code>$1</code>')
+      .replace(/\\*\\*([^*]+)\\*\\*/g,'<strong>$1</strong>')
+      .replace(/\\*([^*]+)\\*/g,'<em>$1</em>');
+  }
+  function renderMarkdown(source){
+    var lines=source.replace(/\\r/g,'').split('\\n'), out=[], list=null, paragraph=[];
+    function flushP(){if(paragraph.length){out.push('<p>'+paragraph.map(inline).join('<br>')+'</p>');paragraph=[];}}
+    function closeList(){if(list){out.push('</'+list+'>');list=null;}}
+    lines.forEach(function(line){
+      var t=line.trim(), m;
+      if(!t){flushP();closeList();return;}
+      if((m=t.match(/^(#{1,3})\\s+(.+)$/))){flushP();closeList();out.push('<h'+m[1].length+'>'+inline(m[2])+'</h'+m[1].length+'>');return;}
+      if((m=t.match(/^[-*]\\s+(.+)$/))){flushP();if(list!=='ul'){closeList();out.push('<ul>');list='ul';}out.push('<li>'+inline(m[1])+'</li>');return;}
+      if((m=t.match(/^\\d+[.)]\\s+(.+)$/))){flushP();if(list!=='ol'){closeList();out.push('<ol>');list='ol';}out.push('<li>'+inline(m[1])+'</li>');return;}
+      if(/^---+$/.test(t)){flushP();closeList();out.push('<hr>');return;}
+      if(t.indexOf('>')===0){flushP();closeList();out.push('<blockquote>'+inline(t.replace(/^>\\s?/,''))+'</blockquote>');return;}
+      paragraph.push(t);
+    });
+    flushP();closeList();return out.join('');
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.chat-ai .chat-markdown').forEach(function(el){el.innerHTML=renderMarkdown(el.textContent||'');});
+    var transcript=document.getElementById('learningTranscript');
+    var updated=document.body.getAttribute('data-study-response')==='true';
+    if(transcript&&updated) transcript.scrollTop=transcript.scrollHeight;
+    var box=document.getElementById('question');
+    if(box){box.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();var form=box.closest('form');if(form)form.requestSubmit();}});}
+  });
+})();
+</script>\n</body>
 </html>
