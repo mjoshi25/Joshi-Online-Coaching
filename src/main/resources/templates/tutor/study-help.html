@@ -240,20 +240,19 @@
     function esc(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
     function inline(v){
       return esc(v)
-        .replace(/`([^`]+)`/g,'<code>$1</code>')
-        .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
-        .replace(/\*([^*]+)\*/g,'<em>$1</em>');
+        .replace(/`([^`]+)`/g,'$1')
+        .replace(/\*\*([^*]+)\*\*/g,'$1')
+        .replace(/\*([^*]+)\*/g,'$1')
+        .replace(/__([^_]+)__/g,'$1')
+        .replace(/~~([^~]+)~~/g,'$1');
     }
-    function prepareLines(source){
-      var s=String(source||'').replace(/\r\n?/g,'\n');
-      // Split headings and instructional labels even when Gemini puts the entire answer on one line.
-      s=s.replace(/[ \t]*(#{1,3}\s+)/g,'\n$1');
-      s=s.replace(/[ \t]+(?=(?:What we need to find|Key idea|Remember|Examples?|Step\s*\d+|Final Answer|Try it|Practice question|Quick check)\s*:)/gi,'\n');
-      s=s.replace(/[ \t]+(?=\*\*(?:What we need to find|Key idea|Remember|Examples?|Step\s*\d+|Final Answer|Try it|Practice question|Quick check)\s*:?\*\*)/gi,'\n');
-      s=s.replace(/[ \t]+(?=\|\s*[^|]+\s*\|)/g,'\n');
-      // Put common labels that Gemini bolds with punctuation inside the bold span on their own line.
-      s=s.replace(/\*\*(Final Answer|Try it|Key idea|Remember|Examples?)\s*:\*\*/gi,'\n**$1:**');
-      return s.split('\n').map(function(x){return x.trim();}).filter(Boolean);
+    function cleanAnswerLine(line){
+      return String(line||'').trim()
+        .replace(/^#{1,6}\s*/,'')
+        .replace(/^\s*(?:step\s*)?\d+[.):]\s*/i,'')
+        .replace(/^\s*(?:What we need to find|Key idea|Final Answer|Answer|Try it|Practice question)\s*:\s*/i,'')
+        .replace(/\*\*/g,'').replace(/__/g,'').replace(/`/g,'')
+        .replace(/[ \t]+/g,' ').trim();
     }
     function cells(line){return line.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(function(x){return x.trim();});}
     function isRule(line){return /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(line.trim());}
@@ -264,40 +263,29 @@
       return html+'</tbody></table></div>';
     }
     function renderMarkdown(source){
-      var lines=prepareLines(String(source||'')
+      var text=String(source||'').replace(/\r\n?/g,'\n')
         .replace(/\\\((.*?)\\\)/gs,'$1').replace(/\\\[([\s\S]*?)\\\]/g,'$1')
         .replace(/\$\$([\s\S]*?)\$\$/g,'$1').replace(/\$([^$\n]+)\$/g,'$1')
         .replace(/\\times/g,' × ').replace(/\\cdot/g,' · ').replace(/\\div/g,' ÷ ')
         .replace(/\\quad|\\qquad/g,' ').replace(/\\hline/g,'')
         .replace(/\\begin\{array\}\{[^{}]*\{[^{}]*\}[^{}]*\}/g,'')
-        .replace(/\\begin\{array\}\{[^{}]*\}/g,'').replace(/\\end\{array\}/g,''));
-      var out=[],list=null;
-      function closeList(){if(list){out.push('</'+list+'>');list=null;}}
+        .replace(/\\begin\{array\}\{[^{}]*\}/g,'').replace(/\\end\{array\}/g,'');
+      var lines=text.split('\n'),out=[],paragraph=[];
+      function flush(){if(paragraph.length){out.push('<p>'+paragraph.map(inline).join(' ')+'</p>');paragraph=[];}}
       for(var i=0;i<lines.length;i++){
-        var line=lines[i],m;
-        if(line.indexOf('|')>=0&&i+1<lines.length&&isRule(lines[i+1])){
-          closeList();var head=line,rows=[];i+=2;
+        var raw=lines[i].trim();
+        if(!raw){flush();continue;}
+        if(raw.indexOf('|')>=0&&i+1<lines.length&&isRule(lines[i+1])){
+          flush();var head=raw,rows=[];i+=2;
           while(i<lines.length&&lines[i].indexOf('|')>=0){rows.push(lines[i++]);}
           i--;out.push(renderTable(head,rows));continue;
         }
-        if((m=line.match(/^(#{1,3})\s+(.+)$/))){closeList();out.push('<h'+m[1].length+'>'+inline(m[2])+'</h'+m[1].length+'>');continue;}
-        if((m=line.match(/^(What we need to find|Key idea|Remember|Examples?|Final Answer|Try it|Practice question|Quick check)\s*:\s*(.*)$/i))){
-          closeList();out.push('<div class="study-answer-section"><strong>'+esc(m[1])+':</strong>'+(m[2]?' <span>'+inline(m[2])+'</span>':'')+'</div>');continue;
-        }
-        if((m=line.match(/^\*\*(What we need to find|Key idea|Remember|Examples?|Final Answer|Try it|Practice question|Quick check)\s*:?\*\*\s*(.*)$/i))){
-          closeList();out.push('<div class="study-answer-section"><strong>'+esc(m[1])+':</strong>'+(m[2]?' <span>'+inline(m[2])+'</span>':'')+'</div>');continue;
-        }
-        if((m=line.match(/^(Step\s*\d+)\s*:\s*(.*)$/i))){
-          closeList();out.push('<div class="study-answer-step"><strong>'+esc(m[1])+':</strong>'+(m[2]?' <span>'+inline(m[2])+'</span>':'')+'</div>');continue;
-        }
-        if((m=line.match(/^[-*]\s+(.+)$/))){if(list!=='ul'){closeList();out.push('<ul>');list='ul';}out.push('<li>'+inline(m[1])+'</li>');continue;}
-        if((m=line.match(/^\d+[.)]\s+(.+)$/))){if(list!=='ol'){closeList();out.push('<ol>');list='ol';}out.push('<li>'+inline(m[1])+'</li>');continue;}
-        closeList();
-        if(/^---+$/.test(line)){out.push('<hr>');continue;}
-        // Each source line becomes its own paragraph so steps never collapse back into one block.
-        out.push('<p>'+inline(line)+'</p>');
+        var line=cleanAnswerLine(raw);
+        if(!line)continue;
+        // Keep natural paragraphs; do not render lesson labels or numbered "steps".
+        paragraph.push(line);
       }
-      closeList();return out.join('');
+      flush();return out.join('');
     }
     function init(){
       document.querySelectorAll('.chat-markdown').forEach(function(el){el.innerHTML=renderMarkdown(el.textContent||'');});
