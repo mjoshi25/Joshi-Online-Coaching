@@ -29,6 +29,59 @@
         <article class="tutor-study-feature"><span>📷</span><h3>Get help with a question</h3><p>Upload a clear photo of a textbook or homework question and ask for an explanation.</p></article>
       </div>
 
+      <section class="learning-history-panel" aria-labelledby="learning-history-title">
+        <div class="learning-history-head">
+          <div><span class="study-ask-kicker">YOUR LEARNING JOURNEY</span><h2 id="learning-history-title">Learning history</h2>
+          <p>Find an earlier question, reopen its explanation and continue with a follow-up.</p></div>
+          <a class="btn btn-outline-primary" th:href="@{/tutor-connect/study-help}">＋ New learning session</a>
+        </div>
+        <input id="learningHistorySearch" type="search" class="form-control" placeholder="Search your saved questions and subjects…" aria-label="Search learning history">
+        <div class="learning-history-list" id="learningHistoryList">
+          <article class="learning-history-item" th:each="item : ${learningHistory}" th:attr="data-search=${(item.title + ' ' + item.subject + ' ' + item.learnerName).toLowerCase()}">
+            <div class="learning-history-copy">
+              <strong th:text="${item.title}">Previous question</strong>
+              <span><span th:text="${item.subject}">Subject</span> · <span th:text="${item.learnerName}">Learner</span> · <time th:text="${#temporals.format(item.updatedAt,'dd MMM yyyy, hh:mm a')}">Date</time></span>
+              <small th:text="${item.turns.size() + ' question(s) in this conversation'}">Conversation</small>
+            </div>
+            <a class="btn btn-sm btn-outline-primary" th:href="@{/tutor-connect/study-help(conversationId=${item.id})}">Continue</a>
+          </article>
+          <p class="learning-history-empty" th:if="${#lists.isEmpty(learningHistory)}">Your saved AI learning conversations will appear here after your first question.</p>
+        </div>
+       
+<style>
+.learning-history-panel{margin:24px 0;padding:clamp(18px,3vw,28px);border:1px solid #e5dced;border-radius:19px;background:linear-gradient(135deg,#fbf7fd,#fff);box-shadow:0 10px 28px rgba(40,18,58,.05)}
+.learning-history-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
+.learning-history-head h2{margin:6px 0;color:#29113b;font-weight:850}
+.learning-history-head p{margin:0;color:#687386}
+.learning-history-list{display:grid;gap:10px;margin-top:14px}
+.learning-history-item{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 16px;border:1px solid #eadfed;border-radius:14px;background:#fff}
+.learning-history-copy{display:grid;gap:4px;min-width:0}.learning-history-copy strong{color:#29113b;overflow-wrap:anywhere}
+.learning-history-copy span,.learning-history-copy small{color:#737080;font-size:.86rem}
+.learning-history-empty{padding:18px;text-align:center;color:#6d6875;border:1px dashed #d9c5e2;border-radius:13px}
+.learning-transcript{margin-top:18px;padding:18px;border:1px solid #e7ddec;border-radius:17px;background:#fcf9fe}
+.learning-transcript-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.learning-transcript-head h3{font-size:1.1rem;color:#29113b}
+.learning-transcript-head span{padding:5px 10px;border-radius:999px;background:#efe5f5;color:#51236f;font-size:.8rem;font-weight:700}
+.learning-turn{display:grid;gap:10px;margin-top:14px}.learning-question,.learning-response{padding:13px 15px;border-radius:12px;white-space:normal}
+.learning-question{background:#f1eaf7}.learning-response{background:#fff;border:1px solid #ece4ef}
+.learning-turn p{margin:6px 0 0;white-space:pre-wrap;line-height:1.6}
+.learning-followup-hint{margin:14px 0 0;color:#5c4770;font-size:.9rem}
+@media(max-width:650px){.learning-history-head{flex-direction:column}.learning-history-item{align-items:flex-start;flex-direction:column}.learning-history-item .btn{width:100%}.learning-transcript-head{align-items:flex-start;flex-direction:column}}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ const input=document.getElementById('learningHistorySearch');
+ const list=document.getElementById('learningHistoryList');
+ if(!input||!list)return;
+ input.addEventListener('input',function(){
+   const q=input.value.trim().toLowerCase();
+   list.querySelectorAll('.learning-history-item').forEach(function(item){
+     item.hidden=!!q && !(item.getAttribute('data-search')||'').includes(q);
+   });
+ });
+});
+</script>
+</section>
+
       <section class="study-ask-card" aria-labelledby="study-ask-title">
         <div class="study-ask-heading"><div><span class="study-ask-kicker">YOUR AI STUDY ASSISTANT</span><h2 id="study-ask-title">What would you like to learn today?</h2><p>Choose a learner and subject, then type a question in your own words.</p></div><span class="study-ask-icon">✦</span></div>
         <div th:if="${#lists.isEmpty(studentProfiles)}" class="alert alert-info">
@@ -36,6 +89,7 @@
           <a th:href="@{/tutor-connect/students}" class="alert-link">Create a learner profile</a>.
         </div>
         <form th:unless="${#lists.isEmpty(studentProfiles)}" th:action="@{/tutor-connect/study-help/ask}" method="post" enctype="multipart/form-data" class="study-ask-form">
+          <input type="hidden" name="conversationId" th:value="${activeConversation != null ? activeConversation.id : ''}">
           <div class="study-form-grid">
             <div><label for="studentProfileId">Who is learning?</label><select id="studentProfileId" name="studentProfileId" required>
               <option value="">Select learner</option>
@@ -71,13 +125,21 @@
           <div class="study-form-footer"><small>Maximum 1,200 characters. Do not include passwords, phone numbers or other private information.</small><button type="submit" class="btn btn-primary study-ask-button">✨ Ask AI</button></div>
         </form>
         <div th:if="${studyError}" class="alert alert-warning mt-3" role="alert" th:text="${studyError}"></div>
+        <div th:if="${activeConversation != null}" class="learning-transcript">
+          <div class="learning-transcript-head"><h3 th:text="${activeConversation.title}">Learning conversation</h3><span th:text="${activeConversation.subject}">Subject</span></div>
+          <article class="learning-turn" th:each="turn : ${activeConversation.turns}">
+            <div class="learning-question"><strong>Your question</strong><p th:text="${turn.question}">Question</p></div>
+            <div class="learning-response"><strong>AI explanation</strong><p th:text="${turn.answer}">Answer</p></div>
+          </article>
+          <p class="learning-followup-hint">Ask another question below to continue this conversation. The AI will use recent context from this session.</p>
+        </div>
         <article th:if="${answer}" class="study-answer mt-4" aria-live="polite"><div class="study-answer-top"><div><span>AI EXPLANATION</span><h3>Let's understand it together</h3></div><span class="study-answer-for" th:text="${'For ' + answeredFor}">For learner</span></div><div class="study-answer-body" th:text="${answer}"></div><p class="study-answer-note">Learning tip: Read the explanation together and ask the learner to explain the idea in their own words. AI answers can make mistakes; a parent or teacher should review important work.</p></article>
       </section>
       <div class="tutor-study-next">
-        <div><strong>More learning tools are coming in later phases</strong><p>Practice quizzes and saved learning history will be added in later phases. Image questions can now be submitted with a typed question; conversations and uploaded images are not saved as learning history in this phase.</p></div>
+        <div><strong>More learning tools are coming in later phases</strong><p>Your questions and AI explanations are saved in your parent account so you can reopen a session and ask follow-up questions. Uploaded image files are not retained in learning history.</p></div>
         <div class="tutor-study-actions"><a class="btn btn-outline-primary" th:href="@{/tutor-connect/classroom}">Open my classroom</a><a class="btn btn-outline-primary" th:href="@{/tutor-connect/students}">Manage learners</a></div>
       </div>
-      <div class="tutor-study-privacy"><strong>Learning privacy</strong><p>Only the signed-in parent/guardian can use learner profiles linked to their account. Questions are sent to Gemini to generate an answer and are not stored as learning history in this phase. A parent or guardian should supervise use and review answers.</p></div>
+      <div class="tutor-study-privacy"><strong>Learning privacy</strong><p>Only the signed-in parent/guardian can use learner profiles linked to their account. Learning questions and AI explanations are stored in your parent account's private learning history. Uploaded image files are processed for the answer but are not stored. A parent or guardian should supervise use and review answers.</p></div>
     </div>
   </main>
   <style>
