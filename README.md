@@ -163,3 +163,14 @@ Operational notes:
 - Phase 10 adds a signed-in study-material library view for resources uploaded through Academic Management.
 - Phase 11 adds administrator-created customer/teacher-enabled accounts, hashed temporary passwords, account enable/disable, and separately grantable/revocable teacher rights. Teacher workspace routes enforce the teacher-access flag; existing parent learning routes remain available to customer accounts. Mobile auth responses expose the teacher-access flag.
 - New accounts are customer accounts; teacher rights are an additional capability rather than a separate login identity. Existing accounts default to no teacher rights unless explicitly granted by an administrator.
+
+## Teaching whiteboard improvements
+
+The classroom whiteboard now includes a highlighter, text placement, selection and movement
+for text and geometric objects, delete-selected, a temporary laser pointer, configurable
+plain/grid/ruled/dotted backgrounds, multiple saved pages, text sizing, and quick mathematical
+symbol insertion. Existing pen, eraser, shapes, graph plotting, worksheet PDF sharing,
+teacher-controlled learner drawing permission, save/export and classroom integration are retained.
+
+The board continues to use the existing authenticated classroom API and MongoDB state document.
+Drawing changes are synchronized through the existing polling mechanism and optimistic version check.
