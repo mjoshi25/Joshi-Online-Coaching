@@ -104,3 +104,47 @@ Corrected two invalid Spring Data derived-query declarations found during Render
 - Changed the enrollment sort method from `findAllByOrderByCreatedAtDesc` to `findAllByOrderByEnrolledAtDesc`, matching the `enrolledAt` field on `BatchEnrollment`.
 
 This is a Phase 3 startup fix; no MongoDB records are deleted or migrated.
+
+
+## Phase 4 — Attendance and class operations
+
+Implemented:
+- Admin attendance workspace at `/admin/attendance`.
+- Generate dated class sessions from active batch timetables for a selected range (maximum 90 days).
+- Duplicate session prevention by batch timetable and class date.
+- Attendance records created for enrolled learners; late enrolments are also added to future generated sessions.
+- Attendance statuses: Present, Absent, Late and Excused.
+- Teacher self-attendance for assigned sessions (Present or Late).
+- Teacher attendance marking for enrolled learners, with ownership checks.
+- Admin attendance review and override.
+- Daily attendance view and monthly status totals.
+- Parent notifications when a session is generated, when a learner is marked absent, and a morning-of-class reminder at 07:00 Asia/Kolkata.
+- Teacher class notifications and daily reminders.
+- Administrative audit entries for attendance changes.
+- Parent learning page shows class sessions and attendance history.
+
+## Phase 5 — Assignments, practice, projects and tests
+
+Implemented:
+- Teacher workspace at `/tutor-connect/teaching`.
+- Teacher can publish Homework, Practice, Project and Test activities for batches they teach.
+- Activity title, instructions, due date, maximum marks and optional HTTPS/HTTP resource link.
+- Parent/student workspace at `/tutor-connect/learning`.
+- Parents can submit work only for their own guardian-consented learner profiles that are actively enrolled in the relevant batch.
+- Submission updates are allowed until the due date; submissions are rejected after the deadline.
+- Teacher can grade only submissions belonging to their assigned batches.
+- Marks are validated against the configured maximum; teacher feedback is stored with grading history.
+- Parent and teacher notifications for new activities, submissions and grading.
+- Ownership checks protect batch, learner, assignment and submission records.
+
+New MongoDB collections:
+- `coaching_batch_sessions`
+- `coaching_batch_attendance`
+- `coaching_batch_assignments`
+- `coaching_batch_assignment_submissions`
+
+Operational notes:
+- Session generation is an Admin action; recurring timetable entries do not create sessions until the Admin generates them.
+- Morning class reminders run at 07:00 Asia/Kolkata through Spring scheduling. The session reminder marker prevents repeat notifications for the same generated session.
+- Assignments support text-based submissions in this phase. File attachment submissions, online auto-graded quiz engine, exam timetables and report cards are future extensions.
+- The original ASMJ Shoppe / Your-Shoppe repository remains untouched.

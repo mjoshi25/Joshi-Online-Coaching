@@ -18,6 +18,8 @@ public class BatchAdminController {
     private final CoachingBatchRepository batches;
     private final BatchEnrollmentRepository enrollments;
     private final BatchTimetableRepository timetables;
+    private final BatchClassSessionRepository classSessions;
+    private final BatchAttendanceRepository attendance;
     private final AcademicYearRepository years;
     private final AcademicClassRepository classes;
     private final AcademicSubjectRepository subjects;
@@ -26,10 +28,12 @@ public class BatchAdminController {
     private final AdminAuditService audit;
 
     public BatchAdminController(CoachingBatchRepository batches, BatchEnrollmentRepository enrollments,
-            BatchTimetableRepository timetables, AcademicYearRepository years, AcademicClassRepository classes,
+            BatchTimetableRepository timetables, BatchClassSessionRepository classSessions,
+            BatchAttendanceRepository attendance, AcademicYearRepository years, AcademicClassRepository classes,
             AcademicSubjectRepository subjects, TutorProfileRepository teachers,
             TutorStudentProfileRepository students, AdminAuditService audit) {
-        this.batches=batches; this.enrollments=enrollments; this.timetables=timetables; this.years=years;
+        this.batches=batches; this.enrollments=enrollments; this.timetables=timetables;
+        this.classSessions=classSessions; this.attendance=attendance; this.years=years;
         this.classes=classes; this.subjects=subjects; this.teachers=teachers; this.students=students; this.audit=audit;
     }
 
@@ -89,6 +93,14 @@ public class BatchAdminController {
             if(hasStudentScheduleConflict(studentProfileId,id)) throw new IllegalArgumentException("This learner already has another active batch at an overlapping weekly time.");
             BatchEnrollment e=new BatchEnrollment(); e.setBatchId(id); e.setStudentProfileId(student.getId());
             e.setStudentName(student.getStudentDisplayName()); e.setGuardianUserId(student.getGuardianUserId()); enrollments.save(e);
+            for(BatchClassSession session:classSessions.findByBatchIdOrderBySessionDateAscStartTimeAsc(id)) {
+                if(session.getSessionDate()!=null&&!LocalDate.parse(session.getSessionDate()).isBefore(LocalDate.now())
+                        &&attendance.findBySessionId(session.getId()).stream().noneMatch(a->student.getId().equals(a.getStudentProfileId()))) {
+                    BatchAttendance a=new BatchAttendance(); a.setSessionId(session.getId()); a.setBatchId(id);
+                    a.setStudentProfileId(student.getId()); a.setStudentName(student.getStudentDisplayName());
+                    a.setGuardianUserId(student.getGuardianUserId()); attendance.save(a);
+                }
+            }
             audit.record(p.getName(),"BATCH_STUDENT_ENROLLED","BATCH_ENROLLMENT",e.getId(),"Enrolled learner "+e.getStudentName()+" in "+batch.getName());
             ra.addFlashAttribute("successMessage","Learner enrolled successfully.");
         } catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}

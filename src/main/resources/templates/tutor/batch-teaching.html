@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::section})}">
+<section class="jc-page">
+  <div class="jc-page-hero"><span class="jc-section-kicker">TEACHER WORKSPACE · PHASES 4 &amp; 5</span><h1>My teaching workspace</h1>
+    <p>View your assigned batches, upcoming class sessions, mark attendance, publish assignments and grade student work.</p></div>
+  <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}"></div><div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}"></div>
+  <div th:if="${#lists.isEmpty(batches)}" class="jc-feature"><h2 style="font-size:20px">No batches assigned</h2><p>Your approved batches will appear here after the administrator assigns them.</p></div>
+  <div class="jc-feature" style="margin-bottom:18px"><h2 style="font-size:21px">My batches</h2><div th:each="b : ${batches}" style="padding:12px 0;border-top:1px solid #e8edf4"><strong th:text="${b.name}">Batch</strong><p th:text="${b.className + ' · ' + b.subjectName + ' · ' + b.status}"></p>
+    <form method="post" th:action="@{/tutor-connect/teaching/batches/{id}/assignments(id=${b.id})}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <label>Assignment title<input class="form-control" name="title" required maxlength="120"></label>
+      <label>Activity type<select class="form-select" name="type"><option value="HOMEWORK">Homework</option><option value="PRACTICE">Practice</option><option value="PROJECT">Project</option><option value="TEST">Test</option></select></label>
+      <label>Due date<input class="form-control" name="dueDate" type="date" required></label>
+      <label>Maximum marks<input class="form-control" name="maxMarks" type="number" min="0" max="10000" step="0.5" value="100"></label>
+      <label>Resource URL (optional)<input class="form-control" name="resourceUrl" type="url" placeholder="https://..."></label>
+      <label style="grid-column:1/-1">Instructions<textarea class="form-control" name="instructions" rows="3" maxlength="5000" required></textarea></label>
+      <button class="jc-btn jc-btn-primary" type="submit">Publish assignment</button>
+    </form></div></div>
+  <div class="jc-feature" style="margin-bottom:18px"><h2 style="font-size:21px">Class sessions &amp; attendance</h2>
+    <article th:each="s : ${sessions}" style="padding:14px 0;border-top:1px solid #e8edf4">
+      <strong th:text="${s.batchName + ' · ' + s.sessionDate}">Session</strong><p th:text="${s.startTime + ' – ' + s.endTime + ' · ' + s.mode}"></p>
+      <a th:if="${s.mode == 'ONLINE' and !#strings.isEmpty(s.meetingUrl)}" th:href="${s.meetingUrl}" target="_blank" rel="noopener">Join class</a>
+      <form method="post" th:action="@{/tutor-connect/teaching/sessions/{id}/teacher-attendance(id=${s.id})}" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><span th:text="${'Teacher attendance: ' + s.teacherAttendanceStatus}"></span><select class="form-select" name="status" style="max-width:130px"><option value="PRESENT">Present</option><option value="LATE">Late</option></select><button class="jc-btn jc-btn-outline" type="submit">Mark my attendance</button></form>
+      <div style="overflow-x:auto"><table class="table" style="min-width:620px;width:100%"><thead><tr><th>Learner</th><th>Current status</th><th>Mark attendance</th></tr></thead><tbody>
+        <tr th:each="a : ${attendanceMap[s.id]}"><td th:text="${a.studentName}"></td><td th:text="${a.status}"></td><td>
+          <form method="post" th:action="@{/tutor-connect/teaching/sessions/{sid}/attendance/{aid}(sid=${s.id},aid=${a.id})}" style="display:flex;gap:6px;flex-wrap:wrap">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <select class="form-select" name="status"><option value="PRESENT">Present</option><option value="ABSENT">Absent</option><option value="LATE">Late</option><option value="EXCUSED">Excused</option></select>
+            <input class="form-control" name="remarks" maxlength="500" placeholder="Remarks"><button class="jc-btn jc-btn-outline" type="submit">Save</button>
+          </form></td></tr>
+      </tbody></table></div>
+    </article>
+    <p th:if="${#lists.isEmpty(sessions)}">No class sessions have been generated for your batches yet.</p>
+  </div>
+  <div class="jc-feature"><h2 style="font-size:21px">Assignments &amp; submissions</h2>
+    <article th:each="a : ${assignments}" style="padding:14px 0;border-top:1px solid #e8edf4"><strong th:text="${a.title}">Assignment</strong><p th:text="${a.type + ' · ' + a.batchName + ' · Due ' + a.dueDate + ' · Max marks ' + a.maxMarks}"></p><p th:text="${a.instructions}"></p>
+      <a th:if="${!#strings.isEmpty(a.resourceUrl)}" th:href="${a.resourceUrl}" target="_blank" rel="noopener">Open resource</a>
+      <div th:each="sub : ${submissionMap[a.id]}" style="padding:12px;background:#f7f9fc;border-radius:10px;margin-top:10px"><strong th:text="${sub.studentName}">Student</strong><span th:text="${' · ' + sub.status}"></span><p style="white-space:pre-wrap" th:text="${sub.answer}"></p>
+        <form method="post" th:action="@{/tutor-connect/teaching/submissions/{id}/grade(id=${sub.id})}" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+          <label>Marks<input class="form-control" type="number" name="marks" min="0" th:max="${a.maxMarks}" step="0.5" required th:value="${sub.marks}"></label>
+          <label>Feedback<input class="form-control" name="feedback" maxlength="3000" th:value="${sub.feedback}"></label><button class="jc-btn jc-btn-primary" type="submit">Save grade</button></form>
+      </div>
+      <p th:if="${#lists.isEmpty(submissionMap[a.id])}">No submissions yet.</p>
+    </article>
+    <p th:if="${#lists.isEmpty(assignments)}">No assignments published yet.</p>
+  </div>
+</section></html>
