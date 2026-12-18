@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::section})}">
+<section class="jc-page">
+  <div class="jc-page-hero">
+    <span class="jc-section-kicker">INSTITUTE ACADEMIC STRUCTURE</span>
+    <h1>Academic management</h1>
+    <p>Configure academic years, boards, classes, subjects, chapters and learning resources for Joshi Online Coaching.</p>
+  </div>
+  <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}"></div>
+  <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}"></div>
+
+  <div class="jc-feature-grid">
+    <article class="jc-feature"><div class="jc-feature-icon">▦</div><h3 th:text="${#lists.size(years)}">0</h3><p>Academic years</p></article>
+    <article class="jc-feature"><div class="jc-feature-icon">▣</div><h3 th:text="${#lists.size(classes)}">0</h3><p>Classes and grades</p></article>
+    <article class="jc-feature"><div class="jc-feature-icon">◈</div><h3 th:text="${#lists.size(subjects)}">0</h3><p>Subjects</p></article>
+    <article class="jc-feature"><div class="jc-feature-icon">☷</div><h3 th:text="${#lists.size(chapters)}">0</h3><p>Chapters</p></article>
+  </div>
+
+  <div class="jc-feature" style="margin-top:20px">
+    <span class="jc-section-kicker">01 · ACADEMIC CALENDAR</span><h2 style="font-size:21px">Academic years</h2>
+    <form method="post" th:action="@{/admin/academics/years}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <label>Academic year name<input name="name" class="form-control" required maxlength="30" placeholder="2026–2027"></label>
+      <label>Start date<input name="startDate" type="date" class="form-control" required></label>
+      <label>End date<input name="endDate" type="date" class="form-control" required></label>
+      <button class="jc-btn jc-btn-primary" type="submit">Add academic year</button>
+    </form>
+    <div style="overflow-x:auto;margin-top:14px"><table class="table" style="min-width:550px;width:100%"><thead><tr><th>Year</th><th>Start</th><th>End</th><th>Status</th></tr></thead><tbody>
+      <tr th:each="y : ${years}"><td th:text="${y.name}"></td><td th:text="${y.startDate}"></td><td th:text="${y.endDate}"></td><td th:text="${y.status}"></td></tr>
+      <tr th:if="${#lists.isEmpty(years)}"><td colspan="4">No academic years configured yet.</td></tr>
+    </tbody></table></div>
+  </div>
+
+  <div class="jc-feature" style="margin-top:18px">
+    <span class="jc-section-kicker">02 · BOARDS &amp; GRADES</span><h2 style="font-size:21px">Classes and grades</h2>
+    <form method="post" th:action="@{/admin/academics/classes}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <label>Education board<select name="board" class="form-select" required><option value="">Select board</option><option>CBSE</option><option>ICSE</option><option>BSE Odisha</option><option>Other</option></select></label>
+      <label>Grade / class<select name="grade" class="form-select" required><option value="">Select grade</option><option th:each="n : ${#numbers.sequence(1,12)}" th:value="${'Class ' + n}" th:text="${'Class ' + n}"></option><option value="Other">Other</option></select></label>
+      <label>Display name<input name="displayName" class="form-control" required maxlength="80" placeholder="CBSE Class 6"></label>
+      <label>Description<input name="description" class="form-control" maxlength="500" placeholder="Optional details"></label>
+      <button class="jc-btn jc-btn-primary" type="submit">Add class</button>
+    </form>
+    <div style="overflow-x:auto;margin-top:14px"><table class="table" style="min-width:650px;width:100%"><thead><tr><th>Board</th><th>Grade</th><th>Name</th><th>Status</th><th>Action</th></tr></thead><tbody>
+      <tr th:each="c : ${classes}"><td th:text="${c.board}"></td><td th:text="${c.grade}"></td><td th:text="${c.displayName}"></td><td th:text="${c.active ? 'Active' : 'Inactive'}"></td><td><form method="post" th:action="@{/admin/academics/classes/{id}/toggle(id=${c.id})}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="jc-btn jc-btn-outline" type="submit" th:text="${c.active ? 'Deactivate' : 'Activate'}"></button></form></td></tr>
+      <tr th:if="${#lists.isEmpty(classes)}"><td colspan="5">No classes configured yet.</td></tr>
+    </tbody></table></div>
+  </div>
+
+  <div class="jc-feature" style="margin-top:18px">
+    <span class="jc-section-kicker">03 · SUBJECT CATALOGUE</span><h2 style="font-size:21px">Subjects</h2>
+    <form method="post" th:action="@{/admin/academics/subjects}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <label>Class<select name="classId" class="form-select" required><option value="">Select class</option><option th:each="c : ${classes}" th:if="${c.active}" th:value="${c.id}" th:text="${c.displayName + ' · ' + c.board}"></option></select></label>
+      <label>Subject name<input name="name" class="form-control" required maxlength="80" placeholder="Mathematics"></label>
+      <label>Subject code<input name="code" class="form-control" maxlength="20" placeholder="MATH-06"></label>
+      <label>Description<input name="description" class="form-control" maxlength="500" placeholder="Optional details"></label>
+      <button class="jc-btn jc-btn-primary" type="submit">Add subject</button>
+    </form>
+    <div style="overflow-x:auto;margin-top:14px"><table class="table" style="min-width:650px;width:100%"><thead><tr><th>Class</th><th>Subject</th><th>Code</th><th>Status</th><th>Action</th></tr></thead><tbody>
+      <tr th:each="s : ${subjects}"><td th:text="${s.className}"></td><td th:text="${s.name}"></td><td th:text="${s.code}"></td><td th:text="${s.active ? 'Active' : 'Inactive'}"></td><td><form method="post" th:action="@{/admin/academics/subjects/{id}/toggle(id=${s.id})}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="jc-btn jc-btn-outline" type="submit" th:text="${s.active ? 'Deactivate' : 'Activate'}"></button></form></td></tr>
+      <tr th:if="${#lists.isEmpty(subjects)}"><td colspan="5">No subjects configured yet.</td></tr>
+    </tbody></table></div>
+  </div>
+
+  <div class="jc-feature" style="margin-top:18px">
+    <span class="jc-section-kicker">04 · SYLLABUS STRUCTURE</span><h2 style="font-size:21px">Chapters</h2>
+    <form method="post" th:action="@{/admin/academics/chapters}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <label>Subject<select name="subjectId" class="form-select" required><option value="">Select subject</option><option th:each="s : ${subjects}" th:if="${s.active}" th:value="${s.id}" th:text="${s.className + ' · ' + s.name}"></option></select></label>
+      <label>Chapter title<input name="title" class="form-control" required maxlength="120" placeholder="Number Systems"></label>
+      <label>Sequence<input name="sequence" type="number" min="1" max="999" value="1" class="form-control" required></label>
+      <label>Description<input name="description" class="form-control" maxlength="1000" placeholder="Optional outline"></label>
+      <button class="jc-btn jc-btn-primary" type="submit">Add chapter</button>
+    </form>
+    <div style="overflow-x:auto;margin-top:14px"><table class="table" style="min-width:650px;width:100%"><thead><tr><th>Subject</th><th>Order</th><th>Chapter</th><th>Status</th><th>Action</th></tr></thead><tbody>
+      <tr th:each="c : ${chapters}"><td th:text="${c.subjectName}"></td><td th:text="${c.sequence}"></td><td th:text="${c.title}"></td><td th:text="${c.active ? 'Active' : 'Inactive'}"></td><td><form method="post" th:action="@{/admin/academics/chapters/{id}/toggle(id=${c.id})}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="jc-btn jc-btn-outline" type="submit" th:text="${c.active ? 'Deactivate' : 'Activate'}"></button></form></td></tr>
+      <tr th:if="${#lists.isEmpty(chapters)}"><td colspan="5">No chapters configured yet.</td></tr>
+    </tbody></table></div>
+  </div>
+
+  <div class="jc-feature" style="margin-top:18px">
+    <span class="jc-section-kicker">05 · LEARNING RESOURCES</span><h2 style="font-size:21px">Study materials</h2>
+    <p>Upload PDF, DOC/DOCX, JPG, PNG or WEBP resources (maximum 8 MB per file). Cloudinary must be configured for uploads.</p>
+    <form method="post" enctype="multipart/form-data" th:action="@{/admin/academics/materials}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <label>Chapter<select name="chapterId" class="form-select" required><option value="">Select chapter</option><option th:each="c : ${chapters}" th:if="${c.active}" th:value="${c.id}" th:text="${c.subjectName + ' · ' + c.title}"></option></select></label>
+      <label>Material title<input name="title" class="form-control" required maxlength="120" placeholder="Chapter notes"></label>
+      <label>Description<input name="description" class="form-control" maxlength="1000" placeholder="Optional details"></label>
+      <label>Choose file<input name="file" type="file" class="form-control" required accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.webp"></label>
+      <button class="jc-btn jc-btn-primary" type="submit">Upload material</button>
+    </form>
+    <div style="overflow-x:auto;margin-top:14px"><table class="table" style="min-width:650px;width:100%"><thead><tr><th>Chapter</th><th>Title</th><th>File type</th><th>Uploaded by</th><th>Uploaded</th><th>Open</th></tr></thead><tbody>
+      <tr th:each="m : ${materials}"><td th:text="${m.chapterTitle}"></td><td th:text="${m.title}"></td><td th:text="${m.fileType}"></td><td th:text="${m.uploadedBy}"></td><td th:text="${m.createdAt}"></td><td><a th:href="${m.fileUrl}" target="_blank" rel="noopener">Open file</a></td></tr>
+      <tr th:if="${#lists.isEmpty(materials)}"><td colspan="6">No study materials uploaded yet.</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+</html>

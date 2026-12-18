@@ -50,3 +50,22 @@ Implemented in this milestone:
 - Admin activity history page.
 
 Phase 1 does not yet create academic classes, batches, a new institute fee-plan engine, or new exam/attendance workflows. Those belong to later phases. The existing tutor billing records remain the source for the current parent/tutor payment workflow; the financial summary on the admin dashboard is an operational count, not an accounting ledger.
+
+
+## Phase 2 — Academic management and safety workflow
+
+Implemented in this milestone:
+- Admin academic management page at `/admin/academics`.
+- MongoDB-backed academic years, education boards/classes, subjects, chapters and study-material metadata.
+- Admin forms to create academic years, classes, subjects and chapters.
+- Activate/deactivate controls for classes, subjects and chapters.
+- Study material uploads through the existing Cloudinary document upload service (PDF, TXT, DOC/DOCX, JPG, PNG and WEBP; 8 MB maximum).
+- Administrative audit entries for academic catalogue changes and uploads.
+- Safety report page rebuilt on the shared responsive coaching layout, with summary counts, status filters, report details, linked learner display where an agreement is available, investigation notes and status updates.
+- Safety report updates remain recorded in the administrative audit history.
+
+Operational notes:
+- Study material uploads require valid Cloudinary environment variables.
+- Academic catalogue records are new collections and do not rewrite existing parent-created learner profiles or tutor agreements.
+- Existing safety reports remain in the `tutor_safety_reports` collection.
+- This milestone does not yet assign learners to batches or generate timetables; those are Phase 3.

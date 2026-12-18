@@ -1,1 +1,88 @@
-<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head><title>Joshi Online Coaching Safety Reports</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" th:href="@{/css/joshi-coaching.css(v=1)}"></head><body><div th:replace="~{fragments/layout :: layout(~{::section})}"><section><div class="container py-4"><h2>Joshi Online Coaching – Safety & dispute reports</h2><div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div><div th:each="r:${reports}" class="card card-body mb-3"><div class="d-flex justify-content-between"><strong th:text="${r.category}"></strong><span th:text="${r.severity+' / '+r.status}"></span></div><p th:text="${r.description}"></p><small th:text="${'Reporter: '+r.reporterEmail+' | Agreement: '+r.agreementId+' | '+r.createdAt}"></small><form method="post" th:action="@{'/admin/tutor-connect/safety/'+${r.id}}" class="mt-3"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/><select name="status" class="form-select mb-2"><option>OPEN</option><option>UNDER_REVIEW</option><option>ACTION_REQUIRED</option><option>RESOLVED</option><option>CLOSED</option></select><textarea name="notes" class="form-control mb-2" placeholder="Internal admin notes" th:text="${r.adminNotes}"></textarea><button class="btn btn-primary">Update report</button></form></div></div></section></div></body></html>
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::section})}">
+<section class="jc-page">
+  <div class="jc-page-hero">
+    <span class="jc-section-kicker">STUDENT PROTECTION &amp; FOLLOW-UP</span>
+    <h1>Safety &amp; dispute reports</h1>
+    <p>Review concerns raised by parents and teachers, record investigation notes and track each report through resolution.</p>
+  </div>
+
+  <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}"></div>
+  <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}"></div>
+
+  <div class="jc-feature-grid" style="margin-bottom:20px">
+    <article class="jc-feature"><div class="jc-feature-icon">▤</div><h3 th:text="${totalReports}">0</h3><p>Total reports received</p></article>
+    <article class="jc-feature"><div class="jc-feature-icon">◷</div><h3 th:text="${openReports}">0</h3><p>Reports currently open</p></article>
+    <article class="jc-feature"><div class="jc-feature-icon">✓</div><h3 th:text="${#lists.size(reports)}">0</h3><p>Reports in this view</p></article>
+  </div>
+
+  <form method="get" th:action="@{/admin/tutor-connect/safety}" class="jc-feature" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px">
+    <label for="reportStatus" style="font-weight:700">Filter by status</label>
+    <select id="reportStatus" name="status" style="min-width:190px;padding:11px;border:1px solid #dce4ef;border-radius:10px">
+      <option value="">All reports</option>
+      <option value="OPEN" th:selected="${selectedStatus == 'OPEN'}">Open</option>
+      <option value="UNDER_REVIEW" th:selected="${selectedStatus == 'UNDER_REVIEW'}">Under review</option>
+      <option value="ACTION_REQUIRED" th:selected="${selectedStatus == 'ACTION_REQUIRED'}">Action required</option>
+      <option value="RESOLVED" th:selected="${selectedStatus == 'RESOLVED'}">Resolved</option>
+      <option value="CLOSED" th:selected="${selectedStatus == 'CLOSED'}">Closed</option>
+    </select>
+    <button class="jc-btn jc-btn-primary" type="submit">Apply filter</button>
+    <a class="jc-btn jc-btn-outline" th:href="@{/admin/tutor-connect/safety}">Clear</a>
+  </form>
+
+  <div th:if="${#lists.isEmpty(reports)}" class="jc-feature" style="text-align:center;padding:42px 22px">
+    <div class="jc-feature-icon" style="margin:0 auto 12px">♡</div>
+    <h2 style="font-size:22px">No safety reports to display</h2>
+    <p style="color:#65748b">When a parent or teacher submits a safety or dispute report, it will appear here for review.</p>
+  </div>
+
+  <div th:each="r : ${reports}" class="jc-feature" style="margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start">
+      <div>
+        <span class="jc-section-kicker" th:text="${'REPORT #' + r.id}">REPORT ID</span>
+        <h2 style="font-size:20px;margin:7px 0" th:text="${r.category}">Report category</h2>
+        <p style="margin:0;color:#65748b;font-size:13px">
+          Submitted by <strong th:text="${r.reporterEmail}">Reporter</strong>
+          <span> · </span><span th:text="${r.createdAt}">Submitted date</span>
+        </p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="badge bg-secondary" th:text="${r.severity}">STANDARD</span>
+        <span class="badge bg-primary" th:text="${r.status}">OPEN</span>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0;padding:14px;background:#f7f9fc;border-radius:12px">
+      <div><small style="color:#718096">Learner</small><div style="font-weight:700" th:text="${agreementById[r.agreementId] != null ? agreementById[r.agreementId].studentDisplayName : 'Not linked'}">Learner</div></div>
+      <div><small style="color:#718096">Agreement reference</small><div style="font-weight:700" th:text="${r.agreementId}">Agreement</div></div>
+      <div><small style="color:#718096">Assigned administrator</small><div style="font-weight:700" th:text="${r.assignedAdmin != null ? r.assignedAdmin : 'Not assigned'}">Not assigned</div></div>
+      <div><small style="color:#718096">Last updated</small><div style="font-weight:700" th:text="${r.updatedAt}">Updated</div></div>
+    </div>
+
+    <h3 style="font-size:14px;margin:0 0 7px">Report description</h3>
+    <p style="white-space:pre-wrap;overflow-wrap:anywhere" th:text="${r.description}">Description</p>
+
+    <form method="post" th:action="@{/admin/tutor-connect/safety/{id}(id=${r.id})}" style="border-top:1px solid #e6ebf2;padding-top:16px;margin-top:16px">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+        <label>Report status
+          <select name="status" class="form-select" required>
+            <option value="OPEN" th:selected="${r.status == 'OPEN'}">Open</option>
+            <option value="UNDER_REVIEW" th:selected="${r.status == 'UNDER_REVIEW'}">Under review</option>
+            <option value="ACTION_REQUIRED" th:selected="${r.status == 'ACTION_REQUIRED'}">Action required</option>
+            <option value="RESOLVED" th:selected="${r.status == 'RESOLVED'}">Resolved</option>
+            <option value="CLOSED" th:selected="${r.status == 'CLOSED'}">Closed</option>
+          </select>
+        </label>
+        <label>Investigation / follow-up notes
+          <textarea name="notes" class="form-control" rows="3" maxlength="3000" placeholder="Record the review, follow-up or resolution" th:text="${r.adminNotes}"></textarea>
+        </label>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px">
+        <button class="jc-btn jc-btn-primary" type="submit">Save report update</button>
+      </div>
+    </form>
+  </div>
+</section>
+</html>
