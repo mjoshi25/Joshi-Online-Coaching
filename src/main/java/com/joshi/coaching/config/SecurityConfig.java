@@ -11,6 +11,8 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 @Configuration
 public class SecurityConfig {
@@ -31,9 +33,22 @@ public class SecurityConfig {
                 .requestMatchers("/api/mobile/auth/me", "/api/mobile/tutor-connect/**").authenticated()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/tutor-connect/tutors").permitAll()
+                // Parent/tutor workflows are not admin workflows. Keep administrators
+                // on the dedicated coaching administration routes.
+                .requestMatchers("/tutor-connect/**").hasRole("CUSTOMER")
                 .anyRequest().authenticated())
             .formLogin(form -> form.loginPage("/login").loginProcessingUrl("/login")
                 .usernameParameter("email").passwordParameter("password").defaultSuccessUrl("/dashboard", true).permitAll())
+            .exceptionHandling(ex -> ex.accessDeniedHandler((request, response, denied) -> {
+                Authentication current = SecurityContextHolder.getContext().getAuthentication();
+                boolean admin = current != null && current.getAuthorities().stream()
+                    .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+                if (admin) {
+                    response.sendRedirect(request.getContextPath() + "/admin/dashboard?accessDenied");
+                } else {
+                    response.sendError(403);
+                }
+            }))
             .logout(logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/login?logout").permitAll());
         return http.build();
     }
