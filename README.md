@@ -157,3 +157,9 @@ Operational notes:
 - Parent routes: `/tutor-connect/exams` and `/tutor-connect/fees`. Admin routes: `/admin/question-bank`, `/admin/exams`, `/admin/performance`, and `/admin/fees`.
 - Payment declaration is a reconciliation workflow only. This release does not initiate UPI/card/bank payments or claim to collect money; the institute verifies the supplied reference/cash declaration.
 - Batch fee generation is an admin-triggered monthly operation; it is not a scheduled recurring job. The unique student/month index and service-level duplicate check prevent duplicate monthly invoices.
+
+## Phases 9–11
+- Phase 9 adds administrator announcements to all active customer accounts, parents only, or teacher-enabled accounts. Delivery uses the existing in-app notification centre and is audit logged.
+- Phase 10 adds a signed-in study-material library view for resources uploaded through Academic Management.
+- Phase 11 adds administrator-created customer/teacher-enabled accounts, hashed temporary passwords, account enable/disable, and separately grantable/revocable teacher rights. Teacher workspace routes enforce the teacher-access flag; existing parent learning routes remain available to customer accounts. Mobile auth responses expose the teacher-access flag.
+- New accounts are customer accounts; teacher rights are an additional capability rather than a separate login identity. Existing accounts default to no teacher rights unless explicitly granted by an administrator.

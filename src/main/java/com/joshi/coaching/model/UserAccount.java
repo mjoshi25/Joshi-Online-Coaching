@@ -26,6 +26,7 @@ public class UserAccount {
     private String password;
     private Role role;
     private boolean enabled = true;
+    private boolean teacherAccessEnabled = false;
     private Instant createdAt = Instant.now();
     private boolean termsAccepted;
     private String acceptedTermsVersion;
@@ -59,6 +60,8 @@ public class UserAccount {
     public void setPassword(String password) { this.password = password; }
     public Role getRole() { return role; }
     public void setRole(Role role) { this.role = role; }
+    public boolean isTeacherAccessEnabled() { return teacherAccessEnabled; }
+    public void setTeacherAccessEnabled(boolean teacherAccessEnabled) { this.teacherAccessEnabled = teacherAccessEnabled; }
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
     public Instant getCreatedAt() { return createdAt; }

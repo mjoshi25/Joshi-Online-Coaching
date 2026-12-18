@@ -35,7 +35,7 @@ public class SecurityConfig {
                 .requestMatchers("/tutor-connect/tutors").permitAll()
                 // Parent/tutor workflows are not admin workflows. Keep administrators
                 // on the dedicated coaching administration routes.
-                .requestMatchers("/tutor-connect/**").hasRole("CUSTOMER")
+                .requestMatchers("/tutor-connect/**").hasAnyRole("CUSTOMER", "TEACHER")
                 .anyRequest().authenticated())
             .formLogin(form -> form.loginPage("/login").loginProcessingUrl("/login")
                 .usernameParameter("email").passwordParameter("password").defaultSuccessUrl("/dashboard", true).permitAll())

@@ -18,16 +18,18 @@
     <nav class="jc-nav" aria-label="Main navigation" data-jc-nav>
       <a th:href="@{/}">Home</a>
       <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/classroom}">Classroom</a>
-      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/teaching}">Teacher workspace</a>
+      <a sec:authorize="hasAuthority('ROLE_TEACHER')" th:href="@{/tutor-connect/teaching}">Teacher workspace</a>
       <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/learning}">My child's learning</a>
       <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/students}">Learners</a>
       <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/study-help}">AI Study Help</a>
+      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/study-materials}">Study materials</a>
       <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/enquiries}">Messages &amp; bookings</a>
       <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/billing}">Tuition fees</a>
       <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/exams}">Examinations</a>
       <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/fees}">My coaching fees</a>
       <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}">Admin home</a>
       <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/accounts}">Accounts</a>
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/communications}">Announcements</a>
       <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/academics}">Academics</a>
       <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/batches}">Batches</a>
       <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/attendance}">Attendance</a>
@@ -56,7 +58,8 @@
 <main id="main-content" th:replace="${content}"></main>
 <footer class="jc-footer"><div class="jc-footer-inner">
   <div><a class="jc-brand" th:href="@{/}"><span class="jc-mark">J</span><span class="jc-brand-copy" style="color:white">Joshi Online Coaching<small style="color:#9fb2cc">Learn • Practice • Progress</small></span></a><p>Structured teaching, guided practice and connected learning support for students and families.</p></div>
-  <nav class="jc-footer-links"><a th:href="@{/}">Home</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/classroom}">Classroom</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/study-help}">AI Study Help</a><a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}">Administration</a><a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/attendance}">Attendance</a>
+  <nav class="jc-footer-links"><a th:href="@{/}">Home</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/classroom}">Classroom</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/study-help}">AI Study Help</a>
+      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/study-materials}">Study materials</a><a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}">Administration</a><a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/attendance}">Attendance</a>
       <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/exams}">Examinations</a>
       <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/question-bank}">Question bank</a>
       <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/performance}">Performance</a>

@@ -46,6 +46,9 @@ public class BatchLearningController {
         if(u.getRole()!=Role.ROLE_CUSTOMER) throw new IllegalStateException("Use a parent or approved teacher account.");
         return u;
     }
+    private void requireTeacherAccess(UserAccount u) {
+        if (!u.isTeacherAccessEnabled()) throw new IllegalStateException("Teacher access has not been granted or has been revoked. Please contact the administrator.");
+    }
     private CoachingBatch ownedBatch(String id,UserAccount u) {
         CoachingBatch b=batches.findById(id).orElseThrow(()->new IllegalArgumentException("Batch not found."));
         if(!u.getId().equals(b.getTeacherUserId())) throw new IllegalStateException("You are not assigned to this batch.");
@@ -55,6 +58,7 @@ public class BatchLearningController {
     @GetMapping("/teaching")
     public String teaching(Principal p,Model m) {
         UserAccount u=account(p);
+        requireTeacherAccess(u);
         List<CoachingBatch> mine=batches.findAllByOrderByCreatedAtDesc().stream().filter(b->u.getId().equals(b.getTeacherUserId())).toList();
         Set<String> ids=new HashSet<>(); mine.forEach(b->ids.add(b.getId()));
         List<BatchClassSession> mySessions=sessions.findAllByOrderByCreatedAtDesc().stream().filter(s->ids.contains(s.getBatchId())).toList();
@@ -73,7 +77,7 @@ public class BatchLearningController {
             @RequestParam String dueDate,@RequestParam(defaultValue="HOMEWORK") String type,@RequestParam(defaultValue="0") double maxMarks,
             @RequestParam(required=false) String resourceUrl,Principal p,RedirectAttributes ra) {
         try {
-            UserAccount u=account(p); CoachingBatch b=ownedBatch(batchId,u);
+            UserAccount u=account(p); requireTeacherAccess(u); CoachingBatch b=ownedBatch(batchId,u);
             if(!"ACTIVE".equals(b.getStatus())) throw new IllegalStateException("Assignments can only be published for active batches.");
             if(!StringUtils.hasText(title)||title.trim().length()>120) throw new IllegalArgumentException("Enter an assignment title (up to 120 characters).");
             if(!StringUtils.hasText(instructions)||instructions.trim().length()>5000) throw new IllegalArgumentException("Instructions are required and must be under 5,000 characters.");
@@ -95,7 +99,7 @@ public class BatchLearningController {
     @PostMapping("/teaching/sessions/{sessionId}/teacher-attendance")
     public String teacherAttendance(@PathVariable String sessionId,@RequestParam String status,Principal p,RedirectAttributes ra) {
         try {
-            UserAccount u=account(p);
+            UserAccount u=account(p); requireTeacherAccess(u);
             BatchClassSession session=sessions.findById(sessionId).orElseThrow(()->new IllegalArgumentException("Class session not found."));
             ownedBatch(session.getBatchId(),u);
             if(!List.of("PRESENT","LATE").contains(status)) throw new IllegalArgumentException("Teacher attendance can be marked Present or Late.");
@@ -111,7 +115,7 @@ public class BatchLearningController {
     public String markAttendance(@PathVariable String sessionId,@PathVariable String attendanceId,
             @RequestParam String status,@RequestParam(required=false) String remarks,Principal p,RedirectAttributes ra) {
         try {
-            UserAccount u=account(p);
+            UserAccount u=account(p); requireTeacherAccess(u);
             BatchClassSession session=sessions.findById(sessionId).orElseThrow(()->new IllegalArgumentException("Class session not found."));
             ownedBatch(session.getBatchId(),u);
             if(!List.of("PRESENT","ABSENT","LATE","EXCUSED").contains(status)) throw new IllegalArgumentException("Invalid attendance status.");
@@ -129,7 +133,7 @@ public class BatchLearningController {
     public String grade(@PathVariable String submissionId,@RequestParam double marks,@RequestParam(required=false) String feedback,
             Principal p,RedirectAttributes ra) {
         try {
-            UserAccount u=account(p); BatchAssignmentSubmission sub=submissions.findById(submissionId).orElseThrow();
+            UserAccount u=account(p); requireTeacherAccess(u); BatchAssignmentSubmission sub=submissions.findById(submissionId).orElseThrow();
             BatchAssignment a=assignments.findById(sub.getAssignmentId()).orElseThrow(); ownedBatch(a.getBatchId(),u);
             if(marks<0||marks>a.getMaxMarks()) throw new IllegalArgumentException("Marks must be between zero and the assignment maximum.");
             if(feedback!=null&&feedback.length()>3000) throw new IllegalArgumentException("Feedback is too long.");

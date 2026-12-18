@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::section})}"><section class="jc-page">
+  <div class="jc-page-hero"><span class="jc-section-kicker">PHASE 9 · COMMUNICATION</span><h1>Parent &amp; teacher announcements</h1><p>Send an in-app notification to active parent accounts, teacher-enabled accounts, or everyone.</p></div>
+  <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div><div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+  <div class="jc-feature" style="max-width:760px"><p><strong th:text="${recipientCount}">0</strong> customer accounts are registered. Disabled accounts are excluded.</p>
+    <form method="post" th:action="@{/admin/communications/announce}" style="display:grid;gap:14px"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <label>Audience<select name="audience" class="form-select"><option value="ALL">All active accounts</option><option value="PARENTS">Parents / customers without teacher rights</option><option value="TEACHERS">Teacher-enabled accounts</option></select></label>
+      <label>Announcement title<input name="title" maxlength="100" required class="form-control" placeholder="Important class update"></label>
+      <label>Message<textarea name="message" maxlength="1500" rows="5" required class="form-control" placeholder="Write the announcement for recipients..."></textarea></label>
+      <button class="jc-btn jc-btn-primary" type="submit">Send announcement</button>
+    </form>
+  </div>
+</section></html>

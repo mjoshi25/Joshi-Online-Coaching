@@ -20,9 +20,14 @@ public class CoachingUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         UserAccount account = users.findByEmailIgnoreCase(username.trim())
                 .orElseThrow(() -> new UsernameNotFoundException("Account not found"));
+        java.util.List<String> authorities = new java.util.ArrayList<>();
+        authorities.add(account.getRole().name());
+        if (account.isTeacherAccessEnabled() && account.getRole() == com.joshi.coaching.model.Role.ROLE_CUSTOMER) {
+            authorities.add("ROLE_TEACHER");
+        }
         return User.withUsername(account.getEmail())
                 .password(account.getPassword())
-                .authorities(account.getRole().name())
+                .authorities(authorities.toArray(String[]::new))
                 .disabled(!account.isEnabled())
                 .build();
     }
