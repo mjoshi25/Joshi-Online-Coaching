@@ -148,3 +148,12 @@ Operational notes:
 - Morning class reminders run at 07:00 Asia/Kolkata through Spring scheduling. The session reminder marker prevents repeat notifications for the same generated session.
 - Assignments support text-based submissions in this phase. File attachment submissions, online auto-graded quiz engine, exam timetables and report cards are future extensions.
 - The original ASMJ Shoppe / Your-Shoppe repository remains untouched.
+
+## Phases 6–8: examinations, progress analytics and institute fee administration
+
+- Phase 6 adds an institute question bank, batch exam scheduling/publication, guardian/student exam access for enrolled learners, automatic MCQ scoring, and manual descriptive evaluation with result notifications.
+- Phase 7 adds student-level performance summaries based on recorded attendance, exam attempts and graded assignments at `/admin/performance`.
+- Phase 8 adds per-student and batch-wide monthly fee invoice generation, duplicate invoice protection, parent payment declarations (UPI/bank transfer/cash), institute verification/rejection, and notifications. Fee amounts are stored in paise.
+- Parent routes: `/tutor-connect/exams` and `/tutor-connect/fees`. Admin routes: `/admin/question-bank`, `/admin/exams`, `/admin/performance`, and `/admin/fees`.
+- Payment declaration is a reconciliation workflow only. This release does not initiate UPI/card/bank payments or claim to collect money; the institute verifies the supplied reference/cash declaration.
+- Batch fee generation is an admin-triggered monthly operation; it is not a scheduled recurring job. The unique student/month index and service-level duplicate check prevent duplicate monthly invoices.

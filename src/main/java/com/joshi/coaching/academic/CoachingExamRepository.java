@@ -1,0 +1,1 @@
+package com.joshi.coaching.academic;import java.util.*;import org.springframework.data.mongodb.repository.MongoRepository;public interface CoachingExamRepository extends MongoRepository<CoachingExam,String>{List<CoachingExam> findAllByOrderByCreatedAtDesc();List<CoachingExam> findByBatchIdOrderByCreatedAtDesc(String batchId);}
