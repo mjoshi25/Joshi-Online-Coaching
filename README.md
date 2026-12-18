@@ -69,3 +69,29 @@ Operational notes:
 - Academic catalogue records are new collections and do not rewrite existing parent-created learner profiles or tutor agreements.
 - Existing safety reports remain in the `tutor_safety_reports` collection.
 - This milestone does not yet assign learners to batches or generate timetables; those are Phase 3.
+
+
+## Phase 3 — Batch, enrolment and timetable management
+
+Implemented:
+- Admin batch workspace at `/admin/batches`, linked from the Admin dashboard and navigation.
+- Batch creation linked to an existing academic year, active class, matching active subject and Admin-approved tutor.
+- Teaching mode (online, offline or hybrid), venue and configurable batch capacity.
+- Learner enrolment using parent-created student profiles with recorded guardian consent.
+- Duplicate enrolment prevention and capacity enforcement.
+- Batch lifecycle status: Active, Paused and Completed.
+- Recurring weekly timetable creation with multiple weekdays, start/end time and effective date range.
+- Online meeting URL or physical room/venue fields depending on delivery mode.
+- Conflict checks for teacher schedules and learners shared across batches. Conflicts include overlapping weekdays, date ranges and time windows.
+- Audit events for batch creation, enrolment, timetable creation and status changes.
+
+New MongoDB collections:
+- `coaching_batches`
+- `coaching_batch_enrollments`
+- `coaching_batch_timetables`
+
+Operational notes:
+- Teachers must have an application status of `APPROVED` before assignment.
+- Learners must have guardian consent recorded before enrolment.
+- This phase provides admin batch and timetable management. Teacher/parent self-service timetable views, attendance automation and notifications are planned for later phases.
+- No existing marketplace repository or marketplace module is modified; this remains the standalone Joshi Online Coaching project.

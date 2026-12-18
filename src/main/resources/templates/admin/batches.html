@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::section})}">
+<section class="jc-page">
+  <div class="jc-page-hero">
+    <span class="jc-section-kicker">PHASE 3 · CLASS DELIVERY OPERATIONS</span>
+    <h1>Batch &amp; timetable management</h1>
+    <p>Create teaching batches, assign approved teachers, enrol learners and maintain recurring class schedules with conflict checks.</p>
+  </div>
+  <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}"></div>
+  <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}"></div>
+
+  <div class="jc-feature-grid">
+    <article class="jc-feature"><div class="jc-feature-icon">▦</div><h3 th:text="${#lists.size(batches)}">0</h3><p>Total batches</p></article>
+    <article class="jc-feature"><div class="jc-feature-icon">♙</div><h3 th:text="${#lists.size(teachers)}">0</h3><p>Approved teachers available</p></article>
+    <article class="jc-feature"><div class="jc-feature-icon">◎</div><h3 th:text="${#lists.size(students)}">0</h3><p>Learners with guardian consent</p></article>
+    <article class="jc-feature"><div class="jc-feature-icon">◷</div><h3 th:text="${#lists.size(timetables)}">0</h3><p>Timetable entries</p></article>
+  </div>
+
+  <div class="jc-feature" style="margin-top:20px">
+    <span class="jc-section-kicker">01 · CREATE A TEACHING GROUP</span>
+    <h2 style="font-size:22px">Create batch and assign teacher</h2>
+    <form method="post" th:action="@{/admin/batches}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px;align-items:end">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <label>Batch name<input class="form-control" name="name" required maxlength="100" placeholder="Class 6 Mathematics · Batch A"></label>
+      <label>Academic year<select class="form-select" name="academicYearId" required><option value="">Select year</option><option th:each="y : ${years}" th:value="${y.id}" th:text="${y.name}"></option></select></label>
+      <label>Class / grade<select class="form-select" name="classId" required><option value="">Select class</option><option th:each="c : ${classes}" th:if="${c.active}" th:value="${c.id}" th:text="${c.displayName + ' · ' + c.board}"></option></select></label>
+      <label>Subject<select class="form-select" name="subjectId" required><option value="">Select subject</option><option th:each="s : ${subjects}" th:if="${s.active}" th:value="${s.id}" th:text="${s.className + ' · ' + s.name}"></option></select></label>
+      <label>Approved teacher<select class="form-select" name="teacherProfileId" required><option value="">Select teacher</option><option th:each="t : ${teachers}" th:value="${t.id}" th:text="${t.fullName + ' · ' + t.email}"></option></select></label>
+      <label>Teaching mode<select class="form-select" name="mode"><option value="ONLINE">Online</option><option value="OFFLINE">Offline</option><option value="HYBRID">Hybrid</option></select></label>
+      <label>Venue / location<input class="form-control" name="location" maxlength="250" placeholder="Required for offline / hybrid"></label>
+      <label>Maximum learners<input class="form-control" type="number" name="capacity" min="1" max="500" value="30" required></label>
+      <button class="jc-btn jc-btn-primary" type="submit">Create batch</button>
+    </form>
+  </div>
+
+  <div class="jc-feature" style="margin-top:18px">
+    <span class="jc-section-kicker">02 · ENROL LEARNERS</span><h2 style="font-size:22px">Batch enrolment</h2>
+    <p style="color:#65748b">Only learner profiles with recorded guardian consent are offered for enrolment. Capacity and duplicate enrolments are checked.</p>
+    <div th:each="b : ${batches}" style="padding:16px 0;border-top:1px solid #e8edf4">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div><strong th:text="${b.name}">Batch</strong><div style="font-size:13px;color:#65748b" th:text="${b.className + ' · ' + b.subjectName + ' · ' + b.teacherName}">Class · Subject · Teacher</div></div>
+        <span class="badge bg-secondary" th:text="${enrollmentCounts[b.id] + ' / ' + b.capacity + ' learners'}">0 / 30</span>
+      </div>
+      <form method="post" th:action="@{/admin/batches/{id}/enrol(id=${b.id})}" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:end">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <label style="flex:1;min-width:240px">Learner profile<select class="form-select" name="studentProfileId" required><option value="">Select learner</option><option th:each="s : ${students}" th:value="${s.id}" th:text="${s.studentDisplayName + ' · ' + s.grade + ' · ' + s.guardianEmail}"></option></select></label>
+        <button class="jc-btn jc-btn-primary" type="submit" th:disabled="${b.status != 'ACTIVE' or enrollmentCounts[b.id] >= b.capacity}">Enrol learner</button>
+      </form>
+      <form method="post" th:action="@{/admin/batches/{id}/status(id=${b.id})}" style="display:flex;gap:8px;align-items:center;margin-top:10px">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <label style="font-size:13px">Batch status<select class="form-select" name="status" style="min-width:150px"><option value="ACTIVE" th:selected="${b.status == 'ACTIVE'}">Active</option><option value="PAUSED" th:selected="${b.status == 'PAUSED'}">Paused</option><option value="COMPLETED" th:selected="${b.status == 'COMPLETED'}">Completed</option></select></label>
+        <button class="jc-btn jc-btn-outline" type="submit">Update status</button>
+      </form>
+    </div>
+    <p th:if="${#lists.isEmpty(batches)}" style="color:#65748b">Create a batch first. It will appear here for learner enrolment.</p>
+  </div>
+
+  <div class="jc-feature" style="margin-top:18px">
+    <span class="jc-section-kicker">03 · RECURRING CLASS SCHEDULE</span><h2 style="font-size:22px">Create timetable</h2>
+    <p style="color:#65748b">Choose weekly days, start/end times and an effective date range. The system checks teacher and shared-learner clashes before saving.</p>
+    <div th:each="b : ${batches}" style="border-top:1px solid #e8edf4;padding:16px 0">
+      <h3 style="font-size:17px" th:text="${b.name + ' · ' + b.teacherName}">Batch</h3>
+      <form method="post" th:action="@{/admin/batches/{id}/timetable(id=${b.id})}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <fieldset style="border:1px solid #dce4ef;border-radius:10px;padding:10px;grid-column:span 2">
+          <legend style="font-size:13px;font-weight:700">Teaching days</legend>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <label th:each="d : ${ {'MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY'} }" style="font-size:13px"><input type="checkbox" name="days" th:value="${d}"> <span th:text="${#strings.capitalize(#strings.toLowerCase(d))}">Monday</span></label>
+          </div>
+        </fieldset>
+        <label>Start time<input type="time" class="form-control" name="startTime" required></label>
+        <label>End time<input type="time" class="form-control" name="endTime" required></label>
+        <label>Effective from<input type="date" class="form-control" name="effectiveFrom" required></label>
+        <label>Effective to<input type="date" class="form-control" name="effectiveTo"></label>
+        <label>Class mode<select class="form-select" name="mode"><option value="ONLINE">Online</option><option value="OFFLINE">Offline</option><option value="HYBRID">Hybrid</option></select></label>
+        <label>Meeting URL<input type="url" class="form-control" name="meetingUrl" placeholder="https://... (online)"></label>
+        <label>Room / venue<input class="form-control" name="room" maxlength="250" placeholder="Required for offline / hybrid"></label>
+        <button class="jc-btn jc-btn-primary" type="submit">Save timetable</button>
+      </form>
+    </div>
+    <p th:if="${#lists.isEmpty(batches)}" style="color:#65748b">Create a batch before adding its timetable.</p>
+  </div>
+
+  <div class="jc-feature" style="margin-top:18px">
+    <span class="jc-section-kicker">04 · SCHEDULE OVERVIEW</span><h2 style="font-size:22px">Saved timetable entries</h2>
+    <div style="overflow-x:auto"><table class="table" style="min-width:780px;width:100%">
+      <thead><tr><th>Batch</th><th>Days</th><th>Time</th><th>Effective period</th><th>Mode</th><th>Venue / link</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr th:each="t : ${timetables}">
+          <td th:text="${t.batchName}"></td><td th:text="${#strings.listJoin(t.days, ', ')}"></td>
+          <td th:text="${t.startTime + ' – ' + t.endTime}"></td>
+          <td th:text="${t.effectiveFrom + ' – ' + (t.effectiveTo != null and !#strings.isEmpty(t.effectiveTo) ? t.effectiveTo : 'Ongoing')}"></td>
+          <td th:text="${t.mode}"></td>
+          <td><a th:if="${t.mode == 'ONLINE' and !#strings.isEmpty(t.meetingUrl)}" th:href="${t.meetingUrl}" target="_blank" rel="noopener">Open meeting</a><span th:if="${t.mode != 'ONLINE'}" th:text="${t.room}"></span></td>
+          <td th:text="${t.status}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(timetables)}"><td colspan="7">No recurring timetable entries created yet.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+</html>
