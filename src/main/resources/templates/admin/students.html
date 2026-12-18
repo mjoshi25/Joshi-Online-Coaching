@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::section})}">
+<section class="jc-page">
+  <div class="jc-page-hero"><span class="jc-section-kicker">ADMISSIONS &amp; LEARNER RECORDS</span><h1>Student admissions</h1><p>Review learner profiles created by parents or guardians. Child accounts and direct student contact details are not exposed here.</p></div>
+  <form method="get" th:action="@{/admin/students}" class="jc-feature" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <input name="q" th:value="${q}" placeholder="Search learner, parent email, grade or city" style="flex:1;min-width:220px;padding:12px;border:1px solid #dce4ef;border-radius:10px">
+    <button class="jc-btn jc-btn-primary" type="submit">Search</button><a class="jc-btn jc-btn-outline" th:href="@{/admin/students}">Clear</a>
+    <span class="small text-muted" th:text="${totalStudents + ' learner profiles'}"></span>
+  </form>
+  <div class="jc-feature" style="overflow-x:auto;margin-top:18px">
+    <table class="table table-hover align-middle" style="width:100%;min-width:850px">
+      <thead><tr><th>Learner</th><th>Grade</th><th>Subjects</th><th>Learning mode</th><th>Parent / guardian</th><th>Consent</th><th>Admission</th><th>Added</th></tr></thead>
+      <tbody>
+        <tr th:each="s : ${students}">
+          <td><strong th:text="${s.studentDisplayName}">Learner</strong><div class="small text-muted" th:text="${s.ageBand}"></div></td>
+          <td th:text="${s.grade}">—</td>
+          <td th:text="${s.subjects == null or #lists.isEmpty(s.subjects) ? '—' : #strings.listJoin(s.subjects, ', ')}">—</td>
+          <td th:text="${s.learningMode}">—</td>
+          <td><span th:text="${s.guardianEmail}">Parent email</span><div class="small text-muted" th:text="${s.city}"></div></td>
+          <td><span th:text="${s.guardianConsent ? 'Recorded' : 'Missing'}" th:class="${s.guardianConsent ? 'badge bg-success' : 'badge bg-warning text-dark'}">Recorded</span></td>
+          <td><form method="post" th:action="@{/admin/students/{id}/admission(id=${s.id})}" style="display:flex;gap:6px;min-width:190px">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <select name="status" class="form-select form-select-sm">
+              <option value="PENDING_REVIEW" th:selected="${s.admissionStatus == null or s.admissionStatus == 'PENDING_REVIEW'}">Pending review</option>
+              <option value="ENROLLED" th:selected="${s.admissionStatus == 'ENROLLED'}">Enrolled</option>
+              <option value="ON_HOLD" th:selected="${s.admissionStatus == 'ON_HOLD'}">On hold</option>
+              <option value="REJECTED" th:selected="${s.admissionStatus == 'REJECTED'}">Rejected</option>
+            </select><button class="jc-btn jc-btn-outline" type="submit">Save</button>
+          </form></td>
+          <td class="small" th:text="${s.createdAt}">—</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(students)}"><td colspan="8">No learner profiles match this search.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section></html>

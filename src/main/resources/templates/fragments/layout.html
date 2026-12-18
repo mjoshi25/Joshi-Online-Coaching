@@ -22,13 +22,14 @@
       <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/study-help}">AI Study Help</a>
       <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/enquiries}">Messages &amp; bookings</a>
       <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/billing}">Tuition fees</a>
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}">Admin home</a>
       <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/accounts}">Accounts</a>
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/students}">Admissions</a>
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/audit}">Audit history</a>
       <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/applications}">Teacher applications</a>
       <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/billing}">Fees &amp; commission</a>
       <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/safety}">Safety</a>
       <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/settings}">Coaching settings</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/billing}">Fee administration</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/safety}">Safety reports</a>
     </nav>
     <div class="jc-header-actions">
       <a sec:authorize="isAnonymous()" class="jc-btn jc-btn-outline" th:href="@{/login}">Sign in</a>

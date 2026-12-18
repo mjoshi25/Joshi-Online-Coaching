@@ -12,9 +12,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class TutorBillingAdminController {
     private final TutorBillingService billing;
+    private final com.joshi.coaching.service.AdminAuditService audit;
 
-    public TutorBillingAdminController(TutorBillingService billing) {
-        this.billing = billing;
+    public TutorBillingAdminController(TutorBillingService billing, com.joshi.coaching.service.AdminAuditService audit) {
+        this.billing = billing; this.audit = audit;
     }
 
     @GetMapping("/admin/tutor-connect/billing")
@@ -34,6 +35,9 @@ public class TutorBillingAdminController {
                                    RedirectAttributes redirect) {
         try {
             billing.adminVerifyCommission(id, verified);
+            audit.record(principal == null ? "system" : principal.getName(),
+                verified ? "COMMISSION_VERIFIED" : "COMMISSION_REJECTED",
+                "TUITION_BILL", id, "Tutor commission payment " + (verified ? "verified" : "rejected"));
             redirect.addFlashAttribute("successMessage",
                 verified ? "Commission payment verified." : "Commission payment rejected; it is payable again.");
         } catch (RuntimeException ex) {

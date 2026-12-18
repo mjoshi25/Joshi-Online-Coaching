@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::section})}">
+<section class="jc-page">
+  <div class="jc-page-hero"><span class="jc-section-kicker">SECURITY &amp; ACCOUNTABILITY</span><h1>Admin activity history</h1><p>Recent administrative actions recorded by the coaching platform. This history does not contain passwords or uploaded document contents.</p></div>
+  <div class="jc-feature" style="overflow-x:auto">
+    <table class="table table-hover align-middle" style="width:100%;min-width:760px">
+      <thead><tr><th>Date &amp; time</th><th>Administrator</th><th>Action</th><th>Target</th><th>Summary</th></tr></thead>
+      <tbody>
+        <tr th:each="e : ${events}">
+          <td class="small" th:text="${e.createdAt}">—</td>
+          <td th:text="${e.actorEmail}">—</td>
+          <td><span class="badge bg-primary" th:text="${e.action}">ACTION</span></td>
+          <td><span th:text="${e.targetType}">—</span><div class="small text-muted" th:text="${e.targetId}"></div></td>
+          <td th:text="${e.summary}">—</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(events)}"><td colspan="5">No administrative activity has been recorded yet. New account, teacher-review, safety and commission actions will appear here.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section></html>

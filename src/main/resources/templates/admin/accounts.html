@@ -9,6 +9,13 @@
   </div>
   <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}"></div>
   <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}"></div>
+  <form method="get" th:action="@{/admin/accounts}" class="jc-feature" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px">
+    <input name="q" th:value="${q}" placeholder="Search name, email or mobile" style="flex:1;min-width:210px;padding:11px;border:1px solid #dce4ef;border-radius:10px">
+    <select name="role" style="padding:11px;border:1px solid #dce4ef;border-radius:10px"><option value="">All account types</option><option value="ROLE_ADMIN" th:selected="${roleFilter == 'ROLE_ADMIN'}">Admin</option><option value="ROLE_CUSTOMER" th:selected="${roleFilter == 'ROLE_CUSTOMER'}">Parent / customer</option></select>
+    <select name="status" style="padding:11px;border:1px solid #dce4ef;border-radius:10px"><option value="">All statuses</option><option value="enabled" th:selected="${statusFilter == 'enabled'}">Enabled</option><option value="disabled" th:selected="${statusFilter == 'disabled'}">Disabled</option></select>
+    <button class="jc-btn jc-btn-primary" type="submit">Filter</button><a class="jc-btn jc-btn-outline" th:href="@{/admin/accounts}">Clear</a>
+    <span class="small text-muted" th:text="${accounts.size() + ' shown / ' + totalAccounts + ' total'}"></span>
+  </form>
   <div class="jc-feature" style="overflow-x:auto">
     <table class="table table-hover align-middle" style="min-width:760px;width:100%">
       <thead><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Account type</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>

@@ -11,7 +11,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class TutorConnectAdminController {
     private final TutorConnectSettingsService settingsService;
-    public TutorConnectAdminController(TutorConnectSettingsService settingsService) { this.settingsService = settingsService; }
+    private final com.joshi.coaching.service.AdminAuditService audit;
+    public TutorConnectAdminController(TutorConnectSettingsService settingsService, com.joshi.coaching.service.AdminAuditService audit) { this.settingsService = settingsService; this.audit = audit; }
 
     @GetMapping("/admin/tutor-connect/settings")
     public String settings(Model model) {
@@ -23,6 +24,8 @@ public class TutorConnectAdminController {
     public String save(@ModelAttribute("settings") TutorConnectSettings settings, Principal principal, RedirectAttributes redirect) {
         try {
             settingsService.update(settings, principal == null ? "unknown" : principal.getName());
+            audit.record(principal == null ? "unknown" : principal.getName(),
+                "COACHING_SETTINGS_UPDATED", "COACHING_SETTINGS", "global", "Coaching settings updated");
             redirect.addFlashAttribute("successMessage", "Tutor Connect settings saved.");
         } catch (IllegalArgumentException ex) {
             redirect.addFlashAttribute("errorMessage", ex.getMessage());

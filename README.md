@@ -37,3 +37,16 @@ mvn spring-boot:run
 
 ## Validation status
 The cleanup was checked for stale Java imports, marketplace package references and archive integrity. A Maven build and live end-to-end tests were not run in this environment; run `mvn clean test` before pushing or deploying.
+
+
+## Phase 1 — Institute administration workspace
+
+Implemented in this milestone:
+- Live admin dashboard counts sourced from MongoDB records (accounts, learner profiles, teacher applications, outstanding tuition bills and open safety reports).
+- Account search and filters by account type and enabled/disabled state.
+- Parent-created learner admission list with admin-controlled `PENDING_REVIEW`, `ENROLLED`, `ON_HOLD` and `REJECTED` states.
+- Teacher application and identity/qualification verification workflows retained.
+- Persistent administrative audit events for account status changes, student admission decisions, teacher document/application decisions, coaching settings changes, safety report updates and commission verification.
+- Admin activity history page.
+
+Phase 1 does not yet create academic classes, batches, a new institute fee-plan engine, or new exam/attendance workflows. Those belong to later phases. The existing tutor billing records remain the source for the current parent/tutor payment workflow; the financial summary on the admin dashboard is an operational count, not an accounting ledger.
