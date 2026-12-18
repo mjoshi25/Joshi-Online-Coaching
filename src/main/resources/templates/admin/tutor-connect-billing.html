@@ -1,29 +1,58 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::section})}">
-<section class="container py-4">
-<style>
-.tc-admin-billing{border:1px solid #e7e1ed;border-radius:16px;background:#fff;padding:20px;margin-top:18px}
-.tc-admin-billing table{min-width:1050px}.tc-admin-billing th{font-size:.78rem;text-transform:uppercase;color:#746b7c;background:#faf8fc}
-.tc-admin-billing td{vertical-align:top}.tc-admin-status{font-size:.76rem;font-weight:800;padding:4px 8px;border-radius:30px;background:#f1eafa;display:inline-block}
-</style>
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-<div><div class="text-uppercase small fw-bold text-muted">ASMJ Joshi Online Coaching · Admin</div><h1 class="mb-1">Tuition payment tracker</h1><p class="text-muted mb-0">Read-only overview of the latest 500 monthly tuition bills, payment declarations and disputes.</p></div>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::section})}">
+<section class="jc-page">
+  <div class="jc-page-hero">
+    <span class="jc-section-kicker">INSTITUTE FINANCE</span>
+    <h1>Tuition fees and commission</h1>
+    <p>Monitor tuition bill status, payment declarations, disputes and teacher commission payments.</p>
+  </div>
+  <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}"></div>
+  <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}"></div>
 
-</div>
-<div class="tc-admin-billing">
-<div th:if="${#lists.isEmpty(bills)}" class="alert alert-info mb-0">No tuition bills have been issued yet.</div>
-<div th:unless="${#lists.isEmpty(bills)}" class="table-responsive">
-<table class="table table-hover align-middle">
-<thead><tr><th>Period</th><th>Learner</th><th>Subject</th><th>Tuition fee</th><th>Received</th><th>Payment status</th><th>Reference / note</th><th>Dispute</th><th>Last updated</th></tr></thead>
-<tbody><tr th:each="b : ${bills}">
-<td th:text="${b.billingPeriod}">2026-12</td><td th:text="${b.studentDisplayName}">Learner</td><td th:text="${b.subject}">Subject</td>
-<td th:text="${'₹'+#numbers.formatDecimal(b.tuitionFeePaise/100.0,1,2)}">₹0</td>
-<td th:text="${'₹'+#numbers.formatDecimal(b.totalPaidPaise/100.0,1,2)}">₹0</td>
-<td><span class="tc-admin-status" th:text="${b.paymentStatus}">UNPAID</span></td>
-<td><div th:text="${b.paymentReference != null ? b.paymentReference : '—'}"></div><small class="text-muted" th:text="${b.paymentNote != null ? b.paymentNote : ''}"></small></td>
-<td class="text-danger" th:text="${b.disputeReason != null ? b.disputeReason : '—'}">—</td>
+  <h2 style="font-size:22px;margin:28px 0 14px">Commission payments awaiting verification</h2>
+  <div class="jc-feature" style="overflow-x:auto">
+    <table class="table table-hover align-middle" style="min-width:850px;width:100%">
+      <thead><tr><th>Teacher</th><th>Learner</th><th>Period</th><th>Commission due</th><th>UTR / reference</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr th:each="b : ${commissionPayables}">
+          <td th:text="${b.tutorUserId}">Teacher ID</td>
+          <td th:text="${b.studentDisplayName}">Learner</td>
+          <td th:text="${b.billingPeriod}">Period</td>
+          <td th:text="${'₹'+#numbers.formatDecimal(b.commissionDuePaise/100.0,1,2)}">₹0.00</td>
+          <td th:text="${b.commissionPaymentReference != null ? b.commissionPaymentReference : '—'}">—</td>
+          <td>
+            <form method="post" th:action="@{/admin/tutor-connect/billing/{id}/commission-verification(id=${b.id})}" style="display:flex;gap:7px;flex-wrap:wrap">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+              <button class="jc-btn jc-btn-primary" type="submit" name="verified" value="true">Verify paid</button>
+              <button class="jc-btn jc-btn-outline" type="submit" name="verified" value="false">Reject</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(commissionPayables)}"><td colspan="6">No teacher commission payments are awaiting verification.</td></tr>
+      </tbody>
+    </table>
+  </div>
 
-<td class="small text-muted" th:text="${b.updatedAt != null ? #temporals.format(b.updatedAt,'dd MMM yyyy HH:mm') : '—'}">—</td>
-</tr></tbody></table></div>
-</div>
+  <h2 style="font-size:22px;margin:32px 0 14px">Tuition bill and payment register</h2>
+  <div class="jc-feature" style="overflow-x:auto">
+    <table class="table table-hover align-middle" style="min-width:1050px;width:100%">
+      <thead><tr><th>Period</th><th>Learner</th><th>Subject</th><th>Tuition fee</th><th>Received</th><th>Payment status</th><th>Commission</th><th>Reference / note</th><th>Dispute</th><th>Updated</th></tr></thead>
+      <tbody>
+        <tr th:each="b : ${bills}">
+          <td th:text="${b.billingPeriod}">Period</td>
+          <td th:text="${b.studentDisplayName}">Learner</td>
+          <td th:text="${b.subject}">Subject</td>
+          <td th:text="${'₹'+#numbers.formatDecimal(b.tuitionFeePaise/100.0,1,2)}">₹0.00</td>
+          <td th:text="${'₹'+#numbers.formatDecimal(b.totalPaidPaise/100.0,1,2)}">₹0.00</td>
+          <td th:text="${b.paymentStatus}">UNPAID</td>
+          <td><span th:text="${b.commissionStatus}"></span><br><small th:text="${'₹'+#numbers.formatDecimal(b.commissionDuePaise/100.0,1,2)}"></small></td>
+          <td><span th:text="${b.paymentReference != null ? b.paymentReference : '—'}"></span><br><small th:text="${b.paymentNote != null ? b.paymentNote : ''}"></small></td>
+          <td class="text-danger" th:text="${b.disputeReason != null ? b.disputeReason : '—'}">—</td>
+          <td class="small" th:text="${b.updatedAt != null ? b.updatedAt : '—'}">—</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(bills)}"><td colspan="10">No tuition bills have been issued yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
 </section></html>

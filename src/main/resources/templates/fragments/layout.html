@@ -22,7 +22,10 @@
       <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/study-help}">AI Study Help</a>
       <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/enquiries}">Messages &amp; bookings</a>
       <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/billing}">Tuition fees</a>
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/accounts}">Accounts</a>
       <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/applications}">Teacher applications</a>
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/billing}">Fees &amp; commission</a>
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/safety}">Safety</a>
       <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/settings}">Coaching settings</a>
       <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/billing}">Fee administration</a>
       <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/safety}">Safety reports</a>
