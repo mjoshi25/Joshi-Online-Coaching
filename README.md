@@ -95,3 +95,12 @@ Operational notes:
 - Learners must have guardian consent recorded before enrolment.
 - This phase provides admin batch and timetable management. Teacher/parent self-service timetable views, attendance automation and notifications are planned for later phases.
 - No existing marketplace repository or marketplace module is modified; this remains the standalone Joshi Online Coaching project.
+
+
+## Phase 3.1 — Startup repository query correction
+
+Corrected two invalid Spring Data derived-query declarations found during Render startup:
+- Removed `findByBatchId` from `CoachingBatchRepository`; a batch document is identified by its own `id` and does not contain a `batchId` property. `findByBatchId` remains on the enrollment and timetable repositories, where the property exists.
+- Changed the enrollment sort method from `findAllByOrderByCreatedAtDesc` to `findAllByOrderByEnrolledAtDesc`, matching the `enrolledAt` field on `BatchEnrollment`.
+
+This is a Phase 3 startup fix; no MongoDB records are deleted or migrated.
