@@ -6,27 +6,10 @@
 <meta name="description" content="Joshi Online Coaching Classes — guided learning, live classes, practice and progress in one place.">
 <title>Joshi Online Coaching Classes | Learn with confidence</title>
 <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
-<link rel="stylesheet" th:href="@{/css/joshi-coaching.css(v=1)}">
+<link rel="stylesheet" th:href="@{/css/joshi-coaching.css(v=2)}">
 </head>
 <body class="jc-home">
-<header class="jc-header">
-  <div class="jc-header-inner">
-    <a class="jc-brand" th:href="@{/}" aria-label="Joshi Online Coaching Classes home">
-      <span class="jc-mark">J</span><span class="jc-brand-copy">Joshi Online Coaching<small>Learn • Practice • Progress</small></span>
-    </a>
-    <button class="jc-mobile-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" data-jc-menu>☰</button>
-    <nav class="jc-nav" aria-label="Main navigation" data-jc-nav>
-      <a href="#programmes">Programmes</a><a href="#learning">Learning experience</a><a href="#how-it-works">How it works</a>
-      <a sec:authorize="isAuthenticated()" th:href="@{/tutor-connect/classroom}">My classroom</a>
-      <a sec:authorize="isAuthenticated()" th:href="@{/tutor-connect/study-help}">AI Study Help</a>
-    </nav>
-    <div class="jc-header-actions">
-      <a sec:authorize="isAnonymous()" class="jc-btn jc-btn-outline" th:href="@{/login}">Sign in</a>
-      <a sec:authorize="isAnonymous()" class="jc-btn jc-btn-primary" th:href="@{/register}">Join a class <span>→</span></a>
-      <a sec:authorize="isAuthenticated()" class="jc-btn jc-btn-outline" th:href="@{/dashboard}">My dashboard</a>
-    </div>
-  </div>
-</header>
+<header th:replace="~{fragments/layout :: header}"></header>
 <main id="main-content">
   <div th:if="${successMessage != null}" class="jc-page"><div class="alert alert-success" role="status" th:text="${successMessage}"></div></div>
   <div th:if="${errorMessage != null}" class="jc-page"><div class="alert alert-danger" role="alert" th:text="${errorMessage}"></div></div>
@@ -92,7 +75,7 @@
     <a class="jc-btn jc-btn-light" th:href="@{/register}">Create your account →</a>
   </section>
 </main>
-<footer class="jc-footer"><div class="jc-footer-inner"><div><a class="jc-brand" th:href="@{/}"><span class="jc-mark">J</span><span class="jc-brand-copy" style="color:white">Joshi Online Coaching<small style="color:#9fb2cc">Learn • Practice • Progress</small></span></a><p>Structured teaching and connected learning tools to help students build confidence, practise consistently and grow.</p></div><nav class="jc-footer-links"><a th:href="@{/login}">Sign in</a><a th:href="@{/register}">Register</a><a th:href="@{/tutor-connect/study-help}">AI Study Help</a><a th:href="@{/terms}">Terms</a></nav></div></footer>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 <script>
 (function(){var b=document.querySelector('[data-jc-menu]'),n=document.querySelector('[data-jc-nav]');if(b&&n){b.addEventListener('click',function(){var open=n.classList.toggle('is-open');b.setAttribute('aria-expanded',String(open));});}})();
 </script>

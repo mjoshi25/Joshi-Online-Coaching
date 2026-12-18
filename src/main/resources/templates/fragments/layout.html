@@ -6,66 +6,102 @@
   <title th:text="${pageTitle != null ? pageTitle + ' | Joshi Online Coaching' : 'Joshi Online Coaching Classes'}">Joshi Online Coaching Classes</title>
   <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
   <link rel="stylesheet" th:href="@{/css/app.css(v=94)}">
-  <link rel="stylesheet" th:href="@{/css/joshi-coaching.css(v=1)}">
+  <link rel="stylesheet" th:href="@{/css/joshi-coaching.css(v=2)}">
 </head>
 <body>
+<a class="jc-skip-link" href="#main-content">Skip to content</a>
 <header class="jc-header" th:fragment="header">
   <div class="jc-header-inner">
     <a class="jc-brand" th:href="@{/}" aria-label="Joshi Online Coaching Classes home">
-      <span class="jc-mark">J</span><span class="jc-brand-copy">Joshi Online Coaching<small>Learn • Practice • Progress</small></span>
+      <span class="jc-mark">J</span>
+      <span class="jc-brand-copy">Joshi Online Coaching<small>Learn • Practice • Progress</small></span>
     </a>
-    <button class="jc-mobile-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" data-jc-menu>☰</button>
-    <nav class="jc-nav" aria-label="Main navigation" data-jc-nav>
-      <a th:href="@{/}">Home</a>
-      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/classroom}">Classroom</a>
-      <a sec:authorize="hasAuthority('ROLE_TEACHER')" th:href="@{/tutor-connect/teaching}">Teacher workspace</a>
-      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/learning}">My child's learning</a>
-      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/students}">Learners</a>
-      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/study-help}">AI Study Help</a>
-      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/study-materials}">Study materials</a>
-      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/enquiries}">Messages &amp; bookings</a>
-      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/billing}">Tuition fees</a>
-      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/exams}">Examinations</a>
-      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/fees}">My coaching fees</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}">Admin home</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/accounts}">Accounts</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/communications}">Announcements</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/academics}">Academics</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/batches}">Batches</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/attendance}">Attendance</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/exams}">Examinations</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/question-bank}">Question bank</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/performance}">Performance</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/fees}">Student fees</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/students}">Admissions</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/audit}">Audit history</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/applications}">Teacher applications</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/billing}">Fees &amp; commission</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/safety}">Safety</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/settings}">Coaching settings</a>
+    <button class="jc-mobile-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="jc-main-nav" data-jc-menu>
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="jc-main-nav" class="jc-nav" aria-label="Main navigation" data-jc-nav>
+      <a class="jc-nav-home" th:href="@{/}">Home</a>
+      <a sec:authorize="isAnonymous()" th:href="@{/tutor-connect/tutors}">Find a tutor</a>
+      <details class="jc-nav-group" sec:authorize="hasRole('CUSTOMER')">
+        <summary>My learning</summary>
+        <div class="jc-nav-menu">
+          <a th:href="@{/dashboard}">My dashboard</a>
+          <a th:href="@{/tutor-connect/classroom}">Classroom</a>
+          <a th:href="@{/tutor-connect/learning}">My child's learning</a>
+          <a th:href="@{/tutor-connect/students}">Learners</a>
+          <a th:href="@{/tutor-connect/study-help}">AI Study Help</a>
+          <a th:href="@{/tutor-connect/study-materials}">Study materials</a>
+          <a th:href="@{/tutor-connect/exams}">Examinations</a>
+          <a th:href="@{/tutor-connect/fees}">My coaching fees</a>
+          <a th:href="@{/tutor-connect/billing}">Tuition fees</a>
+          <a th:href="@{/tutor-connect/enquiries}">Messages &amp; bookings</a>
+        </div>
+      </details>
+      <details class="jc-nav-group" sec:authorize="hasAuthority('ROLE_TEACHER')">
+        <summary>Teaching</summary>
+        <div class="jc-nav-menu">
+          <a th:href="@{/tutor-connect/teaching}">Teacher workspace</a>
+          <a th:href="@{/tutor-connect/classroom}">Classroom</a>
+          <a th:href="@{/tutor-connect/students}">Students</a>
+          <a th:href="@{/tutor-connect/exams}">Examinations</a>
+          <a th:href="@{/tutor-connect/study-materials}">Study materials</a>
+          <a th:href="@{/tutor-connect/teaching}">Teaching workspace</a>
+        </div>
+      </details>
+      <details class="jc-nav-group" sec:authorize="hasRole('ADMIN')">
+        <summary>Administration</summary>
+        <div class="jc-nav-menu jc-nav-menu-wide">
+          <a th:href="@{/admin/dashboard}">Admin dashboard</a>
+          <a th:href="@{/admin/accounts}">Accounts &amp; teacher access</a>
+          <a th:href="@{/admin/communications}">Announcements</a>
+          <a th:href="@{/admin/academics}">Academics</a>
+          <a th:href="@{/admin/batches}">Batches &amp; timetable</a>
+          <a th:href="@{/admin/attendance}">Attendance</a>
+          <a th:href="@{/admin/exams}">Examinations</a>
+          <a th:href="@{/admin/question-bank}">Question bank</a>
+          <a th:href="@{/admin/performance}">Performance</a>
+          <a th:href="@{/admin/fees}">Student fees</a>
+          <a th:href="@{/admin/students}">Admissions</a>
+          <a th:href="@{/admin/audit}">Audit history</a>
+          <a th:href="@{/admin/tutor-connect/applications}">Teacher applications</a>
+          <a th:href="@{/admin/tutor-connect/billing}">Fees &amp; commission</a>
+          <a th:href="@{/admin/tutor-connect/safety}">Safety</a>
+          <a th:href="@{/admin/tutor-connect/settings}">Coaching settings</a>
+        </div>
+      </details>
     </nav>
     <div class="jc-header-actions">
-      <a sec:authorize="isAnonymous()" class="jc-btn jc-btn-outline" th:href="@{/login}">Sign in</a>
+      <a sec:authorize="isAnonymous()" class="jc-btn jc-btn-quiet" th:href="@{/login}">Sign in</a>
       <a sec:authorize="isAnonymous()" class="jc-btn jc-btn-primary" th:href="@{/register}">Join a class</a>
+      <a sec:authorize="isAuthenticated()" class="jc-icon-link" th:href="@{/notifications}" aria-label="Notifications" title="Notifications">♧</a>
       <a sec:authorize="isAuthenticated()" class="jc-btn jc-btn-outline" th:href="@{/dashboard}">Dashboard</a>
-      <a sec:authorize="isAuthenticated()" class="jc-btn jc-btn-primary" th:href="@{/notifications}" aria-label="Notifications">Alerts</a>
-      <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="margin:0">
-        <button class="jc-btn jc-btn-outline" type="submit">Sign out</button>
+      <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="jc-logout-form">
+        <button class="jc-btn jc-btn-quiet" type="submit">Sign out</button>
       </form>
     </div>
   </div>
 </header>
 <main id="main-content" th:replace="${content}"></main>
-<footer class="jc-footer"><div class="jc-footer-inner">
-  <div><a class="jc-brand" th:href="@{/}"><span class="jc-mark">J</span><span class="jc-brand-copy" style="color:white">Joshi Online Coaching<small style="color:#9fb2cc">Learn • Practice • Progress</small></span></a><p>Structured teaching, guided practice and connected learning support for students and families.</p></div>
-  <nav class="jc-footer-links"><a th:href="@{/}">Home</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/classroom}">Classroom</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/study-help}">AI Study Help</a>
-      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/study-materials}">Study materials</a><a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}">Administration</a><a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/attendance}">Attendance</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/exams}">Examinations</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/question-bank}">Question bank</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/performance}">Performance</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/fees}">Student fees</a><a th:href="@{/terms}">Terms</a></nav>
-</div></footer>
+<footer class="jc-footer" th:fragment="footer">
+  <div class="jc-footer-inner">
+    <div class="jc-footer-brand-block">
+      <a class="jc-brand" th:href="@{/}"><span class="jc-mark">J</span><span class="jc-brand-copy">Joshi Online Coaching<small>Learn • Practice • Progress</small></span></a>
+      <p>Personalised teaching, guided practice and meaningful progress for every learner.</p>
+    </div>
+    <div class="jc-footer-column"><h3>Explore</h3><a th:href="@{/}">Home</a><a th:href="@{/tutor-connect/tutors}">Find a tutor</a><a th:href="@{/register}">Join a class</a></div>
+    <div class="jc-footer-column" sec:authorize="isAuthenticated()"><h3>Your workspace</h3><a th:href="@{/dashboard}">Dashboard</a><a th:href="@{/notifications}">Notifications</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/classroom}">Classroom</a><a sec:authorize="hasAuthority('ROLE_TEACHER')" th:href="@{/tutor-connect/teaching}">Teacher workspace</a><a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}">Administration</a></div>
+    <div class="jc-footer-column"><h3>Information</h3><a th:href="@{/terms}">Terms &amp; conditions</a><a th:href="@{/login}" sec:authorize="isAnonymous()">Sign in</a></div>
+  </div>
+  <div class="jc-footer-bottom"><span>© <span th:text="${#dates.year(#dates.createNow())}">2026</span> Joshi Online Coaching Classes</span><span>Learn with confidence. Grow with guidance.</span></div>
+</footer>
 <script>
-(function(){var b=document.querySelector('[data-jc-menu]'),n=document.querySelector('[data-jc-nav]');if(b&&n){b.addEventListener('click',function(){var open=n.classList.toggle('is-open');b.setAttribute('aria-expanded',String(open));});}})();
+(function(){
+  var button=document.querySelector('[data-jc-menu]'),nav=document.querySelector('[data-jc-nav]');
+  if(button&&nav){
+    button.addEventListener('click',function(){var open=nav.classList.toggle('is-open');button.setAttribute('aria-expanded',String(open));document.body.classList.toggle('jc-menu-open',open);});
+    nav.querySelectorAll('.jc-nav-group > summary').forEach(function(summary){summary.addEventListener('click',function(){if(window.matchMedia('(max-width: 900px)').matches){var group=summary.parentElement;nav.querySelectorAll('.jc-nav-group').forEach(function(other){if(other!==group)other.removeAttribute('open');});}});});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'){nav.classList.remove('is-open');button.setAttribute('aria-expanded','false');document.body.classList.remove('jc-menu-open');nav.querySelectorAll('details[open]').forEach(function(d){d.removeAttribute('open');});}});
+  }
+})();
 </script>
 </body></html>

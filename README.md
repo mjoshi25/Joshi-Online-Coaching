@@ -174,3 +174,10 @@ teacher-controlled learner drawing permission, save/export and classroom integra
 
 The board continues to use the existing authenticated classroom API and MongoDB state document.
 Drawing changes are synchronized through the existing polling mechanism and optimistic version check.
+
+## Shared website UI refresh
+
+The shared site chrome now provides grouped role-aware navigation, responsive mobile menu behaviour,
+consistent header and footer fragments, improved focus and skip-navigation support, and dropdown
+menus for learner, teacher and administration destinations. Existing route targets and role checks
+are retained. Main standalone admin and tutor pages now reuse the shared header and footer.
