@@ -113,4 +113,4 @@ public class BatchOperationsAdminController {
         } catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}
         return "redirect:/admin/attendance";
     }
-}\n
+}
