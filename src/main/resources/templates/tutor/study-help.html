@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-  <title>AI Study Help | Tutor Connect</title>
+  <title>AI Study Help | Joshi Online Coaching</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
+<link rel="stylesheet" th:href="@{/css/joshi-coaching.css(v=1)}"></head>
 <body th:attr="data-study-response=${studyResponseUpdated}">
 <div th:replace="~{fragments/layout :: layout(~{::section})}">
 <section>
   <main class="tutor-study-page tutor-study-chat-page">
-    <div th:if="${closed}" class="alert alert-info">Tutor Connect is temporarily unavailable. Please try again later.</div>
+    <div th:if="${closed}" class="alert alert-info">Joshi Online Coaching is temporarily unavailable. Please try again later.</div>
 
     <div th:unless="${closed}" class="study-workspace">
       <aside class="study-history" aria-label="Learning history">

@@ -2,7 +2,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Tutor application | ASMJ Shoppe</title><link rel="stylesheet" th:href="@{/css/app.css(v=58)}">
+  <title>Tutor application | Joshi Online Coaching</title><link rel="stylesheet" th:href="@{/css/app.css(v=58)}">
   <style>
     .tc-page{max-width:1120px;margin:clamp(24px,4vw,48px) auto;padding:0 22px 56px}
     .tc-eyebrow{color:var(--asmj-purple,#541477);font-size:11px;font-weight:800;letter-spacing:.12em}
@@ -15,14 +15,14 @@
     @media(max-width:680px){.tc-page{padding:0 14px 38px}.tc-grid{grid-template-columns:1fr}.tc-panel{padding:17px;border-radius:14px}.tc-doc{grid-template-columns:1fr}.tc-doc-actions .tc-btn{width:100%}.tc-checks{gap:12px}}
   </style>
   <link rel="stylesheet" th:href="@{/css/immersive-workspaces-phases-6-8.css(v=1)}">
-</head>
+<link rel="stylesheet" th:href="@{/css/joshi-coaching.css(v=1)}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="tc-page" id="main-content">
   <div class="tc-eyebrow">LEARNING · TUTOR CONNECT</div><h1>Become an ASMJ Tutor</h1>
   <p class="tc-intro">Create your teaching profile and submit the documents required for verification. Your profile will not appear in tutor search until the required checks and Admin approval are complete.</p>
   <div th:if="${successMessage}" class="tc-alert success" th:text="${successMessage}"></div><div th:if="${errorMessage}" class="tc-alert error" th:text="${errorMessage}"></div>
-  <section th:if="${closed}" class="tc-panel"><h2>Applications are temporarily closed</h2><p class="tc-muted">Tutor Connect is not enabled by the administrator. Please check again later.</p><a class="tc-btn" th:href="@{/dashboard}">Return to dashboard</a></section>
+  <section th:if="${closed}" class="tc-panel"><h2>Applications are temporarily closed</h2><p class="tc-muted">Joshi Online Coaching is not enabled by the administrator. Please check again later.</p><a class="tc-btn" th:href="@{/dashboard}">Return to dashboard</a></section>
   <div th:unless="${closed}">
     <section class="tc-panel">
       <h2>Application progress</h2><div class="tc-status"><span class="tc-chip">Application: <span th:text="${profile.applicationStatus}"></span></span><span class="tc-chip">Fee: <span th:text="${profile.registrationFeeStatus}"></span></span><span class="tc-chip">Identity: <span th:text="${profile.identityVerificationStatus}"></span></span><span class="tc-chip">Qualification: <span th:text="${profile.qualificationVerificationStatus}"></span></span></div>
@@ -49,6 +49,6 @@
       <div class="tc-doc"><div><div class="tc-doc-title">Qualification certificate</div><p class="tc-muted" th:if="${profile.qualificationDocumentName != null and !#strings.isEmpty(profile.qualificationDocumentName)}">Uploaded file: <strong th:text="${profile.qualificationDocumentName}"></strong></p><p class="tc-muted">Status: <strong th:text="${profile.qualificationVerificationStatus}"></strong></p><p th:if="${profile.qualificationDocumentUrl != null and !#strings.isEmpty(profile.qualificationDocumentUrl)}"><a class="tc-doc-link" th:href="${profile.qualificationDocumentUrl}" target="_blank" rel="noopener">View uploaded qualification document ↗</a></p><p class="tc-empty" th:unless="${profile.qualificationDocumentUrl != null and !#strings.isEmpty(profile.qualificationDocumentUrl)}">No qualification document uploaded yet.</p></div>
         <form method="post" enctype="multipart/form-data" th:action="@{/tutor-connect/document}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="type" value="QUALIFICATION"><input type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><button class="tc-btn" type="submit">Upload / replace qualification</button></form></div>
     </section>
-    <section class="tc-panel" th:if="${profile.registrationFeePaise > 0 and profile.registrationFeeStatus != 'PAID'}"><h2>Registration fee declaration</h2><p>Fee due: <strong>₹<span th:text="${#numbers.formatDecimal(profile.registrationFeePaise / 100.0,1,2)}"></span></strong></p><p class="tc-muted">This form records a payment declaration only. It does not collect money or verify payment.</p><form method="post" enctype="multipart/form-data" th:action="@{/tutor-connect/registration-fee}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><div class="tc-grid"><label class="tc-field">Payment method<select name="method" required><option value="UPI">UPI</option><option value="BANK_TRANSFER">Bank transfer</option><option value="CASH">Cash</option></select></label><label class="tc-field">UTR / transaction reference<input name="reference" maxlength="100"></label><label class="tc-field">Payment proof (optional)<input type="file" name="proof" accept="image/jpeg,image/png,image/webp,application/pdf"></label></div><button class="tc-btn" style="margin-top:15px" type="submit">Submit payment declaration</button></form><p class="tc-muted">Payment declaration status: <strong th:text="${profile.registrationPaymentStatus}"></strong></p></section>
+    
   </div>
 </main></body></html>

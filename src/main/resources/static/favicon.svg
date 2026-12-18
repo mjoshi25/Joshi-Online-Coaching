@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-labelledby="title">
-<title id="title">ASMJ Shoppe</title>
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b20ae"/><stop offset="1" stop-color="#351052"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb51b"/><stop offset="1" stop-color="#f36b12"/></linearGradient></defs>
-<rect x="5" y="5" width="170" height="170" rx="38" fill="url(#bg)"/>
-<path d="M57 52V43C57 23 70 14 90 14s33 9 33 29v9" fill="none" stroke="url(#gold)" stroke-width="10" stroke-linecap="round"/>
-<path d="M37 53Q37 43 48 43H132Q143 43 143 55V144Q143 155 132 155H48Q37 155 37 144Z" fill="#4b146f"/>
-<path d="M52 119L76 66L99 119M62 97H90" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M101 91h27l6 20h-27zM108 117h.1M128 117h.1" fill="none" stroke="#ff9a13" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M26 143Q89 172 154 140" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#153b75"/><stop offset="1" stop-color="#2879d8"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 20h28v5H35v18c0 7-4 11-11 11-4 0-7-1-10-4l4-4c2 2 4 3 6 3 4 0 6-2 6-6V25H18z" fill="#fff"/><path d="M42 12l2.4 5.6L50 20l-5.6 2.4L42 28l-2.4-5.6L34 20l5.6-2.4z" fill="#f6c65b"/></svg>

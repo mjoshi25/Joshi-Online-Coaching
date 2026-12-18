@@ -1,9 +1,0 @@
-<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
-<link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
-<link rel="manifest" href="/manifest.webmanifest?v=2">
-<meta name="theme-color" content="#421064">
-
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title th:text="${inboxTitle} + ' | ASMJ Shoppe'">Enquiries</title><link rel="stylesheet" th:href="@{/css/app.css(v=57)}"></head><body><header th:replace="~{fragments/layout :: header}"></header><main class="dashboard-wrap" id="main-content" tabindex="-1"><div class="eyebrow">PRODUCT COMMUNICATION</div><h1 th:text="${inboxTitle}">Enquiries</h1><div class="chat-inbox" th:if="${!#lists.isEmpty(conversations)}"><a class="panel chat-inbox-item" th:each="c : ${conversations}" th:href="@{/chat/{id}(id=${c.id})}"><img th:if="${c.productImageUrl != null}" th:src="${c.productImageUrl}" alt="Product"><div><strong th:text="${c.productName}">Product</strong><p th:text="${'Buyer: ' + c.buyerName + (c.guest?' (Guest)':'')}">Buyer</p><small th:if="${!#lists.isEmpty(c.messages)}" th:text="${c.messages[c.messages.size()-1].body}">Last message</small></div><span class="status-pill" th:text="${c.messages.size() + ' messages'}">Messages</span><span class="unread-pill" th:if="${unreadCounts != null and unreadCounts[c.id] != null and unreadCounts[c.id] > 0}" th:text="${unreadCounts[c.id] + ' unread'}">1 unread</span></a></div><div class="panel" th:if="${#lists.isEmpty(conversations)}"><h2>No enquiries yet</h2><p class="muted">Product enquiries will appear here when a buyer contacts a vendor.</p></div></main></body></html>

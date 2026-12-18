@@ -1,9 +1,0 @@
-<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
-<link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
-<link rel="manifest" href="/manifest.webmanifest?v=2">
-<meta name="theme-color" content="#421064">
-
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Directory moderation | ASMJ Shoppe</title><link rel="stylesheet" th:href="@{/css/app.css(v=57)}"></head><body><header th:replace="~{fragments/layout :: header}"></header><main class="jobs-page"><p><a class="btn btn-small" th:href="@{/admin/marketplace-categories?type=BUSINESS}">Manage business &amp; classified categories</a></p><h1>Business directory & classifieds moderation</h1><article class="job-panel" th:each="item : ${items}"><h2 th:text="${item.title}">Listing</h2><p th:text="${item.type + ' · ' + item.category + ' · ' + item.status}">Listing status</p><p th:text="${item.description}"></p><div class="job-actions"><form method="post" th:action="@{/admin/community-listings/{id}/status(id=${item.id})}"><input type="hidden" name="status" value="APPROVED"><button class="btn" type="submit">Approve</button></form><form method="post" th:action="@{/admin/community-listings/{id}/status(id=${item.id})}"><input type="hidden" name="status" value="REJECTED"><button class="btn btn-secondary" type="submit">Reject</button></form><form method="post" th:action="@{/admin/community-listings/{id}/status(id=${item.id})}"><input type="hidden" name="status" value="SUSPENDED"><button class="btn btn-secondary" type="submit">Suspend</button></form></div></article><div class="empty-state" th:if="${#lists.isEmpty(items)}">No listings submitted.</div></main></body></html>

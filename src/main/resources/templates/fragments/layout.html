@@ -1,249 +1,46 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:fragment="layout(content)">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ASMJ Shoppe</title>
-  <link rel="stylesheet" th:href="@{/css/app.css(v=78)}">
-  <link rel="stylesheet" th:href="@{/css/phase5-6-marketplace.css(v=2)}">
-  <link rel="stylesheet" th:href="@{/css/asmj-motion.css(v=1)}">
-  <link rel="stylesheet" th:href="@{/css/immersive-experience.css(v=1)}">
-  <link rel="stylesheet" th:href="@{/css/immersive-workspaces-phases-6-8.css(v=1)}">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10284f">
+  <title th:text="${pageTitle != null ? pageTitle + ' | Joshi Online Coaching' : 'Joshi Online Coaching Classes'}">Joshi Online Coaching Classes</title>
+  <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+  <link rel="stylesheet" th:href="@{/css/app.css(v=94)}">
+  <link rel="stylesheet" th:href="@{/css/joshi-coaching.css(v=1)}">
 </head>
 <body>
-<header class="site-header" th:fragment="header">
-  <a class="skip-link" href="#main-content">Skip to content</a>
-  <div class="header-main">
-    <button class="mobile-menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="mobileNavigationDrawer" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
-    <a class="brand" th:href="@{/}" aria-label="ASMJ Shoppe home">
-      <img class="brand-logo" th:src="@{/images/asmj-shoppe-logo.svg?v=2}" alt="ASMJ Shoppe — One Platform. Many Possibilities.">
+<header class="jc-header" th:fragment="header">
+  <div class="jc-header-inner">
+    <a class="jc-brand" th:href="@{/}" aria-label="Joshi Online Coaching Classes home">
+      <span class="jc-mark">J</span><span class="jc-brand-copy">Joshi Online Coaching<small>Learn • Practice • Progress</small></span>
     </a>
-
-    <form class="header-search" method="get" th:action="@{/products}" role="search" aria-label="Search marketplace">
-      <label class="sr-only" for="globalProductSearch">Search products and shops</label>
-      <span class="header-search-icon" aria-hidden="true">⌕</span>
-      <input id="globalProductSearch" type="search" name="q" th:value="${searchTerm}" placeholder="Search products, brands and shops" autocomplete="off">
-      <button type="submit">Search</button>
-    </form>
-
-    <div class="header-utilities">
-      <a sec:authorize="isAuthenticated()" class="notification-bell" th:href="@{/notifications}" aria-label="Notifications" title="Notifications" data-notification-bell data-count-url="@{/notifications/unread-count}">
-        <span aria-hidden="true">🔔</span><span class="notification-bell-label">Notifications</span>
-        <span class="notification-count" data-notification-count aria-live="polite" th:classappend="${unreadNotificationCount == null or unreadNotificationCount == 0 ? ' is-empty' : ''}" th:text="${unreadNotificationCount != null and unreadNotificationCount > 99 ? '99+' : (unreadNotificationCount != null ? unreadNotificationCount : 0)}">0</span>
-      </a>
-      <a class="header-cart" th:href="@{/cart}" aria-label="Shopping cart">
-        <span class="header-cart-icon" aria-hidden="true">🛒</span>
-        <span>Cart</span>
-      </a>
-      <button class="winter-toggle" type="button" data-winter-toggle aria-pressed="true" aria-label="Switch to original theme">❄️ <span data-winter-label>Winter theme</span></button>
-      <a sec:authorize="isAnonymous()" class="header-signin" th:href="@{/login}">Sign in</a>
-      <a sec:authorize="isAnonymous()" class="header-join" th:href="@{/register}">Join</a>
-      <details sec:authorize="isAuthenticated()" class="nav-menu account-menu">
-        <summary class="nav-menu-trigger account-trigger">
-          <span class="nav-user-avatar">
-            <img th:if="${signedInUser != null and signedInUser.profileImageUrl != null and !#strings.isEmpty(signedInUser.profileImageUrl)}" th:src="${signedInUser.profileImageUrl}" alt="">
-            <span th:unless="${signedInUser != null and signedInUser.profileImageUrl != null and !#strings.isEmpty(signedInUser.profileImageUrl)}" th:text="${signedInUser != null and signedInUser.fullName != null and !#strings.isEmpty(signedInUser.fullName) ? #strings.substring(signedInUser.fullName,0,1).toUpperCase() : 'U'}">U</span>
-          </span>
-          <span class="nav-user-copy"><strong th:text="${signedInUser != null and signedInUser.fullName != null ? signedInUser.fullName : 'My account'}">My account</strong><small>Account</small></span>
-          <span class="nav-chevron" aria-hidden="true">⌄</span>
-        </summary>
-        <div class="nav-dropdown account-dropdown">
-          <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/customer/dashboard}">Customer dashboard</a>
-          <a sec:authorize="!hasRole('ADMIN')" th:href="@{/my-approval-requests}">My approval submissions</a>
-          <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/approval-center}">Approval Centre</a>
-          <a sec:authorize="hasRole('VENDOR')" th:href="@{/dashboard}">Vendor dashboard</a>
-          <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}">Admin dashboard</a>
-          <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/accounts}">Manage Accounts</a>
-          <a th:href="@{/settings}">Profile &amp; settings</a>
-          <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/customer/orders}">My orders</a>
-          <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/customer/rentals}">My rental bookings</a>
-          <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/customer/wishlist}">Wishlist</a>
-          <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/customer/compare}">Compare products</a>
-          <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/customer/referrals}">Invite friends</a>
-          <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/customer/complaints}">My complaints</a>
-          <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/customer/recently-viewed}">Recently viewed</a>
-          <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/customer/offers}">Offers &amp; coupons</a>
-          <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/customer/alerts}">Availability alerts</a>
-          <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/my-enquiries}">My enquiries</a>
-          <div sec:authorize="hasRole('CUSTOMER')" class="nav-dropdown-divider"></div>
-          <div sec:authorize="hasRole('CUSTOMER')" class="nav-dropdown-section-title">Tutor Connect</div>
-          <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/tutors}">Find a tutor</a>
-          <a sec:authorize="hasRole('CUSTOMER')" th:if="${aiStudyHelpMenuEnabled}" th:href="@{/tutor-connect/study-help}">AI Study Help</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/students}">My learners</a>
-          <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/enquiries}">My tutor enquiries &amp; bookings</a>
-          <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/classroom}">My classroom</a>
-          <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/billing}">Fees &amp; Payments</a>
-          <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/safety}">Safety &amp; support</a>
-          <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/apply}">Become a tutor</a>
-          <a sec:authorize="hasRole('VENDOR')" th:href="@{/vendor/application-chat}">Admin messages</a>
-          <a sec:authorize="hasRole('VENDOR')" th:href="@{/my-marketplace-listings}">My marketplace listings</a>
-          <a sec:authorize="hasRole('VENDOR')" th:href="@{/my-community-listings}">My directory &amp; classified listings</a>
-          <a sec:authorize="hasRole('VENDOR')" th:href="@{/provider/services}">My service provider workspace</a>
-          <div class="nav-dropdown-divider"></div>
-          <form th:action="@{/logout}" method="post"><button class="nav-logout-button" type="submit">Sign out <span aria-hidden="true">↗</span></button></form>
-        </div>
-      </details>
-    </div>
-  </div>
-
-  <div class="header-bottom">
-    <nav class="header-links" aria-label="Marketplace navigation">
-      <a class="header-nav-link" th:href="@{/}">Home</a>
-      <details class="nav-menu"><summary class="nav-menu-trigger">Shop <span class="nav-chevron">⌄</span></summary><div class="nav-dropdown"><a th:href="@{/products}">Shop products</a><a th:href="@{/shops}">Advertised shops</a><a th:href="@{/wholesale}">Wholesale &amp; B2B</a><a th:href="@{/classifieds}">Buy &amp; sell used items</a></div></details>
-      <details class="nav-menu"><summary class="nav-menu-trigger">Services <span class="nav-chevron">⌄</span></summary><div class="nav-dropdown"><a th:href="@{/services}">Book services</a><a th:href="@{/businesses}">Local business directory</a><a th:href="@{/freelancers}">Freelancers &amp; professionals</a><a th:href="@{/delivery}">Local delivery</a><a th:href="@{/emergency}">Emergency assistance</a></div></details>
-      <details class="nav-menu"><summary class="nav-menu-trigger">Careers <span class="nav-chevron">⌄</span></summary><div class="nav-dropdown"><a th:href="@{/jobs}">Find jobs</a><a th:href="@{/employer/register}">Hire candidates</a><a sec:authorize="isAuthenticated()" th:href="@{/careers/resumes}">My resumes</a><a sec:authorize="isAuthenticated()" th:href="@{/careers/resumes/new}">✨ Create resume with AI</a><a sec:authorize="isAnonymous()" th:href="@{/careers/resumes/new}">Create resume (sign in)</a></div></details>
-      <details class="nav-menu"><summary class="nav-menu-trigger">Learning <span class="nav-chevron">⌄</span></summary><div class="nav-dropdown"><a th:href="@{/courses}">Courses &amp; training</a><a th:href="@{/events}">Events &amp; workshops</a><div class="nav-dropdown-divider"></div><div class="nav-dropdown-section-title">Tutor Connect</div><a th:href="@{/tutor-connect/tutors}">Find a tutor</a><a sec:authorize="hasRole('CUSTOMER')" th:if="${aiStudyHelpMenuEnabled}" th:href="@{/tutor-connect/study-help}">AI Study Help</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/tutors}">Request demo / tuition</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/enquiries}">My demo &amp; tuition requests</a><a sec:authorize="hasRole('VENDOR')" th:href="@{/tutor-connect/enquiries}">Demo &amp; tuition requests received</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/students}">My learners</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/classroom}">My classes / Join classroom</a><a sec:authorize="hasRole('VENDOR')" th:href="@{/tutor-connect/classroom}">My classes / Classroom</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/billing}">Fees &amp; Payments</a><a th:href="@{/tutor-connect/apply}">Become a tutor</a></div></details>
-      <a class="header-nav-link" th:href="@{/rentals}">Rentals</a>
-      <a class="header-nav-link tutor-study-nav-link" sec:authorize="hasRole('CUSTOMER')" th:if="${aiStudyHelpMenuEnabled}" th:href="@{/tutor-connect/study-help}" aria-label="Open Tutor Connect Study Help">📚 Study Help</a>
-      <details class="nav-menu nav-menu-end"><summary class="nav-menu-trigger">Explore all <span class="nav-chevron">⌄</span></summary><div class="nav-dropdown"><a th:href="@{/products}">All marketplace products</a><a th:href="@{/services}">All services</a><a th:href="@{/events}">Events &amp; tickets</a><a th:href="@{/courses}">Courses &amp; training</a><a th:href="@{/tutor-connect/tutors}">Find a tutor</a><a sec:authorize="hasRole('CUSTOMER')" th:if="${aiStudyHelpMenuEnabled}" th:href="@{/tutor-connect/study-help}">AI Study Help</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/students}">Parent / student profiles</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/billing}">Fees &amp; Payments</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/classroom}">Classroom &amp; learning</a><a th:href="@{/tutor-connect/apply}">Become a tutor</a><a th:href="@{/wholesale}">Wholesale suppliers</a><a th:href="@{/delivery}">Delivery providers</a><a th:href="@{/freelancers}">Professional profiles</a><a th:href="@{/businesses}">Business directory</a><a th:href="@{/classifieds}">Classifieds</a><a th:href="@{/emergency}">Emergency help</a><a th:href="@{/#contact-query}">Contact us</a><a sec:authorize="isAnonymous()" th:href="@{/guest-enquiries}">My enquiries</a><a sec:authorize="isAnonymous()" th:href="@{/register}">Become a seller</a><a sec:authorize="isAuthenticated()" th:href="@{/provider/services}">Service provider workspace</a><a sec:authorize="isAuthenticated()" th:href="@{/employer/dashboard}">Employer workspace</a><a sec:authorize="isAuthenticated()" th:href="@{/my-community-listings}">My directory / classified listings</a></div></details>
-      <details sec:authorize="hasRole('VENDOR')" class="nav-menu workspace-menu"><summary class="nav-menu-trigger workspace-trigger"><span>Vendor workspace</span><span class="nav-chevron">⌄</span></summary><div class="nav-dropdown workspace-dropdown"><a th:href="@{/vendor/products}">My products</a><a th:href="@{/vendor/rentals}">My rental vehicles</a><a th:href="@{/vendor/rentals/bookings}">Rental bookings</a><a th:href="@{/vendor/enquiries}">Buyer enquiries</a><a th:href="@{/vendor/orders}">Orders</a><a th:href="@{/vendor/inventory}">Inventory</a><a th:href="@{/vendor/reviews}">Product reviews</a><a th:href="@{/vendor/commissions}">Commission statement</a><a th:href="@{/vendor/rewards}">Seller rewards</a><a th:href="@{/vendor/coupons}">Vendor coupons</a><a th:href="@{/vendor/advertising}">Product advertising</a><a th:href="@{/vendor/shop-advertising}">Advertise my shop</a><a th:href="@{/emergency/providers/register}">Emergency provider profile</a>
-          <a sec:authorize="hasRole('VENDOR')" th:href="@{/vendor/customers}">My customers</a>
-          <a sec:authorize="hasRole('VENDOR')" th:href="@{/vendor/enquiries}">Buyer enquiries</a>
-          <a sec:authorize="hasRole('VENDOR')" th:href="@{/vendor/complaints}">Customer complaints</a>
-          <div class="nav-dropdown-divider"></div>
-          <a th:href="@{/my-marketplace-listings}">My marketplace listings</a>
-          <a th:href="@{/my-community-listings}">My directory &amp; classified listings</a>
-          <a th:href="@{/provider/services}">My service provider workspace</a>
-          <a th:href="@{/marketplace/new/EVENT}">Submit an event</a>
-          <a th:href="@{/marketplace/new/COURSE}">Submit a course</a>
-          <a th:href="@{/businesses/new}">Submit a business listing</a>
-          <a th:href="@{/classifieds/new}">Submit a classified</a>
-          <a th:href="@{/service-provider/register}">Register as a service provider</a>
-          </div></details>
-      <details sec:authorize="hasRole('ADMIN')" class="nav-menu workspace-menu"><summary class="nav-menu-trigger workspace-trigger"><span>Admin</span><span class="nav-chevron">⌄</span></summary><div class="nav-dropdown workspace-dropdown"><a th:href="@{/admin/dashboard}">Dashboard</a><a th:href="@{/admin/approval-center}">Approval centre</a><a th:href="@{/admin/parameters}">Marketplace parameters</a><a th:href="@{/admin/master-data}">Master data management</a><a th:href="@{/admin/vendors}">Manage vendors</a><a th:href="@{/admin/products}">Product moderation</a><a th:href="@{/admin/categories}">Categories</a><a th:href="@{/admin/enquiries}">Product enquiries</a><a th:href="@{/admin/contact-queries}">Contact queries</a><a th:href="@{/admin/orders}">Orders</a><a th:href="@{/admin/reviews}">Review moderation</a><a th:href="@{/admin/commissions}">Commissions</a><a th:href="@{/admin/reports}">Reports &amp; exports</a><a th:href="@{/admin/seller-rewards}">Seller rewards</a><a th:href="@{/admin/audit}">Audit log</a><a th:href="@{/admin/coupons}">Coupons</a><a th:href="@{/admin/advertising}">Product advertising</a><a th:href="@{/admin/shop-advertising}">Shop advertisements</a><a th:href="@{/admin/rentals}">Rental approvals</a><a th:href="@{/admin/services}">Services &amp; appointments</a><a th:href="@{/admin/jobs}">Jobs administration</a><a th:href="@{/admin/community-listings}">Directory &amp; classifieds</a><a th:href="@{/emergency}">Emergency services directory</a><a th:href="@{/admin/marketplace-extensions}">Events, courses, B2B &amp; delivery</a><a th:href="@{/admin/event-booking-settings}">Event booking charges</a><a th:href="@{/admin/tutor-connect/settings}">Tutor Connect settings</a><a th:href="@{/admin/tutor-connect/applications}">Tutor applications</a><a th:href="@{/admin/tutor-connect/billing}">Tutor Connect tuition payment tracker</a><a th:href="@{/admin/tutor-connect/commissions}">Tutor Connect commission verification</a><a th:href="@{/admin/financial-ledger}">Marketplace financial ledger</a><div class="nav-dropdown-divider"></div><a th:href="@{/admin/complaints}">Order complaints</a></div></details>
+    <button class="jc-mobile-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" data-jc-menu>☰</button>
+    <nav class="jc-nav" aria-label="Main navigation" data-jc-nav>
+      <a th:href="@{/}">Home</a>
+      <a sec:authorize="isAuthenticated()" th:href="@{/tutor-connect/classroom}">Classroom</a>
+      <a sec:authorize="isAuthenticated()" th:href="@{/tutor-connect/students}">Learners</a>
+      <a sec:authorize="isAuthenticated()" th:href="@{/tutor-connect/study-help}">AI Study Help</a>
+      <a sec:authorize="isAuthenticated()" th:href="@{/tutor-connect/enquiries}">Messages &amp; bookings</a>
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/applications}">Teacher applications</a>
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/settings}">Coaching settings</a>
     </nav>
-    <div class="header-promise"><span aria-hidden="true">✦</span> One Platform. Many Possibilities.</div>
+    <div class="jc-header-actions">
+      <a sec:authorize="isAnonymous()" class="jc-btn jc-btn-outline" th:href="@{/login}">Sign in</a>
+      <a sec:authorize="isAnonymous()" class="jc-btn jc-btn-primary" th:href="@{/register}">Join a class</a>
+      <a sec:authorize="isAuthenticated()" class="jc-btn jc-btn-outline" th:href="@{/dashboard}">Dashboard</a>
+      <a sec:authorize="isAuthenticated()" class="jc-btn jc-btn-primary" th:href="@{/notifications}" aria-label="Notifications">Alerts</a>
+      <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="margin:0">
+        <button class="jc-btn jc-btn-outline" type="submit">Sign out</button>
+      </form>
+    </div>
   </div>
-
-  <div class="mobile-menu-backdrop" data-mobile-menu-close></div>
-  <aside class="mobile-navigation-drawer" id="mobileNavigationDrawer" aria-label="Mobile navigation" aria-hidden="true" inert>
-    <div class="mobile-drawer-head">
-      <div class="mobile-drawer-brand">ASMJ<span>Shoppe</span><small>One Platform. Many Possibilities.</small></div>
-      <button type="button" class="mobile-drawer-close" aria-label="Close navigation menu" data-mobile-menu-close>×</button>
-    </div>
-    <div class="mobile-drawer-auth">
-      <a sec:authorize="isAnonymous()" th:href="@{/login}">Sign in</a>
-      <a sec:authorize="isAnonymous()" th:href="@{/register}">Join ASMJ Shoppe</a>
-      <a sec:authorize="isAuthenticated()" th:href="@{/settings}">My account &amp; settings</a>
-    </div>
-    <div class="mobile-drawer-links"></div>
-    <div class="mobile-drawer-foot">✦ One Platform. Many Possibilities.</div>
-  </aside>
-  <script>
-    (function () {
-      const header = document.querySelector('.site-header');
-      if (!header) return;
-      const toggle = header.querySelector('.mobile-menu-toggle');
-      const drawer = header.querySelector('.mobile-navigation-drawer');
-      const target = drawer && drawer.querySelector('.mobile-drawer-links');
-      const source = header.querySelector('.header-links');
-      if (!toggle || !drawer || !target || !source) return;
-      target.appendChild(source.cloneNode(true));
-      const close = () => {
-        header.classList.remove('mobile-menu-open');
-        document.body.classList.remove('mobile-navigation-locked');
-        toggle.setAttribute('aria-expanded', 'false');
-        drawer.setAttribute('aria-hidden', 'true');
-        drawer.setAttribute('inert', '');
-        toggle.setAttribute('aria-label', 'Open navigation menu');
-      };
-      const open = () => {
-        header.classList.add('mobile-menu-open');
-        document.body.classList.add('mobile-navigation-locked');
-        toggle.setAttribute('aria-expanded', 'true');
-        drawer.setAttribute('aria-hidden', 'false');
-        drawer.removeAttribute('inert');
-        toggle.setAttribute('aria-label', 'Close navigation menu');
-        const first = drawer.querySelector('.mobile-drawer-auth a, .mobile-drawer-links a, .mobile-drawer-links summary');
-        if (first) first.focus();
-      };
-      toggle.addEventListener('click', () => header.classList.contains('mobile-menu-open') ? close() : open());
-      header.querySelectorAll('[data-mobile-menu-close]').forEach(el => el.addEventListener('click', close));
-      drawer.addEventListener('click', event => {
-        const link = event.target.closest('a');
-        if (link) close();
-      });
-      drawer.addEventListener('toggle', event => {
-        if (event.target.matches('details[open]')) {
-          drawer.querySelectorAll('details[open]').forEach(other => { if (other !== event.target) other.removeAttribute('open'); });
-        }
-      }, true);
-      document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && header.classList.contains('mobile-menu-open')) { close(); toggle.focus(); }
-      });
-      window.addEventListener('resize', () => { if (window.innerWidth > 760) close(); });
-    })();
-  </script>
 </header>
-<main id="main-content" th:replace="${content}">
-  <section class="page-shell"></section>
-</main>
+<main id="main-content" th:replace="${content}"></main>
+<footer class="jc-footer"><div class="jc-footer-inner">
+  <div><a class="jc-brand" th:href="@{/}"><span class="jc-mark">J</span><span class="jc-brand-copy" style="color:white">Joshi Online Coaching<small style="color:#9fb2cc">Learn • Practice • Progress</small></span></a><p>Structured teaching, guided practice and connected learning support for students and families.</p></div>
+  <nav class="jc-footer-links"><a th:href="@{/}">Home</a><a th:href="@{/tutor-connect/classroom}">Classroom</a><a th:href="@{/tutor-connect/study-help}">AI Study Help</a><a th:href="@{/terms}">Terms</a></nav>
+</div></footer>
 <script>
-  (function () {
-    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
-    const main = document.querySelector("main#main-content");
-    if (main) main.classList.add("motion-page-enter");
-    const selectors = [".product-card", ".service-card", ".rental-card", ".vehicle-card", ".tutor-card", ".shop-card", ".listing-card", ".booking-card", ".dashboard-card", ".stat-card", ".category-card", ".ad-card", ".product-tile", ".service-tile", ".vehicle-tile", ".tutor-tile"];
-    const candidates = new Set();
-    selectors.forEach(selector => document.querySelectorAll(selector).forEach(el => candidates.add(el)));
-    if (main) Array.from(main.children).forEach(el => { if (el.matches("section, article, .page-shell, .hero, .dashboard-grid, .catalog-grid")) candidates.add(el); });
-    const items = Array.from(candidates).filter(el => !el.closest("header, footer, nav, .mobile-navigation-drawer"));
-    if (!items.length) return;
-    items.forEach((el, index) => { el.classList.add("motion-reveal"); if (el.matches(".product-card, .service-card, .rental-card, .vehicle-card, .tutor-card, .shop-card, .listing-card, .booking-card, .dashboard-card, .stat-card, .category-card, .ad-card, .product-tile, .service-tile, .vehicle-tile, .tutor-tile")) el.classList.add("motion-card"); el.style.setProperty("--motion-delay", Math.min(index % 6, 5) * 45 + "ms"); });
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add("is-visible"); observer.unobserve(entry.target); } }), { threshold: .08, rootMargin: "0px 0px -24px 0px" });
-      items.forEach(el => observer.observe(el));
-    } else items.forEach(el => el.classList.add("is-visible"));
-  })();
+(function(){var b=document.querySelector('[data-jc-menu]'),n=document.querySelector('[data-jc-nav]');if(b&&n){b.addEventListener('click',function(){var open=n.classList.toggle('is-open');b.setAttribute('aria-expanded',String(open));});}})();
 </script>
-
-<script th:src="@{/js/winter-wonderland.js(v=1)}"></script>
-
-
-
-<script sec:authorize="isAuthenticated()">
-(function () {
-  const bell = document.querySelector('[data-notification-bell]');
-  const badge = document.querySelector('[data-notification-count]');
-  if (!bell || !badge || bell.dataset.pollingReady === 'true') return;
-  bell.dataset.pollingReady = 'true';
-  const endpoint = bell.getAttribute('data-count-url') || '/notifications/unread-count';
-  let previous = Number((badge.textContent || '0').trim()) || 0;
-  let inFlight = false;
-  async function refreshNotificationCount() {
-    if (inFlight || document.visibilityState === 'hidden') return;
-    inFlight = true;
-    try {
-      const response = await fetch(endpoint, {
-        method: 'GET',
-        credentials: 'same-origin',
-        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-        cache: 'no-store'
-      });
-      if (!response.ok) return;
-      const payload = await response.json();
-      const count = Math.max(0, Number(payload.unreadCount) || 0);
-      badge.textContent = count > 99 ? '99+' : String(count);
-      badge.classList.toggle('is-empty', count === 0);
-      bell.setAttribute('aria-label', count > 0 ? 'Notifications, ' + count + ' unread' : 'Notifications');
-      bell.title = count > 0 ? count + ' unread notification(s)' : 'Notifications';
-      if (count > previous && 'Notification' in window && Notification.permission === 'granted' && document.visibilityState === 'hidden') {
-        // The app does not request browser permission automatically. In-page badge remains the default.
-      }
-      previous = count;
-    } catch (error) {
-      // Keep the last known count; transient network errors must not break navigation.
-    } finally {
-      inFlight = false;
-    }
-  }
-  refreshNotificationCount();
-  window.setInterval(refreshNotificationCount, 30000);
-  document.addEventListener('visibilitychange', refreshNotificationCount);
-})();
-</script>
-
-</body>
-</html>
+</body></html>

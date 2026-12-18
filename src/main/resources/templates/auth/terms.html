@@ -1,9 +1,23 @@
-<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
-<link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
-<link rel="manifest" href="/manifest.webmanifest?v=2">
-<meta name="theme-color" content="#421064">
-
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Terms &amp; Conditions | ASMJ Shoppe</title><link rel="stylesheet" th:href="@{/css/app.css(v=57)}"></head><body><main class="dashboard-wrap" id="main-content" tabindex="-1"><section class="panel"><h1>ASMJ Shoppe Terms &amp; Conditions</h1><p class="muted">Version 1.0</p><h2>Accounts</h2><p>You must provide accurate registration information and keep your login credentials secure. You are responsible for activity carried out through your account.</p><h2>Customers</h2><p>Product availability, prices, delivery coverage and fulfilment options are provided by vendors and may change. Review your order details before placing an order. Payment is made to the vendor using the payment method shown at checkout.</p><h2>Vendors</h2><p>Vendor applications are subject to ASMJ Shoppe administrator approval. Vendors must provide accurate business and product information, honour accepted orders, maintain their serviceable areas and comply with applicable laws.</p><h2>Orders, payments and refunds</h2><p>Order acceptance, fulfilment, payment verification, cancellations and refunds are handled according to the order details and marketplace workflows. Keep transaction references and supporting records for disputes.</p><h2>Platform use</h2><p>Do not misuse the platform, submit unlawful content, misrepresent products or attempt to access another user's information. ASMJ Shoppe may restrict accounts for misuse or policy violations.</p><h2>Updates and support</h2><p>These terms may be updated. The version accepted at registration and its acceptance time are recorded with the account. Continued use after an update may require renewed acceptance where applicable.</p><p class="muted">This is the initial operational terms text for testing. Have it reviewed for legal compliance before public launch.</p><a class="btn primary" th:href="@{/register}">Back to registration</a></section></main></body></html>
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::section})}">
+<section class="jc-page">
+  <div class="jc-page-hero"><span class="jc-section-kicker">IMPORTANT INFORMATION</span><h1>Terms &amp; Conditions</h1><p>Joshi Online Coaching Classes · Initial operational version 1.0</p></div>
+  <article class="jc-feature" style="max-width:900px;margin:auto">
+    <h2>Accounts and family responsibility</h2>
+    <p>Provide accurate account information and keep your sign-in credentials secure. A parent or legal guardian must create and manage an account for a child learner and complete any required consent before the child uses learning features.</p>
+    <h2>Coaching services and schedules</h2>
+    <p>Class availability, subjects, teaching arrangements, schedules and session duration will be communicated through the coaching platform. Timetables may change when necessary; changes should be communicated to affected learners and families.</p>
+    <h2>Fees and payments</h2>
+    <p>Applicable coaching fees, due dates and payment instructions will be shown or communicated before enrolment or billing. Keep payment references and receipts. Any refund, cancellation or rescheduling request will be handled under the applicable coaching policy disclosed for the programme.</p>
+    <h2>Learning materials and assessments</h2>
+    <p>Learning resources, assignments, tests and feedback are provided to support education. Do not copy, redistribute or publish materials without permission. Assessment results are intended to help monitor learning and are not a guarantee of any particular academic outcome.</p>
+    <h2>AI study assistance</h2>
+    <p>AI-generated explanations may contain mistakes and should be used as a learning aid, not as a replacement for teacher guidance or independent verification. Parents and guardians should supervise a child's use of digital learning features where appropriate.</p>
+    <h2>Acceptable use and safety</h2>
+    <p>Do not misuse the platform, share another person's private information, upload unlawful or harmful material, disrupt classes or attempt unauthorised access. Report safety concerns through the available support channels.</p>
+    <h2>Privacy and updates</h2>
+    <p>Personal information and learner records are used to operate coaching, classroom, communication and assessment features. The platform terms and privacy information may be updated; users will be informed where renewed acceptance is required.</p>
+    <p class="jc-auth-note">This is an initial operational terms draft and must be reviewed for applicable education, child-safety, privacy and consumer-law requirements before public launch.</p>
+    <a class="jc-btn jc-btn-primary" th:href="@{/register}">Back to registration</a>
+  </article>
+</section></html>

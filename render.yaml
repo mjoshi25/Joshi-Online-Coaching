@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: asmj-marketplace
+    name: joshi-online-coaching
     runtime: docker
     plan: free
     region: singapore
@@ -16,14 +16,20 @@ services:
       - key: APP_ADMIN_PASSWORD
         sync: false
       - key: APP_ADMIN_NAME
-        value: ASMJ Shoppe Admin
+        value: Joshi Coaching Admin
       - key: CLOUDINARY_CLOUD_NAME
         sync: false
       - key: CLOUDINARY_API_KEY
         sync: false
       - key: CLOUDINARY_API_SECRET
         sync: false
-      - key: APP_PRODUCTS_REQUIRE_APPROVAL
-        value: "true"
+      - key: GEMINI_AI_ENABLED
+        value: "false"
+      - key: GEMINI_API_KEY
+        sync: false
       - key: SESSION_COOKIE_SECURE
         value: "true"
+      - key: MOBILE_JWT_SECRET
+        sync: false
+      - key: MOBILE_JWT_EXPIRY_SECONDS
+        value: "86400"

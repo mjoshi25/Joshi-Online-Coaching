@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Tutor Connect Settings | ASMJ Shoppe</title>
+  <title>Joshi Online Coaching Settings | Joshi Online Coaching</title>
   <link rel="stylesheet" th:href="@{/css/app.css(v=58)}">
   <style>
     .tutor-settings-page{max-width:1120px;margin:clamp(28px,4vw,54px) auto;padding:0 24px 56px}
@@ -25,13 +25,13 @@
     @media(max-width:640px){.tutor-settings-page{padding:0 14px 38px}.tutor-settings-grid{grid-template-columns:1fr}.tutor-settings-section{padding:17px;border-radius:14px}.tutor-settings-actions .btn{width:100%}}
   </style>
   <link rel="stylesheet" th:href="@{/css/immersive-workspaces-phases-6-8.css(v=1)}">
-</head>
+<link rel="stylesheet" th:href="@{/css/joshi-coaching.css(v=1)}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="tutor-settings-page">
-  <div class="eyebrow">MARKETPLACE ADMIN · LEARNING</div>
-  <h1>Tutor Connect settings</h1>
-  <p class="tutor-settings-intro">Configure tutor onboarding, registration charges, monthly commission and supported tuition payment routes. Saving these settings does not activate payment collection or publish Tutor Connect.</p>
+  <div class="eyebrow">COACHING ADMINISTRATION</div>
+  <h1>Joshi Online Coaching settings</h1>
+  <p class="tutor-settings-intro">Manage coaching availability, teacher verification, AI Study Help and tuition payment settings.</p>
 
   <div th:if="${successMessage}" class="notice success" th:text="${successMessage}"></div>
   <div th:if="${errorMessage}" class="notice error" th:text="${errorMessage}"></div>
@@ -42,11 +42,11 @@
     <section class="tutor-settings-section">
       <h2>Module availability &amp; approval</h2>
       <div class="tutor-settings-checks">
-        <label class="tutor-settings-check"><input type="checkbox" th:field="*{enabled}"><span><strong>Enable Tutor Connect</strong><small>Controls availability of Tutor Connect services.</small></span></label>
-        <label class="tutor-settings-check"><input type="checkbox" th:field="*{aiStudyHelpEnabled}"><span><strong>Enable AI Study Help for customers</strong><small>When enabled, signed-in Customer/Parent accounts see the Study Help menu and can submit text or image questions. Requires Gemini to be configured and enabled.</small></span></label>
-        <label class="tutor-settings-field" style="margin-top:8px">Customer email IDs allowed to use AI Study Help
+        <label class="tutor-settings-check"><input type="checkbox" th:field="*{enabled}"><span><strong>Enable Joshi Online Coaching</strong><small>Controls availability of Joshi Online Coaching services.</small></span></label>
+        <label class="tutor-settings-check"><input type="checkbox" th:field="*{aiStudyHelpEnabled}"><span><strong>Enable AI Study Help for families</strong><small>When enabled, signed-in Parent/Guardian accounts see the Study Help menu and can submit text or image questions. Requires Gemini to be configured and enabled.</small></span></label>
+        <label class="tutor-settings-field" style="margin-top:8px">Parent email IDs allowed to use AI Study Help
           <textarea th:field="*{aiStudyHelpAllowedEmails}" rows="5" maxlength="12000" placeholder="parent1@example.com&#10;parent2@example.com"></textarea>
-          <span class="tutor-settings-help">Enter registered Customer/Parent account email addresses. Separate addresses with commas, semicolons or new lines. Only these accounts see the menu and can open or submit Study Help questions. Save settings to apply changes.</span>
+          <span class="tutor-settings-help">Enter registered Parent/Guardian account email addresses. Separate addresses with commas, semicolons or new lines. Only these accounts see the menu and can open or submit Study Help questions. Save settings to apply changes.</span>
         </label>
         <label class="tutor-settings-check"><input type="checkbox" th:field="*{tutorApprovalRequired}"><span><strong>Require Admin approval</strong><small>Tutor profiles must be approved before they become searchable.</small></span></label>
         <label class="tutor-settings-check"><input type="checkbox" th:field="*{qualificationVerificationRequired}"><span><strong>Require qualification verification</strong><small>Display a verified qualification badge only after the required checks are complete.</small></span></label>
@@ -54,52 +54,16 @@
     </section>
 
     <section class="tutor-settings-section">
-      <h2>Teacher registration fee</h2>
-      <div class="tutor-settings-grid">
-        <label class="tutor-settings-field">Registration fee (₹)
-          <input type="number" min="0" step="0.01" name="registrationFeeRupees" id="registrationFeeRupees" value="0" inputmode="decimal">
-          <span class="tutor-settings-help">Enter the amount in rupees. The application stores it in paise.</span>
-        </label>
-        <label class="tutor-settings-field">Registration validity (days)
-          <input type="number" min="1" max="3650" th:field="*{registrationValidityDays}" required>
-        </label>
-      </div>
-      <input type="hidden" th:field="*{teacherRegistrationFeePaise}" id="teacherRegistrationFeePaise">
-    </section>
-
-    <section class="tutor-settings-section">
-      <h2>Monthly tuition commission</h2>
-      <div class="tutor-settings-grid">
-        <label class="tutor-settings-field">Default commission (%)
-          <input type="number" min="0" max="100" step="0.01" th:field="*{defaultMonthlyCommissionPercent}" required>
-        </label>
-        <label class="tutor-settings-field">Policy version
-          <input type="text" th:field="*{policyVersion}" maxlength="40" required>
-        </label>
-        <label class="tutor-settings-field">Commission due day (1–28)
-          <input type="number" min="1" max="28" th:field="*{commissionDueDay}" required>
-        </label>
-        <label class="tutor-settings-field">Grace period (days)
-          <input type="number" min="0" max="60" th:field="*{commissionGraceDays}" required>
-        </label>
-      </div>
-      <p class="tutor-settings-help">Commission rates must be snapshotted on accepted tuition agreements. Changing this default must not rewrite historical invoices.</p>
-    </section>
-
-    <section class="tutor-settings-section">
       <h2>Monthly tuition payment methods</h2>
       <div class="tutor-settings-checks">
-        <label class="tutor-settings-check"><input type="checkbox" th:field="*{onlinePaymentsEnabled}"><span><strong>Online payments through an authorised payment partner</strong><small>Enable only after the partner confirms marketplace collection and settlement support.</small></span></label>
-        <label class="tutor-settings-check"><input type="checkbox" th:field="*{directPaymentsEnabled}"><span><strong>Direct payment to teacher</strong><small>Requires teacher declaration, parent confirmation, evidence/reference handling and separate commission collection.</small></span></label>
+        <label class="tutor-settings-check"><input type="checkbox" th:field="*{onlinePaymentsEnabled}"><span><strong>Online payments through an authorised payment partner</strong><small>Enable only after the partner confirms coaching fee collection support.</small></span></label>
+        <label class="tutor-settings-check"><input type="checkbox" th:field="*{directPaymentsEnabled}"><span><strong>Direct payment to teacher</strong><small>Payment declarations are recorded and confirmed by the parent or guardian.</small></span></label>
       </div>
     </section>
 
-    <div class="tutor-settings-actions"><button class="btn primary" type="submit" onclick="return prepareTutorFee()">Save settings</button></div>
+    <div class="tutor-settings-actions"><button class="btn primary" type="submit" >Save settings</button></div>
   </form>
 </main>
-<script>
-function prepareTutorFee(){const input=document.getElementById('registrationFeeRupees');const rupees=Number(input.value||0);if(!Number.isFinite(rupees)||rupees<0){alert('Enter a valid non-negative registration fee.');input.focus();return false;}document.getElementById('teacherRegistrationFeePaise').value=Math.round(rupees*100);return true;}
-document.addEventListener('DOMContentLoaded',()=>{const paise=Number(document.getElementById('teacherRegistrationFeePaise').value||0);document.getElementById('registrationFeeRupees').value=(paise/100).toFixed(2);});
-</script>
+
 </body>
 </html>
