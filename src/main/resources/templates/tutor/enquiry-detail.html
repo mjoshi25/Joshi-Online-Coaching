@@ -44,6 +44,8 @@
           <div><small>Preferred days</small><strong th:text="${#strings.listJoin(engagement.requestedDays, ', ')}">Days</strong></div>
           <div><small>Preferred time</small><strong th:text="${engagement.requestedStartTime+'–'+engagement.requestedEndTime}">Time</strong></div>
           <div><small>Teaching mode</small><strong th:text="${engagement.requestedMode}">Mode</strong></div>
+          <div><small>Tutor hourly charge at enquiry</small><strong th:text="${engagement.tutorHourlyRateSnapshotRupees > 0 ? '₹'+engagement.tutorHourlyRateSnapshotRupees+'/hour' : 'Not configured'}">Not configured</strong></div>
+          <div><small>Parent maximum hourly budget</small><strong th:text="${'₹'+engagement.requestedHourlyBudgetRupees+'/hour'}">Budget</strong></div>
           <div th:if="${engagement.bookingReference != null}"><small>Booking reference</small><strong th:text="${engagement.bookingReference}">Reference</strong></div>
         </div>
         <div th:if="${!isParent and engagement.bookingStatus == 'REQUESTED'}">
@@ -62,6 +64,7 @@
         <form method="post" th:action="@{/tutor-connect/enquiries/{id}/booking-request(id=${engagement.id})}" class="tc-form">
           <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
           <label>Preferred start date<input type="date" name="requestedStartDate" required></label>
+          <label>Maximum hourly budget (₹)<input type="number" name="requestedHourlyBudgetRupees" min="1" max="100000" step="1" required placeholder="Your maximum per hour"></label>
           <label>Teaching mode<select name="requestedMode" required><option value="ONLINE">Online</option><option value="HOME_TUITION">Home tuition</option></select></label>
           <div class="tc-span"><b>Preferred class days</b><div class="tc-days"><label><input type="checkbox" name="requestedDays" value="MONDAY"> Monday</label><label><input type="checkbox" name="requestedDays" value="TUESDAY"> Tuesday</label><label><input type="checkbox" name="requestedDays" value="WEDNESDAY"> Wednesday</label><label><input type="checkbox" name="requestedDays" value="THURSDAY"> Thursday</label><label><input type="checkbox" name="requestedDays" value="FRIDAY"> Friday</label><label><input type="checkbox" name="requestedDays" value="SATURDAY"> Saturday</label><label><input type="checkbox" name="requestedDays" value="SUNDAY"> Sunday</label></div></div>
           <label>Start time<input type="time" name="requestedStartTime" required></label><label>End time<input type="time" name="requestedEndTime" required></label>

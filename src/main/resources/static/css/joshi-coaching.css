@@ -173,3 +173,34 @@ img, video, iframe, canvas, svg { max-width:100%; }
  .jc-footer-brand-block { grid-column:auto; }
 }
 @media (min-width:901px) { .jc-mobile-toggle { display:none!important; } .jc-nav { display:flex!important; } }
+
+/* Registration terms checkbox: keep the control and its text aligned as one row. */
+.jc-auth-card .jc-terms-consent{
+  display:flex !important;
+  flex-direction:row;
+  align-items:flex-start;
+  justify-content:flex-start;
+  gap:12px;
+  width:100%;
+  margin:2px 0 0;
+  font-size:12px;
+  line-height:1.55;
+  font-weight:600;
+  cursor:pointer;
+}
+.jc-auth-card .jc-terms-consent input[type="checkbox"]{
+  display:block;
+  flex:0 0 18px;
+  width:18px;
+  height:18px;
+  min-height:18px;
+  margin:2px 0 0;
+  padding:0;
+  accent-color:#234d78;
+}
+.jc-auth-card .jc-terms-consent span{
+  display:block;
+  flex:1 1 auto;
+  min-width:0;
+}
+.jc-auth-card .jc-terms-consent a{display:inline;font-weight:800}

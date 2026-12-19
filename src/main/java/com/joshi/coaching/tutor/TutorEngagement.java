@@ -43,6 +43,8 @@ public class TutorEngagement {
  private String requestedStartTime;
  private String requestedEndTime;
  private String requestedMode;
+ private int tutorHourlyRateSnapshotRupees;
+ private int requestedHourlyBudgetRupees;
  private Instant createdAt=Instant.now();
  private Instant updatedAt=Instant.now();
  public String getId(){return id;} public void setId(String v){id=v;}
@@ -76,6 +78,8 @@ public class TutorEngagement {
  public String getRequestedStartTime(){return requestedStartTime;} public void setRequestedStartTime(String v){requestedStartTime=v;}
  public String getRequestedEndTime(){return requestedEndTime;} public void setRequestedEndTime(String v){requestedEndTime=v;}
  public String getRequestedMode(){return requestedMode;} public void setRequestedMode(String v){requestedMode=v;}
+ public int getTutorHourlyRateSnapshotRupees(){return tutorHourlyRateSnapshotRupees;} public void setTutorHourlyRateSnapshotRupees(int v){tutorHourlyRateSnapshotRupees=v;}
+ public int getRequestedHourlyBudgetRupees(){return requestedHourlyBudgetRupees;} public void setRequestedHourlyBudgetRupees(int v){requestedHourlyBudgetRupees=v;}
  public Instant getCreatedAt(){return createdAt;} public void setCreatedAt(Instant v){createdAt=v;}
  public Instant getUpdatedAt(){return updatedAt;} public void setUpdatedAt(Instant v){updatedAt=v;}
 }

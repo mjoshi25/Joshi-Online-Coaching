@@ -18,7 +18,7 @@
       <label>Mobile number<input type="tel" th:field="*{mobile}" maxlength="20" autocomplete="tel" placeholder="Your mobile number"></label>
       <label>Email address<input type="email" th:field="*{email}" required maxlength="160" autocomplete="email" placeholder="you@example.com"><small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small></label>
       <label>Password<input id="registerPassword" type="password" th:field="*{password}" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Create a password"><small class="auth-field-hint">Use at least 8 characters.</small><small class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></small></label>
-      <label style="display:flex;grid-template-columns:auto 1fr;align-items:start;gap:10px;font-weight:600"><input style="width:17px;margin-top:2px" type="checkbox" th:field="*{termsAccepted}" required><span>I have read and agree to the <a th:href="@{/terms}" target="_blank" rel="noopener">Terms &amp; Conditions</a>.</span></label>
+      <label class="jc-terms-consent"><input type="checkbox" th:field="*{termsAccepted}" required><span>I have read and agree to the <a th:href="@{/terms}" target="_blank" rel="noopener">Terms &amp; Conditions</a>.</span></label>
       <small class="field-error" th:if="${#fields.hasErrors('termsAccepted')}" th:errors="*{termsAccepted}"></small>
       <button class="jc-btn jc-btn-primary" type="submit">Create family account <span>→</span></button>
     </form>
