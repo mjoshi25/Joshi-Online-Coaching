@@ -30,28 +30,31 @@ public class TutorOnboardingController {
  @GetMapping("/tutor-connect/apply") public String form(Principal p,Model m){if(!settings.get().isEnabled()){m.addAttribute("closed",true);return "tutor/apply";}m.addAttribute("profile",service.getOrCreate(user(p)));m.addAttribute("settings",settings.get());return "tutor/apply";}
  @PostMapping("/tutor-connect/apply") public String submit(@ModelAttribute TutorProfile form,Principal p,RedirectAttributes ra){try{TutorProfile saved=service.saveApplication(user(p),form);ra.addFlashAttribute("successMessage",saved.getApplicationStatus().equals("SUBMITTED")?"Application submitted for Admin review.":"Profile saved. Complete the required document steps before review.");}catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}return "redirect:/tutor-connect/apply";}
  @PostMapping("/tutor-connect/teaching/catalogue-request")
- public String requestCatalogueItem(@RequestParam String type,@RequestParam String value,Principal p,RedirectAttributes ra){
+ public String requestCatalogueItem(@RequestParam String type,@RequestParam String value,@RequestParam(required=false) String className,Principal p,RedirectAttributes ra){
   try{
    TutorProfile profile=profiles.findByUserId(user(p).getId()).orElseThrow(()->new IllegalStateException("Complete your teacher profile first."));
    if(!"APPROVED".equals(profile.getApplicationStatus())||profile.getRegistrationValidUntil()==null||!profile.getRegistrationValidUntil().isAfter(java.time.Instant.now()))
     throw new IllegalStateException("Your teacher profile must be approved and active before requesting catalogue changes.");
    String clean=value==null?"":value.trim().replaceAll("\\s+"," ");
    if(clean.length()<2||clean.length()>60||!clean.matches("[\\p{L}\\p{N}][\\p{L}\\p{N} .&()/-]*"))
-    throw new IllegalArgumentException("Enter a valid class or subject name (2–60 characters).");
+    throw new IllegalArgumentException("Enter a valid name (2–60 characters).");
    if("CLASS".equals(type)){
     if(profile.getGrades().stream().anyMatch(x->x.equalsIgnoreCase(clean))||profile.getPendingGrades().stream().anyMatch(x->x.equalsIgnoreCase(clean)))throw new IllegalArgumentException("This class is already approved or pending.");
     profile.getPendingGrades().add(clean);
    }else if("SUBJECT".equals(type)){
-    if(profile.getSubjects().stream().anyMatch(x->x.equalsIgnoreCase(clean))||profile.getPendingSubjects().stream().anyMatch(x->x.equalsIgnoreCase(clean)))throw new IllegalArgumentException("This subject is already approved or pending.");
-    profile.getPendingSubjects().add(clean);
+    String selectedClass=className==null?"":className.trim();
+    if(!profile.getGrades().contains(selectedClass))throw new IllegalArgumentException("Select one of your approved classes before requesting a subject.");
+    List<String> pending=profile.getPendingSubjectsByClass().computeIfAbsent(selectedClass,k->new ArrayList<>());
+    if(profile.getSubjects().stream().anyMatch(x->x.equalsIgnoreCase(clean))||pending.stream().anyMatch(x->x.equalsIgnoreCase(clean)))throw new IllegalArgumentException("This subject is already approved or pending.");
+    pending.add(clean);
    }else throw new IllegalArgumentException("Choose class or subject.");
    profile.setUpdatedAt(java.time.Instant.now());profiles.save(profile);
-   ra.addFlashAttribute("successMessage","Your "+("CLASS".equals(type)?"class":"subject")+" request was sent to Admin for approval.");
+   ra.addFlashAttribute("successMessage","Your "+("CLASS".equals(type)?"class":"subject for "+className)+" request was sent to Admin for approval.");
   }catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}
   return "redirect:/tutor-connect/teaching/classes";
  }
  @PostMapping("/admin/tutor-connect/applications/{id}/catalogue-decision")
- public String catalogueDecision(@PathVariable String id,@RequestParam String type,@RequestParam String value,@RequestParam String decision,Principal p,RedirectAttributes ra){
+ public String catalogueDecision(@PathVariable String id,@RequestParam String type,@RequestParam String value,@RequestParam(required=false) String className,@RequestParam String decision,Principal p,RedirectAttributes ra){
   try{
    TutorProfile profile=profiles.findById(id).orElseThrow();
    boolean approve="APPROVE".equals(decision);
@@ -60,8 +63,19 @@ public class TutorOnboardingController {
     String pending=profile.getPendingGrades().stream().filter(x->x.equals(value)).findFirst().orElseThrow(()->new IllegalArgumentException("Pending class request not found."));
     profile.getPendingGrades().remove(pending);if(approve)profile.getGrades().add(pending);
    }else if("SUBJECT".equals(type)){
-    String pending=profile.getPendingSubjects().stream().filter(x->x.equals(value)).findFirst().orElseThrow(()->new IllegalArgumentException("Pending subject request not found."));
-    profile.getPendingSubjects().remove(pending);if(approve)profile.getSubjects().add(pending);
+    if(className!=null&&!className.isBlank()){
+     List<String> pending=profile.getPendingSubjectsByClass().getOrDefault(className,new ArrayList<>());
+     String item=pending.stream().filter(x->x.equals(value)).findFirst().orElseThrow(()->new IllegalArgumentException("Pending subject request not found for this class."));
+     pending.remove(item);if(pending.isEmpty())profile.getPendingSubjectsByClass().remove(className);
+     if(approve){
+      List<String> approved=profile.getSubjectsByClass().computeIfAbsent(className,k->new ArrayList<>());
+      if(!approved.stream().anyMatch(x->x.equalsIgnoreCase(item)))approved.add(item);
+      if(!profile.getSubjects().stream().anyMatch(x->x.equalsIgnoreCase(item)))profile.getSubjects().add(item);
+     }
+    }else{
+     String pending=profile.getPendingSubjects().stream().filter(x->x.equals(value)).findFirst().orElseThrow(()->new IllegalArgumentException("Pending subject request not found."));
+     profile.getPendingSubjects().remove(pending);if(approve)profile.getSubjects().add(pending);
+    }
    }else throw new IllegalArgumentException("Invalid catalogue item type.");
    profile.setUpdatedAt(java.time.Instant.now());profiles.save(profile);
    audit.record(p.getName(),"TEACHER_CATALOGUE_"+decision,"TEACHER_PROFILE",id,type+": "+value);

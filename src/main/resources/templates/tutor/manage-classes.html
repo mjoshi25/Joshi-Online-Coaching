@@ -1,1 +1,151 @@
-<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{fragments/layout :: layout(~{::section})}"><section class="container py-4"><div class="jc-page-heading"><p class="eyebrow">TEACHER CATALOGUE</p><h1>Manage my classes &amp; subjects</h1><p>Add the classes you teach and set your standard hourly charge for each subject.</p></div><div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div><div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div><div class="card p-4 mb-4"><h2>Request a new class or subject</h2><p class="text-muted">If a class or subject is missing, request it here. Admin approval is required before it can be used in your published catalogue.</p><div class="row g-3"><form method="post" th:action="@{/tutor-connect/teaching/catalogue-request}" class="col-md-6"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="type" value="CLASS"><label class="form-label">New class name</label><input class="form-control mb-2" name="value" maxlength="60" required placeholder="e.g. Class 3"><button class="btn btn-outline-primary">Request class approval</button></form><form method="post" th:action="@{/tutor-connect/teaching/catalogue-request}" class="col-md-6"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="type" value="SUBJECT"><label class="form-label">New subject name</label><input class="form-control mb-2" name="value" maxlength="60" required placeholder="e.g. Environmental Studies"><button class="btn btn-outline-primary">Request subject approval</button></form></div><div class="mt-3" th:if="${!#lists.isEmpty(profile.pendingGrades) or !#lists.isEmpty(profile.pendingSubjects)}"><strong>Awaiting Admin approval</strong><p th:each="v:${profile.pendingGrades}" class="mb-1">Class: <span th:text="${v}"></span> <span class="badge bg-warning text-dark">Pending</span></p><p th:each="v:${profile.pendingSubjects}" class="mb-1">Subject: <span th:text="${v}"></span> <span class="badge bg-warning text-dark">Pending</span></p></div></div><div class="card p-4 mb-4"><h2>Add or update a class</h2><form method="post" th:action="@{/tutor-connect/teaching/classes}" class="row g-3"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><div class="col-md-4"><label class="form-label">Class</label><select class="form-select" name="className" required><option value="">Choose class</option><option th:each="c:${classes}" th:value="${c}" th:text="${c}"></option></select></div><div class="col-md-4"><label class="form-label">Subject</label><select class="form-select" name="subject" required><option value="">Choose subject</option><option th:each="s:${subjects}" th:value="${s}" th:text="${s}"></option></select></div><div class="col-md-4"><label class="form-label">Standard fee (₹ per hour)</label><input class="form-control" type="number" name="hourlyFeeRupees" min="1" max="1000000" required placeholder="e.g. 300"></div><div class="col-md-6"><label class="form-label">Teaching mode</label><select class="form-select" name="teachingMode"><option value="BOTH">Online or home tuition</option><option value="ONLINE">Online only</option><option value="HOME_TUITION">Home tuition only</option></select></div><div class="col-12"><button class="btn btn-primary">Save class &amp; fee</button></div></form><p class="text-muted small mt-3 mb-0">Only Admin-approved classes and subjects appear here. Use the request panel above if you need to add another class or subject.</p></div><div class="card p-4"><h2>Your published classes</h2><div th:if="${#lists.isEmpty(offerings)}" class="alert alert-light">You have not added any classes yet.</div><div class="table-responsive" th:unless="${#lists.isEmpty(offerings)}"><table class="table align-middle"><thead><tr><th>Class</th><th>Subject</th><th>Standard fee</th><th>Mode</th><th>Status</th><th></th></tr></thead><tbody><tr th:each="o:${offerings}"><td th:text="${o.className}"></td><td th:text="${o.subject}"></td><td th:text="${'₹'+o.hourlyFeeRupees+'/hour'}"></td><td th:text="${o.teachingMode}"></td><td th:text="${o.active?'Published':'Hidden'}"></td><td><form th:if="${o.active}" method="post" th:action="@{/tutor-connect/teaching/classes/{id}/deactivate(id=${o.id})}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="btn btn-sm btn-outline-danger">Remove</button></form></td></tr></tbody></table></div></div></section></html>
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout(~{::section})}">
+<section class="container jc-catalogue-page py-4">
+<style>
+.jc-catalogue-page{max-width:1120px!important;margin:0 auto;padding-left:22px;padding-right:22px}
+.jc-catalogue-hero{background:linear-gradient(120deg,#eef4ff,#f8f2ff 58%,#fff7ef);border:1px solid #e5eaf5;border-radius:22px;padding:28px 32px;margin-bottom:22px}
+.jc-catalogue-hero .eyebrow{font-size:.72rem;letter-spacing:.14em;font-weight:800;color:#b66b32;margin:0 0 8px}
+.jc-catalogue-hero h1{font-size:clamp(1.65rem,3vw,2.25rem);font-weight:800;color:#172b4d;margin:0 0 8px}
+.jc-catalogue-hero p{color:#5e6b80;margin:0}
+.jc-catalogue-card{background:#fff;border:1px solid #e7eaf1;border-radius:18px;padding:24px;box-shadow:0 8px 24px rgba(25,42,70,.045);margin-bottom:20px}
+.jc-catalogue-card h2{font-size:1.15rem;font-weight:800;color:#243653;margin:0 0 8px}
+.jc-catalogue-card .hint{color:#69778b;font-size:.92rem;margin-bottom:18px}
+.jc-catalogue-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.jc-catalogue-field label{display:block;font-weight:700;font-size:.88rem;color:#34445d;margin-bottom:7px}
+.jc-catalogue-field input,.jc-catalogue-field select{width:100%;min-height:46px;border:1px solid #d8deea;border-radius:10px;padding:10px 12px;background:#fff;color:#25344c}
+.jc-catalogue-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.jc-catalogue-btn{border:0;border-radius:10px;padding:11px 17px;font-weight:750;background:#43206c;color:#fff}
+.jc-catalogue-btn.secondary{background:#f1f4fa;color:#34445d;border:1px solid #dce3ee}
+.jc-catalogue-pending{border:1px solid #f0dfb9;background:#fffaf0;border-radius:12px;padding:14px 16px;margin-top:16px}
+.jc-catalogue-pending p{margin:5px 0;color:#5d4b2e}
+.jc-catalogue-table{width:100%;border-collapse:separate;border-spacing:0}
+.jc-catalogue-table th,.jc-catalogue-table td{padding:13px 12px;border-bottom:1px solid #edf0f5;text-align:left}
+.jc-catalogue-table th{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:#68758a}
+.jc-catalogue-empty{padding:24px;border:1px dashed #d6ddea;border-radius:12px;color:#69778b;background:#fafbfd}
+@media(max-width:700px){.jc-catalogue-page{padding-left:14px;padding-right:14px}.jc-catalogue-hero{padding:22px 18px}.jc-catalogue-card{padding:18px}.jc-catalogue-grid{grid-template-columns:1fr}}
+</style>
+<header class="jc-catalogue-hero">
+ <p class="eyebrow">TEACHER CATALOGUE</p>
+ <h1>Manage my classes &amp; subjects</h1>
+ <p>Add a class first. Once it is approved, select it to add the subjects you teach and set hourly fees.</p>
+</header>
+<div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+<div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+<div class="jc-catalogue-card">
+ <h2>1. Request a new class</h2>
+ <p class="hint">Request only classes that are missing from your approved list. Admin approval is required.</p>
+ <form method="post" th:action="@{/tutor-connect/teaching/catalogue-request}">
+  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+  <input type="hidden" name="type" value="CLASS">
+  <div class="jc-catalogue-grid">
+   <div class="jc-catalogue-field"><label>Class name</label><input name="value" maxlength="60" required placeholder="e.g. Class 8"></div>
+  </div>
+  <div class="jc-catalogue-actions"><button class="jc-catalogue-btn">Submit class for approval</button></div>
+ </form>
+ <div class="jc-catalogue-pending" th:if="${!#lists.isEmpty(profile.pendingGrades)}">
+  <strong>Class requests awaiting approval</strong>
+  <p th:each="v:${profile.pendingGrades}"><span th:text="${v}"></span> · Pending</p>
+ </div>
+</div>
+
+<div class="jc-catalogue-card">
+ <h2>2. Select an approved class and add its subjects</h2>
+ <p class="hint">Subjects are managed separately for each approved class. Choose the class first, then add a subject if it is missing.</p>
+ <div class="jc-catalogue-grid">
+  <div class="jc-catalogue-field">
+   <label for="subjectClass">Approved class</label>
+   <select id="subjectClass" name="className" form="subjectRequestForm">
+    <option value="">Choose an approved class</option>
+    <option th:each="c:${classes}" th:value="${c}" th:text="${c}"></option>
+   </select>
+  </div>
+  <form id="subjectRequestForm" method="post" th:action="@{/tutor-connect/teaching/catalogue-request}">
+   <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+   <input type="hidden" name="type" value="SUBJECT">
+   <input type="hidden" name="className" id="subjectRequestClass">
+   <div class="jc-catalogue-field">
+    <label for="newSubject">New subject for selected class</label>
+    <input id="newSubject" name="value" maxlength="60" required placeholder="e.g. Environmental Studies" disabled>
+   </div>
+   <div class="jc-catalogue-actions"><button class="jc-catalogue-btn secondary" id="subjectRequestButton" disabled>Request subject approval</button></div>
+  </form>
+ </div>
+ <div class="jc-catalogue-pending" th:if="${!#maps.isEmpty(profile.pendingSubjectsByClass)}">
+  <strong>Subject requests awaiting approval</strong>
+  <div th:each="entry:${profile.pendingSubjectsByClass}">
+   <p><strong th:text="${entry.key}"></strong></p>
+   <p th:each="v:${entry.value}"><span th:text="${v}"></span> · Pending approval</p>
+  </div>
+ </div>
+</div>
+
+<div class="jc-catalogue-card">
+ <h2>3. Publish subject-wise hourly fees</h2>
+ <p class="hint">Only approved subjects for the selected class can be published to student search.</p>
+ <form id="offeringForm" method="post" th:action="@{/tutor-connect/teaching/classes}">
+  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+  <div class="jc-catalogue-grid">
+   <div class="jc-catalogue-field">
+    <label for="offeringClass">Class</label>
+    <select id="offeringClass" name="className" required>
+     <option value="">Choose class</option>
+     <option th:each="c:${classes}" th:value="${c}" th:text="${c}"></option>
+    </select>
+   </div>
+   <div class="jc-catalogue-field">
+    <label for="offeringSubject">Subject</label>
+    <select id="offeringSubject" name="subject" required disabled>
+     <option value="">Choose a class first</option>
+     <th:block th:each="c:${classes}">
+      <th:block th:if="${subjectsByClass.containsKey(c)}"><option th:each="sub:${subjectsByClass.get(c)}" th:value="${sub}" th:text="${sub}" th:attr="data-class=${c}"></option></th:block>
+      <th:block th:unless="${subjectsByClass.containsKey(c)}"><option th:each="sub:${legacySubjects}" th:value="${sub}" th:text="${sub}" th:attr="data-class=${c}"></option></th:block>
+     </th:block>
+    </select>
+   </div>
+   <div class="jc-catalogue-field">
+    <label for="hourlyFee">Standard fee (₹ per hour)</label>
+    <input id="hourlyFee" type="number" name="hourlyFeeRupees" min="1" max="1000000" required placeholder="e.g. 300">
+   </div>
+   <div class="jc-catalogue-field">
+    <label for="teachingMode">Teaching mode</label>
+    <select id="teachingMode" name="teachingMode"><option value="BOTH">Online or home tuition</option><option value="ONLINE">Online only</option><option value="HOME_TUITION">Home tuition only</option></select>
+   </div>
+  </div>
+  <div class="jc-catalogue-actions"><button class="jc-catalogue-btn">Save class &amp; subject fee</button></div>
+ </form>
+</div>
+
+<div class="jc-catalogue-card">
+ <h2>Your published classes &amp; subjects</h2>
+ <div th:if="${#lists.isEmpty(offerings)}" class="jc-catalogue-empty">You have not published any class-subject fees yet.</div>
+ <div class="table-responsive" th:unless="${#lists.isEmpty(offerings)}">
+  <table class="jc-catalogue-table"><thead><tr><th>Class</th><th>Subject</th><th>Hourly fee</th><th>Mode</th><th>Status</th><th></th></tr></thead>
+   <tbody><tr th:each="o:${offerings}"><td th:text="${o.className}"></td><td th:text="${o.subject}"></td><td th:text="${'₹'+o.hourlyFeeRupees+'/hour'}"></td><td th:text="${o.teachingMode}"></td><td th:text="${o.active?'Published':'Hidden'}"></td><td><form th:if="${o.active}" method="post" th:action="@{/tutor-connect/teaching/classes/{id}/deactivate(id=${o.id})}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="jc-catalogue-btn secondary">Remove</button></form></td></tr></tbody>
+  </table>
+ </div>
+</div>
+<script>
+(function(){
+ const classSelect=document.getElementById('subjectClass');
+ const hiddenClass=document.getElementById('subjectRequestClass');
+ const subjectInput=document.getElementById('newSubject');
+ const subjectButton=document.getElementById('subjectRequestButton');
+ function syncRequest(){const selected=classSelect.value;hiddenClass.value=selected;subjectInput.disabled=!selected;subjectButton.disabled=!selected;}
+ classSelect.addEventListener('change',syncRequest);syncRequest();
+
+ const offeringClass=document.getElementById('offeringClass');
+ const offeringSubject=document.getElementById('offeringSubject');
+ const options=Array.from(offeringSubject.querySelectorAll('option[data-class]'));
+ function syncSubjects(){
+  const selected=offeringClass.value;offeringSubject.innerHTML='<option value="">Choose a subject</option>';
+  let count=0;
+  options.forEach(o=>{if(o.dataset.class===selected){offeringSubject.appendChild(o.cloneNode(true));count++;}});
+  offeringSubject.disabled=!selected||count===0;
+  if(selected&&count===0)offeringSubject.innerHTML='<option value="">No approved subjects for this class yet</option>';
+ }
+ offeringClass.addEventListener('change',syncSubjects);syncSubjects();
+})();
+</script>
+</section></html>
