@@ -5,6 +5,17 @@ import com.joshi.coaching.repository.UserAccountRepository;
 import com.joshi.coaching.service.CloudinaryImageService;
 import java.security.Principal;
 import java.util.Map;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URI;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +30,66 @@ public class TutorOnboardingController {
  @GetMapping("/tutor-connect/apply") public String form(Principal p,Model m){if(!settings.get().isEnabled()){m.addAttribute("closed",true);return "tutor/apply";}m.addAttribute("profile",service.getOrCreate(user(p)));m.addAttribute("settings",settings.get());return "tutor/apply";}
  @PostMapping("/tutor-connect/apply") public String submit(@ModelAttribute TutorProfile form,Principal p,RedirectAttributes ra){try{TutorProfile saved=service.saveApplication(user(p),form);ra.addFlashAttribute("successMessage",saved.getApplicationStatus().equals("SUBMITTED")?"Application submitted for Admin review.":"Profile saved. Complete the required document steps before review.");}catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}return "redirect:/tutor-connect/apply";}
  @PostMapping("/tutor-connect/document") public String document(@RequestParam String type,@RequestParam MultipartFile file,Principal p,RedirectAttributes ra){try{if(file==null||file.isEmpty()||file.getSize()>8*1024*1024)throw new IllegalArgumentException("Choose a document smaller than 8 MB.");String ct=file.getContentType();if(ct==null||!(ct.equals("application/pdf")||ct.startsWith("image/")))throw new IllegalArgumentException("Only PDF or image documents are accepted.");TutorProfile profile=service.getOrCreate(user(p));Map<String,Object> uploaded=uploads.uploadDocument(file,"joshi-online-coaching/tutor-documents");String url=String.valueOf(uploaded.get("secure_url"));if("IDENTITY".equals(type))service.attachIdentity(profile,url,file.getOriginalFilename());else if("QUALIFICATION".equals(type))service.attachQualification(profile,url,file.getOriginalFilename());else throw new IllegalArgumentException("Invalid document type.");ra.addFlashAttribute("successMessage","Document uploaded. Verification is pending.");}catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}return "redirect:/tutor-connect/apply";}
+
+ @GetMapping("/tutor-connect/document/{type}")
+ public ResponseEntity<byte[]> downloadOwnDocument(@PathVariable String type, Principal principal) {
+  UserAccount current=user(principal);
+  TutorProfile profile=profiles.findByUserId(current.getId()).orElseThrow();
+  return documentResponse(profile,type);
+ }
+
+ @GetMapping("/admin/tutor-connect/applications/{id}/document/{type}")
+ public ResponseEntity<byte[]> downloadApplicationDocument(@PathVariable String id,@PathVariable String type) {
+  TutorProfile profile=profiles.findById(id).orElseThrow();
+  return documentResponse(profile,type);
+ }
+
+ private ResponseEntity<byte[]> documentResponse(TutorProfile profile,String type) {
+  boolean identity="IDENTITY".equalsIgnoreCase(type);
+  boolean qualification="QUALIFICATION".equalsIgnoreCase(type);
+  if(!identity&&!qualification) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND);
+  String remoteUrl=identity?profile.getIdentityDocumentUrl():profile.getQualificationDocumentUrl();
+  String originalName=identity?profile.getIdentityDocumentName():profile.getQualificationDocumentName();
+  if(remoteUrl==null||remoteUrl.isBlank()) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND,"Document not found.");
+  HttpURLConnection connection=null;
+  try {
+   URI uri=URI.create(remoteUrl);
+   String host=uri.getHost();
+   if(!"https".equalsIgnoreCase(uri.getScheme())||host==null||!host.equalsIgnoreCase("res.cloudinary.com"))
+    throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_GATEWAY,"Stored document URL is not trusted.");
+   URL url=uri.toURL();
+   connection=(HttpURLConnection)url.openConnection();
+   connection.setConnectTimeout(10000);
+   connection.setReadTimeout(20000);
+   connection.setInstanceFollowRedirects(false);
+   int status=connection.getResponseCode();
+   if(status<200||status>=300) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_GATEWAY,"Unable to retrieve the uploaded document.");
+   int length=connection.getContentLength();
+   if(length>8*1024*1024) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_GATEWAY,"Uploaded document exceeds the allowed size.");
+   byte[] bytes;
+   try(InputStream in=connection.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()) {
+    byte[] buffer=new byte[8192]; int count; int total=0;
+    while((count=in.read(buffer))!=-1) { total+=count; if(total>8*1024*1024) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_GATEWAY,"Uploaded document exceeds the allowed size."); out.write(buffer,0,count); }
+    bytes=out.toByteArray();
+   }
+   String filename=originalName==null||originalName.isBlank()?(identity?"identity-document":"qualification-document"):originalName;
+   filename=filename.replace('\r','_').replace('\n','_').replace('/','_').replace('\\\\','_').replace('\"','_').trim();
+   if(filename.isBlank()) filename=identity?"identity-document":"qualification-document";
+   String lower=filename.toLowerCase(Locale.ROOT);
+   MediaType media=lower.endsWith(".pdf")?MediaType.APPLICATION_PDF:
+    (lower.endsWith(".png")?MediaType.IMAGE_PNG:(lower.endsWith(".jpg")||lower.endsWith(".jpeg")?MediaType.IMAGE_JPEG:(lower.endsWith(".webp")?MediaType.parseMediaType("image/webp"):MediaType.APPLICATION_OCTET_STREAM)));
+   HttpHeaders headers=new HttpHeaders();
+   headers.setContentType(media);
+   headers.setContentLength(bytes.length);
+   headers.setContentDisposition(ContentDisposition.attachment().filename(filename,StandardCharsets.UTF_8).build());
+   headers.set("X-Content-Type-Options","nosniff");
+   headers.setCacheControl("private, no-store");
+   return ResponseEntity.ok().headers(headers).body(bytes);
+  } catch(org.springframework.web.server.ResponseStatusException ex) { throw ex; }
+    catch(Exception ex) { throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_GATEWAY,"Unable to download the uploaded document.",ex); }
+  finally { if(connection!=null) connection.disconnect(); }
+ }
+
  @GetMapping("/admin/tutor-connect/applications") public String queue(Model m){m.addAttribute("profiles",profiles.findTop300ByOrderByUpdatedAtDesc());return "admin/tutor-connect-applications";}
  @GetMapping("/admin/tutor-connect/applications/{id}") public String detail(@PathVariable String id,Model m){m.addAttribute("profile",profiles.findById(id).orElseThrow());return "admin/tutor-connect-application-detail";}
  @PostMapping("/admin/tutor-connect/applications/{id}/document") public String verifyDoc(@PathVariable String id,@RequestParam String type,@RequestParam String status,Principal p,RedirectAttributes ra){try{service.verifyDocument(profiles.findById(id).orElseThrow(),type,status,p.getName());audit.record(p.getName(),"TEACHER_DOCUMENT_"+status,"TEACHER_PROFILE",id,type+" document "+status);ra.addFlashAttribute("successMessage","Document verification updated.");}catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}return "redirect:/admin/tutor-connect/applications/"+id;}
