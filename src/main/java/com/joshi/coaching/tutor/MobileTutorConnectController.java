@@ -94,8 +94,8 @@ public class MobileTutorConnectController {
         return engagementView(engagements.demoDecision(actor(p),id,r.accept()));
     }
     @PostMapping("/enquiries/{id}/agreement") public Map<String,Object> proposeAgreement(Principal p,@PathVariable String id,@RequestBody AgreementRequest r) {
-        long paise=Math.multiplyExact(r.monthlyFeeRupees(),100L);
-        return engagementView(engagements.propose(actor(p),id,paise,r.startDate(),r.schedule(),r.terms()));
+        long paise=Math.multiplyExact(r.hourlyRateRupees(),100L);
+        return engagementView(engagements.propose(actor(p),id,paise,r.startDate()));
     }
     @PostMapping("/enquiries/{id}/accept") public Map<String,Object> acceptAgreement(Principal p,@PathVariable String id) {
         return engagementView(engagements.accept(actor(p),id));
@@ -169,6 +169,6 @@ public class MobileTutorConnectController {
     public record DemoRequest(java.time.LocalDate date,String time,String mode){}
     public record BookingRequest(java.time.LocalDate startDate,List<String> days,String startTime,String endTime,String mode,int hourlyBudgetRupees){}
     public record DemoDecisionRequest(boolean accept){}
-    public record AgreementRequest(long monthlyFeeRupees,java.time.LocalDate startDate,String schedule,String terms){}
+    public record AgreementRequest(long hourlyRateRupees,java.time.LocalDate startDate){}
     public record SafetyRequest(String agreementId,String category,String description,String severity){}
 }
