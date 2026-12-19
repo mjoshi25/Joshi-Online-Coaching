@@ -85,7 +85,7 @@ public class MobileTutorConnectController {
         return engagementView(engagements.findFor(actor(p),id));
     }
     @PostMapping("/enquiries/{id}/booking-request") public Map<String,Object> requestBooking(Principal p,@PathVariable String id,@RequestBody BookingRequest r) {
-        return engagementView(engagements.requestBooking(parent(p),id,r.startDate(),r.days(),r.startTime(),r.endTime(),r.mode()));
+        return engagementView(engagements.requestBooking(parent(p),id,r.startDate(),r.days(),r.startTime(),r.endTime(),r.mode(),r.hourlyBudgetRupees()));
     }
     @PostMapping("/enquiries/{id}/demo") public Map<String,Object> requestDemo(Principal p,@PathVariable String id,@RequestBody DemoRequest r) {
         return engagementView(engagements.demo(actor(p),id,r.date(),r.time(),r.mode()));
@@ -167,7 +167,7 @@ public class MobileTutorConnectController {
     public record EnquiryRequest(String tutorId,String studentId,String subject,String message){}
     public record MessageRequest(String message){}
     public record DemoRequest(java.time.LocalDate date,String time,String mode){}
-    public record BookingRequest(java.time.LocalDate startDate,List<String> days,String startTime,String endTime,String mode){}
+    public record BookingRequest(java.time.LocalDate startDate,List<String> days,String startTime,String endTime,String mode,int hourlyBudgetRupees){}
     public record DemoDecisionRequest(boolean accept){}
     public record AgreementRequest(long monthlyFeeRupees,java.time.LocalDate startDate,String schedule,String terms){}
     public record SafetyRequest(String agreementId,String category,String description,String severity){}
