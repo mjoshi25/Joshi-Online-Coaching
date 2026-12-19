@@ -21,7 +21,7 @@
     </button>
     <nav id="jc-main-nav" class="jc-nav" aria-label="Main navigation" data-jc-nav>
       <a class="jc-nav-home" th:href="@{/}">Home</a>
-      <a sec:authorize="isAnonymous()" th:href="@{/tutor-connect/tutors}">Find a tutor</a>
+      <a sec:authorize="isAnonymous()" th:href="@{/tutor-connect/classes}">Find classes</a>
       <details class="jc-nav-group" sec:authorize="hasRole('CUSTOMER')">
         <summary>My learning</summary>
         <div class="jc-nav-menu">
@@ -35,13 +35,15 @@
           <a th:href="@{/tutor-connect/exams}">Examinations</a>
           <a th:href="@{/tutor-connect/fees}">My coaching fees</a>
           <a th:href="@{/tutor-connect/billing}">Tuition fees</a>
-          <a th:href="@{/tutor-connect/enquiries}">Messages &amp; bookings</a>
+          <a th:href="@{/tutor-connect/classes}">Find classes &amp; teachers</a>
+          <a th:href="@{/tutor-connect/enquiries}">Teacher enquiries</a>
         </div>
       </details>
       <details class="jc-nav-group" sec:authorize="hasAuthority('ROLE_TEACHER')">
         <summary>Teaching</summary>
         <div class="jc-nav-menu">
           <a th:href="@{/tutor-connect/teaching}">Teacher workspace</a>
+          <a th:href="@{/tutor-connect/teaching/classes}">Manage classes &amp; subject fees</a>
           <a th:href="@{/tutor-connect/apply}">View / update teacher profile</a>
           <a th:href="@{/tutor-connect/classroom}">Classroom</a>
           <a th:href="@{/tutor-connect/students}">Students</a>
@@ -90,7 +92,7 @@
       <a class="jc-brand" th:href="@{/}"><span class="jc-mark">J</span><span class="jc-brand-copy">Joshi Online Coaching<small>Learn • Practice • Progress</small></span></a>
       <p>Personalised teaching, guided practice and meaningful progress for every learner.</p>
     </div>
-    <div class="jc-footer-column"><h3>Explore</h3><a th:href="@{/}">Home</a><a th:href="@{/tutor-connect/tutors}">Find a tutor</a><a th:href="@{/register}">Join a class</a></div>
+    <div class="jc-footer-column"><h3>Explore</h3><a th:href="@{/}">Home</a><a th:href="@{/tutor-connect/classes}">Find classes</a><a th:href="@{/register}">Join a class</a></div>
     <div class="jc-footer-column" sec:authorize="isAuthenticated()"><h3>Your workspace</h3><a th:href="@{/dashboard}">Dashboard</a><a th:href="@{/notifications}">Notifications</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/classroom}">Classroom</a><a sec:authorize="hasAuthority('ROLE_TEACHER')" th:href="@{/tutor-connect/teaching}">Teacher workspace</a><a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}">Administration</a></div>
     <div class="jc-footer-column"><h3>Information</h3><a th:href="@{/terms}">Terms &amp; conditions</a><a th:href="@{/login}" sec:authorize="isAnonymous()">Sign in</a></div>
   </div>
