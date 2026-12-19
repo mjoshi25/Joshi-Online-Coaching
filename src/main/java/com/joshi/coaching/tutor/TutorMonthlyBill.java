@@ -17,6 +17,8 @@ public class TutorMonthlyBill {
  @Indexed private String tutorUserId;
  private String studentDisplayName, subject, billingPeriod;
  private long tuitionFeePaise, commissionPaise;
+ private long hourlyRatePaise;
+ private int completedMinutes;
  private double commissionPercentSnapshot;
  private LocalDate dueDate;
  private String billStatus="ISSUED";
@@ -38,6 +40,8 @@ public class TutorMonthlyBill {
  public String getSubject(){return subject;} public void setSubject(String v){subject=v;}
  public String getBillingPeriod(){return billingPeriod;} public void setBillingPeriod(String v){billingPeriod=v;}
  public long getTuitionFeePaise(){return tuitionFeePaise;} public void setTuitionFeePaise(long v){tuitionFeePaise=v;}
+ public long getHourlyRatePaise(){return hourlyRatePaise;} public void setHourlyRatePaise(long v){hourlyRatePaise=v;}
+ public int getCompletedMinutes(){return completedMinutes;} public void setCompletedMinutes(int v){completedMinutes=v;}
  public long getCommissionPaise(){return commissionPaise;} public void setCommissionPaise(long v){commissionPaise=v;}
  public double getCommissionPercentSnapshot(){return commissionPercentSnapshot;} public void setCommissionPercentSnapshot(double v){commissionPercentSnapshot=v;}
  public LocalDate getDueDate(){return dueDate;} public void setDueDate(LocalDate v){dueDate=v;}

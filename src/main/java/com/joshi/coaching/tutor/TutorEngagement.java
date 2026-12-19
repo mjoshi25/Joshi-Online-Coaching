@@ -26,7 +26,8 @@ public class TutorEngagement {
  private String demoMode;
  private String demoStatus="NOT_REQUESTED";
  private String demoMeetingUrl;
- private long monthlyFeePaise;
+ private long monthlyFeePaise; // legacy agreements only
+ private long hourlyRatePaise;
  private double commissionPercentSnapshot;
  private long monthlyCommissionPaise;
  private String agreementTerms;
@@ -63,6 +64,7 @@ public class TutorEngagement {
  public String getDemoStatus(){return demoStatus;} public void setDemoStatus(String v){demoStatus=v;}
  public String getDemoMeetingUrl(){return demoMeetingUrl;} public void setDemoMeetingUrl(String v){demoMeetingUrl=v;}
  public long getMonthlyFeePaise(){return monthlyFeePaise;} public void setMonthlyFeePaise(long v){monthlyFeePaise=v;}
+ public long getHourlyRatePaise(){return hourlyRatePaise;} public void setHourlyRatePaise(long v){hourlyRatePaise=v;}
  public double getCommissionPercentSnapshot(){return commissionPercentSnapshot;} public void setCommissionPercentSnapshot(double v){commissionPercentSnapshot=v;}
  public long getMonthlyCommissionPaise(){return monthlyCommissionPaise;} public void setMonthlyCommissionPaise(long v){monthlyCommissionPaise=v;}
  public String getAgreementTerms(){return agreementTerms;} public void setAgreementTerms(String v){agreementTerms=v;}
