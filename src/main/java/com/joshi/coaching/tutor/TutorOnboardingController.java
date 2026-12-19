@@ -73,7 +73,7 @@ public class TutorOnboardingController {
     bytes=out.toByteArray();
    }
    String filename=originalName==null||originalName.isBlank()?(identity?"identity-document":"qualification-document"):originalName;
-   filename=filename.replace('\r','_').replace('\n','_').replace('/','_').replace('\\\\','_').replace('\"','_').trim();
+   filename=filename.replace('\r','_').replace('\n','_').replace('/', '_').replace((char)92, '_').replace((char)34, '_').trim();
    if(filename.isBlank()) filename=identity?"identity-document":"qualification-document";
    String lower=filename.toLowerCase(Locale.ROOT);
    MediaType media=lower.endsWith(".pdf")?MediaType.APPLICATION_PDF:
