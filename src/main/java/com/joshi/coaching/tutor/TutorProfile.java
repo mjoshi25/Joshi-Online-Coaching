@@ -22,6 +22,8 @@ public class TutorProfile {
     private String highestQualification;
     private String teachingExperience;
     private List<String> subjects = new ArrayList<>();
+    /** Tutor default hourly price by subject, stored in rupees. */
+    private java.util.Map<String, Integer> subjectHourlyRates = new java.util.LinkedHashMap<>();
     private List<String> grades = new ArrayList<>();
     private List<String> teachingModes = new ArrayList<>();
     private String languages;
@@ -60,6 +62,7 @@ public class TutorProfile {
     public String getHighestQualification(){return highestQualification;} public void setHighestQualification(String v){highestQualification=v;}
     public String getTeachingExperience(){return teachingExperience;} public void setTeachingExperience(String v){teachingExperience=v;}
     public List<String> getSubjects(){return subjects;} public void setSubjects(List<String> v){subjects=v==null?new ArrayList<>():v;}
+    public java.util.Map<String,Integer> getSubjectHourlyRates(){return subjectHourlyRates;} public void setSubjectHourlyRates(java.util.Map<String,Integer> v){subjectHourlyRates=v==null?new java.util.LinkedHashMap<>():v;}
     public List<String> getGrades(){return grades;} public void setGrades(List<String> v){grades=v==null?new ArrayList<>():v;}
     public List<String> getTeachingModes(){return teachingModes;} public void setTeachingModes(List<String> v){teachingModes=v==null?new ArrayList<>():v;}
     public String getLanguages(){return languages;} public void setLanguages(String v){languages=v;}
