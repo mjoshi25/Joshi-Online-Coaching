@@ -29,6 +29,46 @@ public class TutorOnboardingController {
  private UserAccount user(Principal p){return users.findByEmailIgnoreCase(p.getName()).orElseThrow();}
  @GetMapping("/tutor-connect/apply") public String form(Principal p,Model m){if(!settings.get().isEnabled()){m.addAttribute("closed",true);return "tutor/apply";}m.addAttribute("profile",service.getOrCreate(user(p)));m.addAttribute("settings",settings.get());return "tutor/apply";}
  @PostMapping("/tutor-connect/apply") public String submit(@ModelAttribute TutorProfile form,Principal p,RedirectAttributes ra){try{TutorProfile saved=service.saveApplication(user(p),form);ra.addFlashAttribute("successMessage",saved.getApplicationStatus().equals("SUBMITTED")?"Application submitted for Admin review.":"Profile saved. Complete the required document steps before review.");}catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}return "redirect:/tutor-connect/apply";}
+ @PostMapping("/tutor-connect/teaching/catalogue-request")
+ public String requestCatalogueItem(@RequestParam String type,@RequestParam String value,Principal p,RedirectAttributes ra){
+  try{
+   TutorProfile profile=profiles.findByUserId(user(p).getId()).orElseThrow(()->new IllegalStateException("Complete your teacher profile first."));
+   if(!"APPROVED".equals(profile.getApplicationStatus())||profile.getRegistrationValidUntil()==null||!profile.getRegistrationValidUntil().isAfter(java.time.Instant.now()))
+    throw new IllegalStateException("Your teacher profile must be approved and active before requesting catalogue changes.");
+   String clean=value==null?"":value.trim().replaceAll("\\s+"," ");
+   if(clean.length()<2||clean.length()>60||!clean.matches("[\\p{L}\\p{N}][\\p{L}\\p{N} .&()/-]*"))
+    throw new IllegalArgumentException("Enter a valid class or subject name (2–60 characters).");
+   if("CLASS".equals(type)){
+    if(profile.getGrades().stream().anyMatch(x->x.equalsIgnoreCase(clean))||profile.getPendingGrades().stream().anyMatch(x->x.equalsIgnoreCase(clean)))throw new IllegalArgumentException("This class is already approved or pending.");
+    profile.getPendingGrades().add(clean);
+   }else if("SUBJECT".equals(type)){
+    if(profile.getSubjects().stream().anyMatch(x->x.equalsIgnoreCase(clean))||profile.getPendingSubjects().stream().anyMatch(x->x.equalsIgnoreCase(clean)))throw new IllegalArgumentException("This subject is already approved or pending.");
+    profile.getPendingSubjects().add(clean);
+   }else throw new IllegalArgumentException("Choose class or subject.");
+   profile.setUpdatedAt(java.time.Instant.now());profiles.save(profile);
+   ra.addFlashAttribute("successMessage","Your "+("CLASS".equals(type)?"class":"subject")+" request was sent to Admin for approval.");
+  }catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}
+  return "redirect:/tutor-connect/teaching/classes";
+ }
+ @PostMapping("/admin/tutor-connect/applications/{id}/catalogue-decision")
+ public String catalogueDecision(@PathVariable String id,@RequestParam String type,@RequestParam String value,@RequestParam String decision,Principal p,RedirectAttributes ra){
+  try{
+   TutorProfile profile=profiles.findById(id).orElseThrow();
+   boolean approve="APPROVE".equals(decision);
+   if(!approve&&!"REJECT".equals(decision))throw new IllegalArgumentException("Invalid decision.");
+   if("CLASS".equals(type)){
+    String pending=profile.getPendingGrades().stream().filter(x->x.equals(value)).findFirst().orElseThrow(()->new IllegalArgumentException("Pending class request not found."));
+    profile.getPendingGrades().remove(pending);if(approve)profile.getGrades().add(pending);
+   }else if("SUBJECT".equals(type)){
+    String pending=profile.getPendingSubjects().stream().filter(x->x.equals(value)).findFirst().orElseThrow(()->new IllegalArgumentException("Pending subject request not found."));
+    profile.getPendingSubjects().remove(pending);if(approve)profile.getSubjects().add(pending);
+   }else throw new IllegalArgumentException("Invalid catalogue item type.");
+   profile.setUpdatedAt(java.time.Instant.now());profiles.save(profile);
+   audit.record(p.getName(),"TEACHER_CATALOGUE_"+decision,"TEACHER_PROFILE",id,type+": "+value);
+   ra.addFlashAttribute("successMessage","Catalogue request "+decision.toLowerCase()+".");
+  }catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}
+  return "redirect:/admin/tutor-connect/applications/"+id;
+ }
  @PostMapping("/tutor-connect/document") public String document(@RequestParam String type,@RequestParam MultipartFile file,Principal p,RedirectAttributes ra){try{if(file==null||file.isEmpty()||file.getSize()>8*1024*1024)throw new IllegalArgumentException("Choose a document smaller than 8 MB.");String ct=file.getContentType();if(ct==null||!(ct.equals("application/pdf")||ct.startsWith("image/")))throw new IllegalArgumentException("Only PDF or image documents are accepted.");TutorProfile profile=service.getOrCreate(user(p));Map<String,Object> uploaded=uploads.uploadDocument(file,"joshi-online-coaching/tutor-documents");String url=String.valueOf(uploaded.get("secure_url"));if("IDENTITY".equals(type))service.attachIdentity(profile,url,file.getOriginalFilename());else if("QUALIFICATION".equals(type))service.attachQualification(profile,url,file.getOriginalFilename());else throw new IllegalArgumentException("Invalid document type.");ra.addFlashAttribute("successMessage","Document uploaded. Verification is pending.");}catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}return "redirect:/tutor-connect/apply";}
 
  @GetMapping("/tutor-connect/document/{type}")

@@ -25,6 +25,8 @@ public class TutorProfile {
     /** Tutor default hourly price by subject, stored in rupees. */
     private java.util.Map<String, Integer> subjectHourlyRates = new java.util.LinkedHashMap<>();
     private List<String> grades = new ArrayList<>();
+    private List<String> pendingGrades = new ArrayList<>();
+    private List<String> pendingSubjects = new ArrayList<>();
     private List<String> teachingModes = new ArrayList<>();
     private String languages;
     private String addressLine;
@@ -64,6 +66,8 @@ public class TutorProfile {
     public List<String> getSubjects(){return subjects;} public void setSubjects(List<String> v){subjects=v==null?new ArrayList<>():v;}
     public java.util.Map<String,Integer> getSubjectHourlyRates(){return subjectHourlyRates;} public void setSubjectHourlyRates(java.util.Map<String,Integer> v){subjectHourlyRates=v==null?new java.util.LinkedHashMap<>():v;}
     public List<String> getGrades(){return grades;} public void setGrades(List<String> v){grades=v==null?new ArrayList<>():v;}
+    public List<String> getPendingGrades(){return pendingGrades;} public void setPendingGrades(List<String> v){pendingGrades=v==null?new ArrayList<>():v;}
+    public List<String> getPendingSubjects(){return pendingSubjects;} public void setPendingSubjects(List<String> v){pendingSubjects=v==null?new ArrayList<>():v;}
     public List<String> getTeachingModes(){return teachingModes;} public void setTeachingModes(List<String> v){teachingModes=v==null?new ArrayList<>():v;}
     public String getLanguages(){return languages;} public void setLanguages(String v){languages=v;}
     public String getAddressLine(){return addressLine;} public void setAddressLine(String v){addressLine=v;}
