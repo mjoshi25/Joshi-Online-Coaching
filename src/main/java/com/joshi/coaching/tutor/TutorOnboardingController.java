@@ -31,6 +31,16 @@ public class TutorOnboardingController {
  private UserAccount user(Principal p){return users.findByEmailIgnoreCase(p.getName()).orElseThrow();}
  @GetMapping("/tutor-connect/apply") public String form(Principal p,Model m){if(!settings.get().isEnabled()){m.addAttribute("closed",true);return "tutor/apply";}m.addAttribute("profile",service.getOrCreate(user(p)));m.addAttribute("settings",settings.get());return "tutor/apply";}
  @PostMapping("/tutor-connect/apply") public String submit(@ModelAttribute TutorProfile form,Principal p,RedirectAttributes ra){try{TutorProfile saved=service.saveApplication(user(p),form);ra.addFlashAttribute("successMessage",saved.getApplicationStatus().equals("SUBMITTED")?"Application submitted for Admin review.":"Profile saved. Complete the required document steps before review.");}catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}return "redirect:/tutor-connect/apply";}
+ @GetMapping("/admin/tutor-connect/catalogue-requests")
+ public String catalogueRequests(Model model){
+  List<TutorProfile> pending=profiles.findTop300ByOrderByUpdatedAtDesc().stream()
+   .filter(profile->!profile.getPendingGrades().isEmpty()
+    ||!profile.getPendingSubjects().isEmpty()
+    ||(profile.getPendingSubjectsByClass()!=null&&!profile.getPendingSubjectsByClass().isEmpty()))
+   .toList();
+  model.addAttribute("profiles",pending);
+  return "admin/tutor-connect-catalogue-requests";
+ }
  @PostMapping("/tutor-connect/teaching/catalogue-request")
  public String requestCatalogueItem(@RequestParam String type,@RequestParam String value,@RequestParam(required=false) String className,Principal p,RedirectAttributes ra){
   try{

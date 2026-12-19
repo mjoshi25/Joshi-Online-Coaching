@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class &amp; Subject Approvals | Joshi Online Coaching</title>
+<link rel="stylesheet" th:href="@{/css/app.css(v=58)}">
+<link rel="stylesheet" th:href="@{/css/joshi-coaching.css(v=2)}">
+<style>
+.catalogue-admin{max-width:1120px;margin:34px auto;padding:0 20px 56px}
+.catalogue-hero{padding:26px 30px;border-radius:18px;background:linear-gradient(120deg,#eef4ff,#f8f1ff);border:1px solid #e2e8f2;margin-bottom:22px}
+.catalogue-hero .eyebrow{font-size:11px;letter-spacing:.13em;font-weight:800;color:#7651a1}
+.catalogue-hero h1{font-size:clamp(25px,3vw,34px);color:#1c2d4a;margin:7px 0}
+.catalogue-hero p{color:#68758a;margin:0}
+.catalogue-card{background:#fff;border:1px solid #e5e9f0;border-radius:16px;padding:20px 22px;margin:16px 0;box-shadow:0 6px 20px rgba(20,35,60,.04)}
+.catalogue-row{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;padding:14px 0;border-top:1px solid #edf0f4}
+.catalogue-row:first-of-type{border-top:0}
+.catalogue-actions{display:flex;gap:8px;flex-wrap:wrap}
+.catalogue-actions button{border:0;border-radius:9px;padding:9px 13px;font-weight:700;background:#263b63;color:white}
+.catalogue-actions .reject{background:#f2f3f6;color:#46536a}
+.catalogue-muted{color:#718096;font-size:14px}
+@media(max-width:650px){.catalogue-admin{padding:0 13px 36px}.catalogue-hero,.catalogue-card{padding:18px}.catalogue-row{display:block}.catalogue-actions{margin-top:10px}}
+</style></head>
+<body><header th:replace="~{fragments/layout :: header}"></header>
+<main class="catalogue-admin">
+<div class="catalogue-hero"><p class="eyebrow">INSTITUTE ADMINISTRATION</p><h1>Class &amp; Subject Approvals</h1><p>Review requests submitted by approved teachers. Approve a class before the teacher can request subjects for it.</p></div>
+<p><a th:href="@{/admin/dashboard}">← Back to Admin Dashboard</a></p>
+<div th:if="${#lists.isEmpty(profiles)}" class="catalogue-card"><h2>No pending requests</h2><p class="catalogue-muted">New class and subject requests from teachers will appear here.</p></div>
+<section class="catalogue-card" th:each="profile:${profiles}">
+ <h2 th:text="${profile.fullName}">Teacher name</h2>
+ <p class="catalogue-muted"><span th:text="${profile.email}"></span> · <span th:text="${profile.applicationStatus}"></span></p>
+ <p><a th:href="@{/admin/tutor-connect/applications/{id}(id=${profile.id})}">Open teacher application</a></p>
+ <div class="catalogue-row" th:each="item:${profile.pendingGrades}">
+  <div><strong>New class:</strong> <span th:text="${item}"></span></div>
+  <div class="catalogue-actions">
+   <form method="post" th:action="@{/admin/tutor-connect/applications/{id}/catalogue-decision(id=${profile.id})}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="type" value="CLASS"><input type="hidden" name="value" th:value="${item}"><input type="hidden" name="decision" value="APPROVE"><button>Approve class</button></form>
+   <form method="post" th:action="@{/admin/tutor-connect/applications/{id}/catalogue-decision(id=${profile.id})}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="type" value="CLASS"><input type="hidden" name="value" th:value="${item}"><input type="hidden" name="decision" value="REJECT"><button class="reject">Reject</button></form>
+  </div>
+ </div>
+ <th:block th:each="entry:${profile.pendingSubjectsByClass}">
+  <div class="catalogue-row" th:each="item:${entry.value}">
+   <div><strong>New subject for <span th:text="${entry.key}"></span>:</strong> <span th:text="${item}"></span></div>
+   <div class="catalogue-actions">
+    <form method="post" th:action="@{/admin/tutor-connect/applications/{id}/catalogue-decision(id=${profile.id})}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="type" value="SUBJECT"><input type="hidden" name="className" th:value="${entry.key}"><input type="hidden" name="value" th:value="${item}"><input type="hidden" name="decision" value="APPROVE"><button>Approve subject</button></form>
+    <form method="post" th:action="@{/admin/tutor-connect/applications/{id}/catalogue-decision(id=${profile.id})}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="type" value="SUBJECT"><input type="hidden" name="className" th:value="${entry.key}"><input type="hidden" name="value" th:value="${item}"><input type="hidden" name="decision" value="REJECT"><button class="reject">Reject</button></form>
+   </div>
+  </div>
+ </th:block>
+ <div class="catalogue-row" th:each="item:${profile.pendingSubjects}">
+  <div><strong>Legacy subject request:</strong> <span th:text="${item}"></span></div>
+  <div class="catalogue-actions">
+   <form method="post" th:action="@{/admin/tutor-connect/applications/{id}/catalogue-decision(id=${profile.id})}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="type" value="SUBJECT"><input type="hidden" name="value" th:value="${item}"><input type="hidden" name="decision" value="APPROVE"><button>Approve</button></form>
+   <form method="post" th:action="@{/admin/tutor-connect/applications/{id}/catalogue-decision(id=${profile.id})}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="type" value="SUBJECT"><input type="hidden" name="value" th:value="${item}"><input type="hidden" name="decision" value="REJECT"><button class="reject">Reject</button></form>
+  </div>
+ </div>
+</section>
+</main></body></html>
