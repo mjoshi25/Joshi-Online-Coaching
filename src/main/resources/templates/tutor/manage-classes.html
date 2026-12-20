@@ -51,12 +51,6 @@
 </div>
 
 <div class="jc-catalogue-card">
- <h2>Your approved classes</h2>
- <div th:if="${#lists.isEmpty(classes)}" class="jc-catalogue-empty">No approved classes are linked to this teacher profile yet. Your class requests will appear above until Admin approves them.</div>
- <div th:unless="${#lists.isEmpty(classes)}" style="display:flex;gap:8px;flex-wrap:wrap"><span th:each="c:${classes}" class="badge rounded-pill text-bg-success" style="padding:9px 12px" th:text="${c}"></span></div>
-</div>
-
-<div class="jc-catalogue-card">
  <h2>2. Select an approved class and add its subjects</h2>
  <p class="hint">Subjects are managed separately for each approved class. Choose the class first, then add a subject if it is missing.</p>
  <div class="jc-catalogue-grid">

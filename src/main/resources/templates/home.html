@@ -3,80 +3,76 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10284f">
-<meta name="description" content="Joshi Online Coaching Classes — guided learning, live classes, practice and progress in one place.">
-<title>Joshi Online Coaching Classes | Learn with confidence</title>
+<meta name="description" content="Find the right teacher, explore live coaching classes and support your child's learning with Joshi Online Coaching Classes.">
+<title>Joshi Online Coaching Classes | Find the right teacher</title>
 <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
-<link rel="stylesheet" th:href="@{/css/joshi-coaching.css(v=2)}">
+<link rel="stylesheet" th:href="@{/css/joshi-coaching.css(v=4)}">
+<link rel="stylesheet" th:href="@{/css/joshi-enhancements.css(v=1)}">
 </head>
-<body class="jc-home">
+<body class="jc-home jc-home-marketplace">
 <header th:replace="~{fragments/layout :: header}"></header>
 <main id="main-content">
   <div th:if="${successMessage != null}" class="jc-page"><div class="alert alert-success" role="status" th:text="${successMessage}"></div></div>
   <div th:if="${errorMessage != null}" class="jc-page"><div class="alert alert-danger" role="alert" th:text="${errorMessage}"></div></div>
-  <section class="jc-hero">
-    <div class="jc-hero-inner">
-      <div class="jc-hero-copy">
-        <span class="jc-kicker">PERSONALISED LEARNING • REAL PROGRESS</span>
-        <h1>Build strong foundations.<br><span>Unlock bright futures.</span></h1>
-        <p>Structured coaching, supportive teachers and smart learning tools come together to help every learner understand concepts, practise with confidence and make steady progress.</p>
-        <div class="jc-hero-actions">
-          <a class="jc-btn jc-btn-primary" th:href="@{/register}">Get started <span>→</span></a>
-          <a class="jc-btn jc-btn-light" href="#learning">Explore learning</a>
+
+  <section class="jm-hero">
+    <div class="jm-hero-glow jm-glow-one"></div><div class="jm-hero-glow jm-glow-two"></div>
+    <div class="jm-hero-inner">
+      <div class="jm-hero-copy">
+        <span class="jm-eyebrow"><span class="jm-eyebrow-dot"></span> LEARNING THAT MOVES YOU FORWARD</span>
+        <h1>Find the right teacher.<br><em>Unlock your potential.</em></h1>
+        <p>Explore trusted teachers and coaching classes, get personal guidance and build confidence with every lesson.</p>
+        <div class="jm-search-panel">
+          <form method="get" th:action="@{/tutor-connect/classes}" class="jm-search-form">
+            <label><span>I'm looking for</span><select name="className"><option value="">Select class / grade</option><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option></select></label>
+            <label><span>Subject</span><input name="subject" placeholder="e.g. Mathematics"></label>
+            <button type="submit"><span>Find a teacher</span><b>→</b></button>
+          </form>
+          <div class="jm-search-foot"><span>Explore by class and subject</span><a th:href="@{/tutor-connect/classes}">Browse all available classes →</a></div>
         </div>
-        <div class="jc-hero-proof"><span>Live and guided classes</span><span>Practice and assessments</span><span>Parent visibility</span></div>
+        <div class="jm-trust-points"><span><b>✓</b> Verified teacher profiles</span><span><b>✓</b> Clear hourly fees</span><span><b>✓</b> Parent-connected learning</span></div>
       </div>
-      <div class="jc-hero-art" aria-label="Illustration of a digital learning session">
-        <div class="jc-orbit"></div>
-        <div class="jc-learning-card">
-          <div class="jc-card-top"><span>JOSHI LEARNING ROOM</span><span class="jc-live-pill">● LEARNING LIVE</span></div>
-          <div class="jc-card-illustration"><div class="jc-board">LEARN WITH CLARITY<i></i>Practice makes progress<i></i>Ask • Explore • Understand</div></div>
-          <div class="jc-card-bottom"><div><strong>One step at a time.</strong><small>Concepts · Practice · Feedback</small></div><span style="font-size:28px">✦</span></div>
-        </div>
-        <div class="jc-float jc-float-one">✦ Guided learning<small>Lessons built around understanding</small></div>
-        <div class="jc-float jc-float-two">✓ Progress that matters<small>Practice, feedback and growth</small></div>
+      <div class="jm-hero-visual" aria-label="Learning and teacher discovery illustration">
+        <div class="jm-visual-backdrop"></div>
+        <div class="jm-visual-orbit jm-orbit-a"></div><div class="jm-visual-orbit jm-orbit-b"></div>
+        <div class="jm-study-board"><div class="jm-board-top"><span>YOUR LEARNING JOURNEY</span><i>● LIVE LEARNING</i></div><div class="jm-board-art"><div class="jm-book-stack"><span></span><span></span><span></span></div><div class="jm-board-spark">✦</div><div class="jm-board-equation">A + B = <strong>∞</strong></div></div><div class="jm-board-bottom"><span class="jm-avatar">J</span><div><b>Learn at your pace</b><small>Guidance · Practice · Progress</small></div><span class="jm-board-check">✓</span></div></div>
+        <div class="jm-float-card jm-float-top"><span class="jm-float-icon">✦</span><div><b>Personal guidance</b><small>Made for every learner</small></div></div>
+        <div class="jm-float-card jm-float-bottom"><span class="jm-float-icon jm-green">✓</span><div><b>Progress with purpose</b><small>One lesson at a time</small></div></div>
       </div>
     </div>
+    <div class="jm-hero-bottom"><span>LEARN WITH CONFIDENCE</span><span class="jm-bottom-line"></span><span>GROW WITH GUIDANCE</span></div>
   </section>
 
-  <section class="jc-section" id="programmes">
-    <div class="jc-section-head"><span class="jc-section-kicker">A SUPPORTIVE LEARNING JOURNEY</span><h2>Everything learners need to move forward</h2><p>From a clear explanation to independent practice, the learning experience is designed to make each lesson count.</p></div>
-    <div class="jc-feature-grid">
-      <article class="jc-feature"><div class="jc-feature-icon">▤</div><h3>Concept-focused lessons</h3><p>Build understanding through clear explanations, examples and guided teaching rather than memorising answers.</p></article>
-      <article class="jc-feature"><div class="jc-feature-icon">◎</div><h3>Live learning room</h3><p>Join scheduled online sessions, interact with teachers and keep lesson activities organised in one place.</p></article>
-      <article class="jc-feature"><div class="jc-feature-icon">✎</div><h3>Practice and assessments</h3><p>Strengthen learning with assignments, quizzes, tests and helpful feedback on completed work.</p></article>
-      <article class="jc-feature"><div class="jc-feature-icon">✦</div><h3>AI study assistance</h3><p>Ask study questions, explore step-by-step explanations and revisit saved learning conversations.</p></article>
-      <article class="jc-feature"><div class="jc-feature-icon">◷</div><h3>Class and attendance tracking</h3><p>Keep track of planned sessions, attendance, assignments and learning activity.</p></article>
-      <article class="jc-feature"><div class="jc-feature-icon">♡</div><h3>Parent partnership</h3><p>Keep families connected with learner profiles, class information and a clearer view of progress.</p></article>
+  <section class="jm-section jm-categories" id="explore">
+    <div class="jm-section-heading"><div><span class="jm-section-label">EXPLORE YOUR OPTIONS</span><h2>What would you like to learn?</h2><p>Start with a school grade, then find the subjects and teachers that match your goals.</p></div><a class="jm-text-link" th:href="@{/tutor-connect/classes}">Explore all classes <span>→</span></a></div>
+    <div class="jm-category-grid">
+      <a class="jm-category-card jm-cat-blue" th:href="@{/tutor-connect/classes(className='Class 1')}"><span class="jm-cat-icon">01</span><span><b>Primary classes</b><small>Classes 1–5</small></span><i>↗</i></a>
+      <a class="jm-category-card jm-cat-purple" th:href="@{/tutor-connect/classes(className='Class 6')}"><span class="jm-cat-icon">06</span><span><b>Middle school</b><small>Classes 6–8</small></span><i>↗</i></a>
+      <a class="jm-category-card jm-cat-orange" th:href="@{/tutor-connect/classes(className='Class 9')}"><span class="jm-cat-icon">09</span><span><b>Secondary</b><small>Classes 9–10</small></span><i>↗</i></a>
+      <a class="jm-category-card jm-cat-green" th:href="@{/tutor-connect/classes(className='Class 11')}"><span class="jm-cat-icon">11</span><span><b>Senior secondary</b><small>Classes 11–12</small></span><i>↗</i></a>
+    </div>
+    <div class="jm-subject-strip"><span>POPULAR SUBJECTS</span><a th:href="@{/tutor-connect/classes(subject='Mathematics')}">Mathematics</a><a th:href="@{/tutor-connect/classes(subject='Science')}">Science</a><a th:href="@{/tutor-connect/classes(subject='English')}">English</a><a th:href="@{/tutor-connect/classes(subject='Physics')}">Physics</a><a th:href="@{/tutor-connect/classes(subject='Chemistry')}">Chemistry</a><a th:href="@{/tutor-connect/classes(subject='Biology')}">Biology</a></div>
+  </section>
+
+  <section class="jm-feature-band">
+    <div class="jm-feature-inner"><div><span class="jm-section-label">MORE THAN JUST CLASSES</span><h2>Everything in one learning space.</h2><p>From the first enquiry to ongoing lessons, keep the learning journey connected and organised.</p></div>
+      <div class="jm-feature-list"><article><span>01</span><div><b>Live classes &amp; classroom</b><small>Join scheduled lessons and stay connected with your teacher.</small></div></article><article><span>02</span><div><b>Assignments &amp; assessments</b><small>Practise, submit work and review feedback in one place.</small></div></article><article><span>03</span><div><b>AI study assistance</b><small>Ask questions and revisit saved learning conversations.</small></div></article><article><span>04</span><div><b>Parent learning visibility</b><small>Keep learner profiles, classes and progress connected.</small></div></article></div>
     </div>
   </section>
 
-  <section class="jc-pathways" id="learning">
-    <div class="jc-section">
-      <div class="jc-section-head"><span class="jc-section-kicker">ONE CONNECTED EXPERIENCE</span><h2>Learning that stays organised</h2><p>Students, families, teachers and administrators each have a clear place in the coaching journey.</p></div>
-      <div class="jc-path-grid">
-        <article class="jc-path"><span class="jc-step">FOR LEARNERS</span><h3>Learn at your pace</h3><p>Access your classroom, learning resources, assignments and AI study help from one workspace.</p><a class="jc-btn jc-btn-outline" th:href="@{/tutor-connect/classroom}">Open classroom →</a></article>
-        <article class="jc-path"><span class="jc-step">FOR PARENTS</span><h3>Stay involved</h3><p>Create learner profiles, manage consent and stay connected with classes and learning activity.</p><a class="jc-btn jc-btn-outline" th:href="@{/tutor-connect/students}">Learner profiles →</a></article>
-        <article class="jc-path"><span class="jc-step">FOR TEACHERS</span><h3>Teach with purpose</h3><p>Coordinate teaching enquiries, classes, lesson activities and student progress in a connected workspace.</p><a class="jc-btn jc-btn-outline" th:href="@{/tutor-connect/apply}">Teacher application →</a></article>
-      </div>
-    </div>
+  <section class="jm-section jm-how">
+    <div class="jm-section-heading jm-center"><div><span class="jm-section-label">GET STARTED IN THREE SIMPLE STEPS</span><h2>Your next learning chapter starts here.</h2><p>A clear and supportive way to find a teacher and begin learning.</p></div></div>
+    <div class="jm-steps"><article><span class="jm-step-number">01</span><div class="jm-step-icon">⌕</div><h3>Find your teacher</h3><p>Search by class and subject to explore published coaching options.</p></article><article><span class="jm-step-number">02</span><div class="jm-step-icon">♡</div><h3>Connect and discuss</h3><p>Send a private enquiry and discuss learning needs, timing and fees.</p></article><article><span class="jm-step-number">03</span><div class="jm-step-icon">✦</div><h3>Start your classes</h3><p>Accept the arrangement and continue in your learning workspace.</p></article></div>
   </section>
 
-  <section class="jc-section" id="how-it-works">
-    <div class="jc-section-head"><span class="jc-section-kicker">SIMPLE TO GET STARTED</span><h2>A clear path from joining to learning</h2><p>Start with an account, set up the learner profile and continue into the coaching workspace.</p></div>
-    <div class="jc-feature-grid">
-      <article class="jc-feature"><div class="jc-feature-icon">01</div><h3>Create an account</h3><p>Register as a family and sign in securely to the learning platform.</p></article>
-      <article class="jc-feature"><div class="jc-feature-icon">02</div><h3>Set up the learner</h3><p>Add learner details and complete the required parent or guardian consent.</p></article>
-      <article class="jc-feature"><div class="jc-feature-icon">03</div><h3>Start learning</h3><p>Explore the available classroom, study support and coaching activities.</p></article>
-    </div>
+  <section class="jm-modes">
+    <div class="jm-modes-inner"><div><span class="jm-section-label">LEARNING THAT FITS YOUR LIFE</span><h2>Choose a way to learn.</h2><p>Explore the teaching modes offered by teachers and find an arrangement that works for your family.</p></div><div class="jm-mode-cards"><article><span>▣</span><b>Online classes</b><small>Learn from wherever you are.</small></article><article><span>⌂</span><b>Home tuition</b><small>Personal learning at home.</small></article><article><span>↔</span><b>Flexible teaching</b><small>Explore teachers offering both modes.</small></article></div></div>
   </section>
 
-  <section class="jc-cta">
-    <div><h2>Ready to make learning more meaningful?</h2><p>Join Joshi Online Coaching Classes and take the next step with confidence.</p></div>
-    <a class="jc-btn jc-btn-light" th:href="@{/register}">Create your account →</a>
-  </section>
+  <section class="jm-teacher-cta"><div class="jm-teacher-art"><div class="jm-teacher-circle">J</div><span>SHARE WHAT YOU KNOW</span></div><div><span class="jm-section-label">FOR GREAT TEACHERS</span><h2>Make a difference, one lesson at a time.</h2><p>Build your teacher profile, request classes and subjects for approval, publish your hourly fees and connect with families.</p><a class="jm-primary-link" th:href="@{/tutor-connect/apply}">Become a teacher <span>→</span></a></div></section>
+
+  <section class="jm-final-cta"><div><span class="jm-section-label">YOUR LEARNING JOURNEY BEGINS HERE</span><h2>Find the right guidance for every next step.</h2><p>Discover classes, connect with teachers and make learning meaningful.</p></div><a th:href="@{/tutor-connect/classes}">Find a teacher <span>→</span></a></section>
 </main>
 <footer th:replace="~{fragments/layout :: footer}"></footer>
-<script>
-(function(){var b=document.querySelector('[data-jc-menu]'),n=document.querySelector('[data-jc-nav]');if(b&&n){b.addEventListener('click',function(){var open=n.classList.toggle('is-open');b.setAttribute('aria-expanded',String(open));});}})();
-</script>
+<script>(function(){var b=document.querySelector('[data-jc-menu]'),n=document.querySelector('[data-jc-nav]');if(b&&n){b.addEventListener('click',function(){var open=n.classList.toggle('is-open');b.setAttribute('aria-expanded',String(open));document.body.classList.toggle('jc-menu-open',open);});}})();</script>
 </body></html>
