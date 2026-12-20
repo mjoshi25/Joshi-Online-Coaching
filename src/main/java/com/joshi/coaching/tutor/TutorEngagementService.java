@@ -29,7 +29,9 @@ public class TutorEngagementService {
   List<String> normalized=days.stream().filter(x->x!=null).map(x->x.trim().toUpperCase(java.util.Locale.ROOT)).distinct().toList();
   if(normalized.isEmpty()||!allowed.containsAll(normalized))throw new IllegalArgumentException("Select valid weekdays.");
   e.setRequestedStartDate(startDate);e.setRequestedDays(new java.util.ArrayList<>(normalized));e.setRequestedStartTime(from.toString());e.setRequestedEndTime(to.toString());e.setRequestedMode(mode);e.setRequestedHourlyBudgetRupees(hourlyBudgetRupees);e.setBookingStatus("REQUESTED");e.setUpdatedAt(Instant.now());
-  return engagements.save(e);
+  TutorEngagement saved=engagements.save(e);
+  notifications.notifyUser(e.getTutorUserId(),"Tuition booking request received","A parent requested tuition for "+e.getStudentDisplayName()+" in "+e.getSubject()+".","TUTOR_CONNECT",e.getId());
+  return saved;
  }
  private void ensureNoBookingConflict(TutorEngagement candidate){
   if(candidate.getRequestedDays()==null||candidate.getRequestedDays().isEmpty())return;
@@ -50,7 +52,9 @@ public class TutorEngagementService {
   if(accept){ensureNoBookingConflict(e);e.setBookingStatus("ACCEPTED");}
   else e.setBookingStatus("DECLINED");
   e.setUpdatedAt(Instant.now());
-  return engagements.save(e);
+  TutorEngagement saved=engagements.save(e);
+  notifications.notifyUser(e.getParentUserId(),accept?"Tuition request accepted":"Tuition request declined",accept?"The tutor accepted your preferred tuition schedule.":"The tutor declined your preferred tuition schedule. You can discuss alternatives.","TUTOR_CONNECT",e.getId());
+  return saved;
  }
  public TutorEngagement demoDecision(UserAccount u,String id,boolean accept){
   TutorEngagement e=findFor(u,id);
@@ -59,7 +63,9 @@ public class TutorEngagementService {
   e.setDemoStatus(accept?"CONFIRMED":"DECLINED");
   if(accept && "ONLINE".equals(e.getDemoMode())) e.setDemoMeetingUrl(jitsiRoom("demo"));
   else e.setDemoMeetingUrl(null);
-  e.setUpdatedAt(Instant.now());return engagements.save(e);
+  e.setUpdatedAt(Instant.now());TutorEngagement saved=engagements.save(e);
+  notifications.notifyUser(e.getParentUserId(),accept?"Demo confirmed":"Demo declined",accept?"The tutor confirmed your demo request.":"The tutor declined your demo request. You can discuss another time.","TUTOR_CONNECT",e.getId());
+  return saved;
  }
  public String demoMeetingUrl(UserAccount u,String id){
   TutorEngagement e=findFor(u,id);

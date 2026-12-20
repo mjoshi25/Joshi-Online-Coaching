@@ -1462,3 +1462,38 @@ main a:not(.jc-btn):not(.btn):hover, #main-content a:not(.jc-btn):not(.btn):hove
 .jc-marketing-form .wide{grid-column:1/-1}
 @media(max-width:900px){.jc-marketing-teacher-grid,.jc-competition-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.jc-marketing-hero{padding:21px 17px}.jc-marketing-teacher-grid,.jc-competition-grid,.jc-referral-panel,.jc-marketing-form{grid-template-columns:minmax(0,1fr)}.jc-marketing-form .wide,.jc-referral-panel h2{grid-column:auto}.jc-referral-panel{padding:16px}}
+
+
+/* Dedicated teacher inbox for demo and tuition requests */
+.jc-teacher-requests-page{max-width:1120px;padding-bottom:48px}
+.jc-requests-hero{padding:28px 30px;border:1px solid #dce8f7;border-radius:22px;background:linear-gradient(120deg,#eef5ff,#f9f5ff);margin-bottom:18px}
+.jc-requests-hero h1{margin:7px 0;color:#172b4a;font-size:clamp(28px,4vw,39px)}
+.jc-requests-hero p{max-width:740px;color:#65758d;line-height:1.65}
+.jc-requests-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.jc-request-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.jc-request-stats article{padding:16px;border:1px solid #e2e9f2;border-radius:15px;background:#fff}
+.jc-request-stats span,.jc-request-stats strong{display:block}
+.jc-request-stats span{color:#718096;font-size:12px;font-weight:750}
+.jc-request-stats strong{margin-top:6px;color:#24518d;font-size:26px}
+.jc-request-filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.jc-request-filters a{padding:9px 13px;border:1px solid #dce5f0;border-radius:999px;background:#fff;color:#536780;text-decoration:none;font-size:12px;font-weight:750}
+.jc-request-filters a.active{background:#194d8c;border-color:#194d8c;color:#fff}
+.jc-teacher-request-list{display:grid;gap:13px}
+.jc-teacher-request-card{padding:20px;border:1px solid #e1e8f1;border-radius:17px;background:#fff;box-shadow:0 6px 20px rgba(22,48,86,.045);min-width:0}
+.jc-teacher-request-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.jc-teacher-request-head h2{margin:5px 0;color:#203a5d;font-size:20px}
+.jc-teacher-request-head p{margin:4px 0;color:#8591a1;font-size:11px}
+.jc-request-status{padding:6px 10px;border-radius:999px;background:#edf2f8;color:#526783;font-size:10px;font-weight:850}
+.jc-request-status.pending{background:#fff3df;color:#986315}
+.jc-request-status.accepted{background:#e8f7ef;color:#18734c}
+.jc-request-type-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.jc-request-type-grid>div{padding:12px;border-radius:12px;background:#f6f8fb;min-width:0}
+.jc-request-type-grid small,.jc-request-type-grid strong,.jc-request-type-grid span{display:block}
+.jc-request-type-grid small{color:#7b899d;font-size:10px;font-weight:800;text-transform:uppercase}
+.jc-request-type-grid strong{margin:5px 0;color:#304967;font-size:13px}
+.jc-request-type-grid span{color:#77869a;font-size:11px;overflow-wrap:anywhere}
+.jc-teacher-request-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:13px;border-top:1px solid #edf1f6}
+.jc-request-needs-action{color:#986315;font-size:11px;font-weight:800}
+.jc-requests-empty{padding:38px 20px;border:1px dashed #cbd8e8;border-radius:17px;text-align:center;background:#fbfcff}
+.jc-requests-empty h2{color:#243b5b}.jc-requests-empty p{color:#748196}
+@media(max-width:600px){.jc-requests-hero{padding:21px 17px}.jc-request-type-grid{grid-template-columns:minmax(0,1fr)}.jc-teacher-request-card{padding:16px}.jc-teacher-request-head{flex-direction:column}.jc-teacher-request-actions .jc-btn{width:100%}.jc-request-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}

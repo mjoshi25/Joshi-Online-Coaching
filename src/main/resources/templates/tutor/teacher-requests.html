@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::section})}">
+<section class="jc-page jc-teacher-requests-page">
+ <header class="jc-requests-hero">
+  <span class="jc-section-kicker">TEACHER INBOX</span>
+  <h1>Demo &amp; tuition requests</h1>
+  <p>Review parent enquiries, confirm demo sessions, respond to tuition schedules and continue the discussion securely.</p>
+  <div class="jc-requests-actions"><a class="jc-btn jc-btn-primary" th:href="@{/tutor-connect/teaching}">Teacher workspace</a><a class="jc-btn jc-btn-outline" th:href="@{/tutor-connect/teaching/growth}">Availability &amp; growth</a></div>
+ </header>
+ <div class="jc-request-stats">
+  <article><span>All enquiries</span><strong th:text="${totalRequests}">0</strong></article>
+  <article><span>Awaiting your response</span><strong th:text="${pendingRequests}">0</strong></article>
+ </div>
+ <nav class="jc-request-filters" aria-label="Filter requests">
+  <a th:classappend="${selectedStatus == 'ALL' ? ' active' : ''}" th:href="@{/tutor-connect/teaching/requests}">All requests</a>
+  <a th:classappend="${selectedStatus == 'PENDING' ? ' active' : ''}" th:href="@{/tutor-connect/teaching/requests(status='PENDING')}">Needs action</a>
+  <a th:classappend="${selectedStatus == 'DEMO' ? ' active' : ''}" th:href="@{/tutor-connect/teaching/requests(status='DEMO')}">Demo requests</a>
+  <a th:classappend="${selectedStatus == 'TUITION' ? ' active' : ''}" th:href="@{/tutor-connect/teaching/requests(status='TUITION')}">Tuition requests</a>
+  <a th:classappend="${selectedStatus == 'ACTIVE' ? ' active' : ''}" th:href="@{/tutor-connect/teaching/requests(status='ACTIVE')}">Active tuition</a>
+ </nav>
+ <div class="jc-teacher-request-list" th:if="${!#lists.isEmpty(requests)}">
+  <article class="jc-teacher-request-card" th:each="e:${requests}">
+   <div class="jc-teacher-request-head">
+    <div><span class="jc-section-kicker" th:text="${e.subject}">SUBJECT</span><h2 th:text="${e.studentDisplayName}">Learner</h2><p th:text="${'Received '+#temporals.format(e.updatedAt,'dd MMM yyyy, hh:mm a')}">Received</p></div>
+    <span class="jc-request-status" th:classappend="${e.demoStatus == 'REQUESTED' or e.bookingStatus == 'REQUESTED' ? ' pending' : (e.agreementStatus == 'ACTIVE' ? ' accepted' : '')}" th:text="${e.status}">OPEN</span>
+   </div>
+   <div class="jc-request-type-grid">
+    <div><small>Demo</small><strong th:text="${e.demoStatus == null ? 'Not requested' : e.demoStatus}">Not requested</strong><span th:if="${e.demoDate != null}" th:text="${e.demoDate+' · '+e.demoTime+' · '+e.demoMode}"></span></div>
+    <div><small>Tuition booking</small><strong th:text="${e.bookingStatus == null ? 'Not requested' : e.bookingStatus}">Not requested</strong><span th:if="${e.requestedStartDate != null}" th:text="${e.requestedStartDate+' · '+#strings.listJoin(e.requestedDays, ', ')+' · '+e.requestedStartTime+'–'+e.requestedEndTime}"></span></div>
+   </div>
+   <div class="jc-teacher-request-actions">
+    <a class="jc-btn jc-btn-primary" th:href="@{/tutor-connect/enquiries/{id}(id=${e.id})}">Open request &amp; take action</a>
+    <span th:if="${e.demoStatus == 'REQUESTED' or e.bookingStatus == 'REQUESTED'}" class="jc-request-needs-action">Your response is required</span>
+   </div>
+  </article>
+ </div>
+ <div class="jc-requests-empty" th:if="${#lists.isEmpty(requests)}"><h2>No requests in this view</h2><p>New parent enquiries, demo requests and tuition booking requests will appear here.</p><a class="jc-btn jc-btn-outline" th:href="@{/tutor-connect/teaching/requests}">View all requests</a></div>
+</section>
+</html>
