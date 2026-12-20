@@ -29,6 +29,7 @@ public class TutorOnboardingController {
  private final com.joshi.coaching.service.AdminAuditService audit; private final UserAccountRepository users; private final TutorProfileRepository profiles; private final TutorOnboardingService service; private final TutorConnectSettingsService settings; private final CloudinaryImageService uploads;
  public TutorOnboardingController(UserAccountRepository users,TutorProfileRepository profiles,TutorOnboardingService service,TutorConnectSettingsService settings,CloudinaryImageService uploads,com.joshi.coaching.service.AdminAuditService audit){this.audit=audit;this.users=users;this.profiles=profiles;this.service=service;this.settings=settings;this.uploads=uploads;}
  private UserAccount user(Principal p){return users.findByEmailIgnoreCase(p.getName()).orElseThrow();}
+ private boolean sameCatalogueName(String a,String b){return a!=null&&b!=null&&a.trim().replaceAll("\\s+"," ").equalsIgnoreCase(b.trim().replaceAll("\\s+"," "));}
  @GetMapping("/tutor-connect/apply") public String form(Principal p,Model m){if(!settings.get().isEnabled()){m.addAttribute("closed",true);return "tutor/apply";}m.addAttribute("profile",service.getOrCreate(user(p)));m.addAttribute("settings",settings.get());return "tutor/apply";}
  @PostMapping("/tutor-connect/apply") public String submit(@ModelAttribute TutorProfile form,Principal p,RedirectAttributes ra){try{TutorProfile saved=service.saveApplication(user(p),form);ra.addFlashAttribute("successMessage",saved.getApplicationStatus().equals("SUBMITTED")?"Application submitted for Admin review.":"Profile saved. Complete the required document steps before review.");}catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}return "redirect:/tutor-connect/apply";}
  @GetMapping("/admin/tutor-connect/catalogue-requests")
@@ -55,9 +56,11 @@ public class TutorOnboardingController {
     profile.getPendingGrades().add(clean);
    }else if("SUBJECT".equals(type)){
     String selectedClass=className==null?"":className.trim();
-    if(!profile.getGrades().contains(selectedClass))throw new IllegalArgumentException("Select one of your approved classes before requesting a subject.");
-    List<String> pending=profile.getPendingSubjectsByClass().computeIfAbsent(selectedClass,k->new ArrayList<>());
-    if(profile.getSubjects().stream().anyMatch(x->x.equalsIgnoreCase(clean))||pending.stream().anyMatch(x->x.equalsIgnoreCase(clean)))throw new IllegalArgumentException("This subject is already approved or pending.");
+    String approvedClass=profile.getGrades().stream().filter(g->sameCatalogueName(g,selectedClass)).findFirst().orElse(null);
+    if(approvedClass==null)throw new IllegalArgumentException("The selected class is not in your approved class list. Refresh the page and select an approved class.");
+    List<String> pending=profile.getPendingSubjectsByClass().computeIfAbsent(approvedClass,k->new ArrayList<>());
+    List<String> approvedForClass=profile.getSubjectsByClass().getOrDefault(approvedClass,new ArrayList<>());
+    if(approvedForClass.stream().anyMatch(x->x.equalsIgnoreCase(clean))||pending.stream().anyMatch(x->x.equalsIgnoreCase(clean)))throw new IllegalArgumentException("This subject is already approved or pending for the selected class.");
     pending.add(clean);
    }else throw new IllegalArgumentException("Choose class or subject.");
    profile.setUpdatedAt(java.time.Instant.now());profiles.save(profile);
