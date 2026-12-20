@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::section})}">
+<section class="jc-page jc-public-profile">
+  <a class="jc-profile-back" th:href="@{/tutor-connect/classes}">← Back to teacher search</a>
+  <article class="jc-profile-hero">
+    <div class="jc-profile-avatar" th:text="${#strings.isEmpty(teacher.fullName) ? 'T' : #strings.substring(teacher.fullName,0,1).toUpperCase()}">T</div>
+    <div class="jc-profile-main">
+      <span class="jc-verified-label">✓ Verified teacher</span>
+      <h1 th:text="${teacher.fullName}">Teacher name</h1>
+      <p class="jc-profile-qualification" th:text="${teacher.highestQualification}">Qualification</p>
+      <p class="jc-profile-location" th:text="${(teacher.city != null ? teacher.city : '') + (teacher.state != null ? ', '+teacher.state : '')}">Location</p>
+    </div>
+  </article>
+  <div class="jc-profile-columns">
+    <div class="jc-profile-content">
+      <section class="jc-profile-panel">
+        <h2>About the teacher</h2>
+        <p th:text="${teacher.bio != null and !#strings.isEmpty(teacher.bio) ? teacher.bio : 'This teacher has not added an introduction yet.'}">Teacher introduction</p>
+        <div class="jc-profile-facts">
+          <div><small>Qualification</small><strong th:text="${teacher.highestQualification}">Qualification</strong></div>
+          <div><small>Teaching experience</small><strong th:text="${teacher.teachingExperience != null ? teacher.teachingExperience : 'Not specified'}">Experience</strong></div>
+          <div><small>Languages</small><strong th:text="${teacher.languages != null ? teacher.languages : 'Not specified'}">Languages</strong></div>
+          <div><small>Location</small><strong th:text="${(teacher.city != null ? teacher.city : '') + (teacher.state != null ? ', '+teacher.state : '')}">Location</strong></div>
+        </div>
+      </section>
+    </div>
+    <aside class="jc-profile-offerings">
+      <div class="jc-profile-panel">
+        <h2>Published classes and subjects</h2>
+        <p class="jc-profile-muted">Choose an offering to view its details and contact the teacher.</p>
+        <article class="jc-profile-offering" th:each="o:${offerings}">
+          <div><span th:text="${o.className}">Class 8</span><h3 th:text="${o.subject}">Mathematics</h3></div>
+          <strong th:text="${'₹'+o.hourlyFeeRupees+' / hour'}">₹400 / hour</strong>
+          <small th:text="${o.teachingMode}">ONLINE</small>
+          <a class="jc-btn jc-btn-primary" th:href="@{/tutor-connect/classes(className=${o.className},subject=${o.subject})}">Enquire about this class</a>
+        </article>
+        <div class="jc-empty-results" th:if="${#lists.isEmpty(offerings)}">No active class offerings are currently published.</div>
+      </div>
+    </aside>
+  </div>
+</section>
+</html>
