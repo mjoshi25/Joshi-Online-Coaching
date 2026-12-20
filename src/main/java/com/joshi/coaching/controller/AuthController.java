@@ -21,7 +21,7 @@ public class AuthController {
     public AuthController(RegistrationService service){this.registrationService=service;}
     @GetMapping("/terms") public String terms(){return "auth/terms";}
     @GetMapping("/login") public String login(Authentication a){return a!=null&&a.isAuthenticated()&&!(a instanceof AnonymousAuthenticationToken)?"redirect:/dashboard":"auth/login";}
-    @GetMapping("/register") public String register(Model model,Authentication a){if(a!=null&&a.isAuthenticated()&&!(a instanceof AnonymousAuthenticationToken))return "redirect:/dashboard";model.addAttribute("form",new RegistrationForm());return "auth/register";}
+    @GetMapping("/register") public String register(@RequestParam(required=false) String ref,Model model,Authentication a){if(a!=null&&a.isAuthenticated()&&!(a instanceof AnonymousAuthenticationToken))return "redirect:/dashboard";RegistrationForm form=new RegistrationForm();form.setReferralCode(ref);model.addAttribute("form",form);return "auth/register";}
     @PostMapping("/register/customer") public String registerCustomer(@Valid @ModelAttribute("form") RegistrationForm form, BindingResult result, Model model){
         if(result.hasErrors())return "auth/register";
         try{registrationService.registerCustomer(form);return "redirect:/login?registered";}

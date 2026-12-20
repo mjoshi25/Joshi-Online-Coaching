@@ -29,6 +29,7 @@ public class SecurityConfig {
             .addFilterBefore(mobileJwtFilter, UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/login", "/register", "/register/**", "/terms", "/favicon.*", "/manifest.webmanifest", "/css/**", "/js/**", "/images/**", "/webjars/**", "/error").permitAll()
+                .requestMatchers(HttpMethod.GET, "/learn/**", "/competitions", "/sitemap.xml", "/robots.txt").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/mobile/auth/login", "/api/mobile/auth/register").permitAll()
                 .requestMatchers("/api/mobile/auth/me", "/api/mobile/tutor-connect/**").authenticated()
                 .requestMatchers("/admin/**").hasRole("ADMIN")

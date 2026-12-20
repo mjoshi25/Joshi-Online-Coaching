@@ -4,8 +4,10 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10284f">
   <title th:text="${pageTitle != null ? pageTitle + ' | Joshi Online Coaching' : 'Joshi Online Coaching Classes'}">Joshi Online Coaching Classes</title>
+  <meta name="description" th:if="${metaDescription != null}" th:content="${metaDescription}">
+  <meta name="robots" content="index,follow">
   <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
-  <link rel="stylesheet" th:href="@{/css/app.css(v=96)}">
+  <link rel="stylesheet" th:href="@{/css/app.css(v=99)}">
   <link rel="stylesheet" th:href="@{/css/joshi-coaching.css(v=6)}">
 </head>
 <body>
@@ -22,12 +24,15 @@
     <nav id="jc-main-nav" class="jc-nav" aria-label="Main navigation" data-jc-nav>
       <a class="jc-nav-home" th:href="@{/}">Home</a>
       <a sec:authorize="isAnonymous()" th:href="@{/tutor-connect/classes}">Find classes</a>
+      <a sec:authorize="isAnonymous()" th:href="@{/competitions}">Competitions</a>
       <details class="jc-nav-group" sec:authorize="hasRole('CUSTOMER')">
         <summary>My learning</summary>
         <div class="jc-nav-menu">
           <a th:href="@{/dashboard}">My dashboard</a>
           <a th:href="@{/tutor-connect/classroom}">Classroom</a>
           <a th:href="@{/tutor-connect/progress}">Parent progress centre</a>
+          <a th:href="@{/referrals}">Invite a family</a>
+          <a th:href="@{/competitions}">Learning competitions</a>
           <a th:href="@{/tutor-connect/learning}">My child's learning</a>
           <a th:href="@{/tutor-connect/students}">Manage learner profiles</a>
           <a th:href="@{/tutor-connect/apply}">Teacher profile / Apply to teach</a>
@@ -74,6 +79,7 @@
           <a th:href="@{/admin/tutor-connect/billing}">Fees &amp; commission</a>
           <a th:href="@{/admin/tutor-connect/safety}">Safety</a>
           <a th:href="@{/admin/tutor-connect/settings}">Coaching settings</a>
+          <a th:href="@{/admin/marketing/competitions}">Marketing &amp; competitions</a>
         </div>
       </details>
     </nav>
@@ -95,7 +101,7 @@
       <a class="jc-brand" th:href="@{/}"><span class="jc-mark">J</span><span class="jc-brand-copy">Joshi Online Coaching<small>Learn • Practice • Progress</small></span></a>
       <p>Personalised teaching, guided practice and meaningful progress for every learner.</p>
     </div>
-    <div class="jc-footer-column"><h3>Explore</h3><a th:href="@{/}">Home</a><a th:href="@{/tutor-connect/classes}">Find classes</a><a th:href="@{/register}">Join a class</a></div>
+    <div class="jc-footer-column"><h3>Explore</h3><a th:href="@{/}">Home</a><a th:href="@{/tutor-connect/classes}">Find classes</a><a th:href="@{/competitions}">Learning competitions</a><a th:href="@{/register}">Join a class</a><a th:if="${siteWhatsappLink != null and !#strings.isEmpty(siteWhatsappLink)}" th:href="${siteWhatsappLink}" target="_blank" rel="noopener">WhatsApp us</a></div>
     <div class="jc-footer-column" sec:authorize="isAuthenticated()"><h3>Your workspace</h3><a th:href="@{/dashboard}">Dashboard</a><a th:href="@{/notifications}">Notifications</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/classroom}">Classroom</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/progress}">Learning progress</a><a sec:authorize="hasAuthority('ROLE_TEACHER')" th:href="@{/tutor-connect/teaching}">Teacher workspace</a><a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}">Administration</a></div>
     <div class="jc-footer-column"><h3>Information</h3><a th:href="@{/terms}">Terms &amp; conditions</a><a th:href="@{/login}" sec:authorize="isAnonymous()">Sign in</a></div>
   </div>

@@ -57,6 +57,7 @@
           <h3 th:text="${r.teacher.fullName}">Teacher name</h3>
           <p th:text="${r.teacher.highestQualification}">Qualification</p>
           <a class="jc-profile-inline-link" th:href="@{/tutor-connect/teachers/{id}(id=${r.teacher.id})}">View profile</a>
+          <a class="jc-profile-inline-link" th:href="${r.seoPath}">Class &amp; subject details</a>
         </div>
         <span class="jc-mode-pill" th:text="${r.offering.teachingMode}">ONLINE</span>
       </div>
