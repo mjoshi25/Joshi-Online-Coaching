@@ -1136,3 +1136,103 @@ form label,.form-label{color:#34445d;font-size:13px;font-weight:750}input:not([t
 @media(max-width:420px){
  .home-services-section .service-category-tiles{grid-template-columns:1fr}
 }
+
+
+/* Joshi Online Coaching: site-wide responsive layout normalization */
+:root { color-scheme: light; }
+html { width:100%; overflow-x:hidden; }
+body { width:100%; max-width:100%; overflow-x:hidden; }
+img, video, iframe, canvas, svg { max-width:100%; }
+img, video { height:auto; }
+button, input, select, textarea { max-width:100%; }
+input, select, textarea { min-width:0; }
+pre, code { overflow-wrap:anywhere; }
+p, li, td, th, label, a, small, strong { overflow-wrap:anywhere; }
+main, #main-content { min-width:0; width:100%; }
+main:not(.jc-home):not(.jc-auth-shell),
+#main-content:not(.jc-home):not(.jc-auth-shell) {
+  margin-left:auto; margin-right:auto;
+  padding-left:clamp(14px,3vw,28px);
+  padding-right:clamp(14px,3vw,28px);
+}
+.jc-page, .dashboard-wrap, .page-wrap, .content-wrap, .container, .tc-page,
+.tutor-connect-page, .admin-page, .student-page, .teacher-page {
+  width:min(1240px, calc(100% - 32px));
+  max-width:1240px;
+  margin-left:auto; margin-right:auto;
+  min-width:0;
+}
+.panel, .card, .tc-panel, .tc-card, .auth-card, .form-card {
+  min-width:0; max-width:100%; overflow-wrap:anywhere;
+}
+form { min-width:0; max-width:100%; }
+form input:not([type=checkbox]):not([type=radio]),
+form select, form textarea {
+  width:100%; min-width:0; box-sizing:border-box;
+}
+button, .btn, .jc-btn, input[type=submit] {
+  max-width:100%; white-space:normal; overflow-wrap:anywhere;
+}
+table { max-width:100%; }
+.table-scroll, .table-responsive, .data-table-wrap {
+  display:block; width:100%; max-width:100%; overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.data-table { width:100%; }
+.grid, .form-grid, .detail-grid, .metric-grid, .action-grid,
+.dashboard-grid, .stats-grid, .cards-grid, .tc-grid {
+  min-width:0;
+}
+@media (max-width: 900px) {
+  .jc-page, .dashboard-wrap, .page-wrap, .content-wrap, .container, .tc-page,
+  .tutor-connect-page, .admin-page, .student-page, .teacher-page {
+    width:calc(100% - 28px);
+  }
+  .jc-header-inner { flex-wrap:wrap; }
+  .jc-nav { max-width:100%; }
+  .page-heading { flex-wrap:wrap; }
+  .filter-form { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .filter-form > :last-child { grid-column:1/-1; }
+  .data-table { min-width:640px; }
+}
+@media (max-width: 640px) {
+  body { font-size:14px; }
+  .jc-header-inner { gap:10px; padding:10px 13px; }
+  .jc-brand { min-width:0; max-width:calc(100% - 55px); }
+  .jc-brand-copy { min-width:0; white-space:normal; }
+  .jc-header-actions { width:100%; display:flex; flex-wrap:wrap; }
+  .jc-header-actions > * { flex:1 1 auto; }
+  .jc-page, .dashboard-wrap, .page-wrap, .content-wrap, .container, .tc-page,
+  .tutor-connect-page, .admin-page, .student-page, .teacher-page {
+    width:calc(100% - 20px); padding-left:0; padding-right:0;
+  }
+  main:not(.jc-home):not(.jc-auth-shell),
+  #main-content:not(.jc-home):not(.jc-auth-shell) {
+    padding-left:10px; padding-right:10px;
+  }
+  .page-heading { display:flex; flex-direction:column; align-items:stretch; gap:10px; }
+  .page-heading > *, .page-heading .btn { max-width:100%; }
+  .filter-form { grid-template-columns:minmax(0,1fr); }
+  .filter-form > :last-child { grid-column:auto; }
+  .detail-grid, .form-grid, .action-grid, .dashboard-grid, .stats-grid {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  .metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .panel, .card, .tc-panel, .tc-card, .form-card { padding:16px !important; }
+  .panel h1, .panel h2, .card h1, .card h2 { overflow-wrap:anywhere; }
+  .jc-btn, .btn, button { min-height:42px; }
+  .table-scroll, .table-responsive, .data-table-wrap { margin-left:0; margin-right:0; }
+  .data-table { min-width:600px; font-size:12px; }
+  .detail-list { grid-template-columns:minmax(0,1fr); }
+  .detail-list dd { margin-bottom:8px; }
+  .notification-filters, .tabs, .nav-tabs { max-width:100%; overflow-x:auto; flex-wrap:nowrap; }
+  .notification-filters a, .tabs a, .nav-tabs a { flex:0 0 auto; }
+  .jc-footer-inner { flex-direction:column; }
+  .jc-footer-links { gap:12px; }
+}
+@media (max-width: 380px) {
+  .metric-grid { grid-template-columns:minmax(0,1fr); }
+  .jc-brand-copy { font-size:12px; }
+  .jc-brand-copy small { letter-spacing:.06em; }
+  .jc-header-actions .jc-btn { padding:9px 8px; font-size:11px; }
+}
