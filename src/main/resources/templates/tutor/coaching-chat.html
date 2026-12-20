@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{fragments/layout :: layout(~{::section})}">
+<section class="jc-page-shell" style="max-width:1100px;margin:32px auto;padding:0 18px">
+ <div class="jc-page-heading"><p class="jc-eyebrow">CLASS COMMUNICATION</p><h1>Teacher &amp; student chat</h1><p>Private conversations with a family and group discussions for each enrolled batch.</p></div>
+ <div th:if="${successMessage}" class="jc-alert jc-alert-success" th:text="${successMessage}"></div><div th:if="${errorMessage}" class="jc-alert jc-alert-error" th:text="${errorMessage}"></div>
+ <div class="jc-card" style="padding:20px;margin:18px 0" th:if="${!#lists.isEmpty(batches)}">
+  <form method="get" th:action="@{/tutor-connect/chat}" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
+   <label style="flex:1;min-width:220px">Class / batch<select name="batchId" required><option th:each="b:${batches}" th:value="${b.id}" th:selected="${selectedBatch!=null and selectedBatch.id==b.id}" th:text="${b.name+' · '+b.className+' · '+b.subjectName}"></option></select></label>
+   <label style="min-width:160px">Conversation<select name="scope"><option value="GROUP" th:selected="${scope=='GROUP'}">Batch group chat</option><option value="DIRECT" th:selected="${scope=='DIRECT'}">Private chat</option></select></label>
+   <label th:if="${isTeacher}" style="min-width:200px">Family for private chat<select name="recipientUserId"><option value="">Select enrolled family</option><option th:each="r:${recipients}" th:value="${r.guardianUserId}" th:selected="${recipientUserId==r.guardianUserId}" th:text="${r.studentName+' · '+r.guardianUserId}"></option></select></label>
+   <button class="jc-btn jc-btn-primary" type="submit">Open chat</button>
+  </form>
+ </div>
+ <div class="jc-card" style="padding:22px" th:if="${selectedBatch!=null}">
+  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><h2 th:text="${selectedBatch.name}">Batch</h2><p th:text="${scope=='GROUP'?'Messages visible to the teacher and all currently enrolled families.':'Messages visible only to the teacher and the selected family.'}"></p></div><span class="jc-pill" th:text="${scope=='GROUP'?'GROUP CHAT':'PRIVATE CHAT'}">GROUP CHAT</span></div>
+  <div style="min-height:280px;max-height:520px;overflow:auto;border:1px solid var(--jc-border,#dbe3ef);border-radius:14px;padding:14px;margin:18px 0;background:var(--jc-surface-soft,#f7f9fc)">
+   <div th:if="${#lists.isEmpty(messages)}" style="padding:35px 12px;text-align:center;color:var(--jc-muted,#667085)">No messages yet. Start the conversation.</div>
+   <article th:each="msg:${messages}" style="background:white;border:1px solid #e3e9f2;border-radius:12px;padding:12px 14px;margin:9px 0;max-width:85%">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong th:text="${msg.senderName+' · '+msg.senderRole}">Sender</strong><small th:text="${#temporals.format(msg.sentAt,'dd MMM yyyy HH:mm')}">Date</small></div><p style="white-space:pre-wrap;margin:8px 0 0" th:text="${msg.body}">Message</p>
+   </article>
+  </div>
+  <form method="post" th:action="@{/tutor-connect/chat/send}" style="display:grid;gap:12px">
+   <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="batchId" th:value="${selectedBatch.id}"><input type="hidden" name="scope" th:value="${scope}"><input th:if="${isTeacher and scope=='DIRECT'}" type="hidden" name="recipientUserId" th:value="${recipientUserId}">
+   <label>Your message<textarea name="body" maxlength="2000" required rows="3" placeholder="Write a message to the class or family..."></textarea></label><button class="jc-btn jc-btn-primary" type="submit">Send message</button>
+  </form>
+ </div>
+ <div class="jc-card" style="padding:28px;text-align:center" th:if="${#lists.isEmpty(batches)}"><h2>No active class chats yet</h2><p>Chat becomes available when you are assigned to a batch or enrolled in one.</p></div>
+ <p style="margin:18px 4px;color:var(--jc-muted,#667085);font-size:.9rem">Please keep messages respectful and related to learning. Messages are limited to the teacher and families assigned to the selected batch. Do not share passwords or sensitive personal information.</p>
+</section>
+</html>

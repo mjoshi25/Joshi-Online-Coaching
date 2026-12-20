@@ -8,7 +8,7 @@
   <meta name="robots" content="index,follow">
   <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
   <link rel="stylesheet" th:href="@{/css/app.css(v=102)}">
-  <link rel="stylesheet" th:href="@{/css/joshi-coaching.css(v=7)}">
+  <link rel="stylesheet" th:href="@{/css/joshi-coaching.css(v=8)}">
 </head>
 <body>
 <a class="jc-skip-link" href="#main-content">Skip to content</a>
@@ -30,6 +30,7 @@
         <div class="jc-nav-menu">
           <a th:href="@{/dashboard}">My dashboard</a>
           <a th:href="@{/tutor-connect/classroom}">Classroom</a>
+          <a th:href="@{/tutor-connect/chat}">Teacher &amp; student chat</a>
           <a th:href="@{/tutor-connect/progress}">Parent progress centre</a>
           <a th:href="@{/referrals}">Invite a family</a>
           <a th:href="@{/competitions}">Learning competitions</a>
@@ -48,6 +49,7 @@
       <details class="jc-nav-group" sec:authorize="hasAuthority('ROLE_TEACHER')">
         <summary>Teaching</summary>
         <div class="jc-nav-menu">
+          <a th:href="@{/tutor-connect/chat}">Teacher &amp; student chat</a>
           <a th:href="@{/tutor-connect/teaching/requests}">Demo &amp; tuition requests</a>
           <a th:href="@{/tutor-connect/teaching/whiteboard}">Online whiteboard</a>
           <a th:href="@{/tutor-connect/teaching}">Teacher workspace</a>
@@ -104,7 +106,7 @@
       <p>Personalised teaching, guided practice and meaningful progress for every learner.</p>
     </div>
     <div class="jc-footer-column"><h3>Explore</h3><a th:href="@{/}">Home</a><a th:href="@{/tutor-connect/classes}">Find classes</a><a th:href="@{/competitions}">Learning competitions</a><a th:href="@{/register}">Join a class</a><a th:if="${siteWhatsappLink != null and !#strings.isEmpty(siteWhatsappLink)}" th:href="${siteWhatsappLink}" target="_blank" rel="noopener">WhatsApp us</a></div>
-    <div class="jc-footer-column" sec:authorize="isAuthenticated()"><h3>Your workspace</h3><a th:href="@{/dashboard}">Dashboard</a><a th:href="@{/notifications}">Notifications</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/classroom}">Classroom</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/progress}">Learning progress</a><a sec:authorize="hasAuthority('ROLE_TEACHER')" th:href="@{/tutor-connect/teaching/requests}">Demo &amp; tuition requests</a><a sec:authorize="hasAuthority('ROLE_TEACHER')" th:href="@{/tutor-connect/teaching}">Teacher workspace</a><a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}">Administration</a></div>
+    <div class="jc-footer-column" sec:authorize="isAuthenticated()"><h3>Your workspace</h3><a th:href="@{/dashboard}">Dashboard</a><a th:href="@{/notifications}">Notifications</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/classroom}">Classroom</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/chat}">Teacher &amp; student chat</a><a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/progress}">Learning progress</a><a sec:authorize="hasAuthority('ROLE_TEACHER')" th:href="@{/tutor-connect/chat}">Teacher &amp; student chat</a><a sec:authorize="hasAuthority('ROLE_TEACHER')" th:href="@{/tutor-connect/teaching/requests}">Demo &amp; tuition requests</a><a sec:authorize="hasAuthority('ROLE_TEACHER')" th:href="@{/tutor-connect/teaching}">Teacher workspace</a><a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}">Administration</a></div>
     <div class="jc-footer-column"><h3>Information</h3><a th:href="@{/terms}">Terms &amp; conditions</a><a th:href="@{/login}" sec:authorize="isAnonymous()">Sign in</a></div>
   </div>
   <div class="jc-footer-bottom"><span>© <span th:text="${#dates.year(#dates.createNow())}">2026</span> Joshi Online Coaching Classes</span><span>Learn with confidence. Grow with guidance.</span></div>
