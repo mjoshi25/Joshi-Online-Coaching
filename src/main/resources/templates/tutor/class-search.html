@@ -56,6 +56,7 @@
           <span class="jc-teacher-label">TEACHER</span>
           <h3 th:text="${r.teacher.fullName}">Teacher name</h3>
           <p th:text="${r.teacher.highestQualification}">Qualification</p>
+          <a class="jc-profile-inline-link" th:href="@{/tutor-connect/teachers/{id}(id=${r.teacher.id})}">View profile</a>
         </div>
         <span class="jc-mode-pill" th:text="${r.offering.teachingMode}">ONLINE</span>
       </div>
@@ -83,7 +84,12 @@
         <label>Your enquiry
           <textarea name="message" rows="2" maxlength="1500" required placeholder="Ask about tuition, timings or fees"></textarea>
         </label>
-        <button class="jc-btn jc-btn-primary" type="submit">Send enquiry</button>
+        <div class="jc-enquiry-actions">
+          <button class="jc-btn jc-btn-primary" type="submit">Send enquiry</button>
+          <button class="jc-btn jc-btn-outline" type="button"
+            onclick="const f=this.form;f.querySelector('textarea[name=message]').value='I would like to request a free introductory demo class. Please share the available timings.';f.requestSubmit();">Request free demo</button>
+        </div>
+        <small class="jc-search-hint">A demo request is sent to the teacher as an enquiry. The teacher will confirm availability and timing.</small>
       </form>
       <div sec:authorize="isAnonymous()" class="jc-card-action">
         <a class="jc-btn jc-btn-primary" th:href="@{/login}">Sign in to enquire</a>

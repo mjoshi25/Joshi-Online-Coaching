@@ -1336,7 +1336,6 @@ main a:not(.jc-btn):not(.btn):hover, #main-content a:not(.jc-btn):not(.btn):hove
   .jc-mode-pill { font-size:9px; padding:5px 7px; }
 }
 
-
 /* Priority 2 — parent learning progress centre */
 .jc-progress-page{max-width:1220px;padding-bottom:46px}
 .jc-progress-hero{padding:28px 30px;border:1px solid #e1eaf7;border-radius:22px;background:linear-gradient(120deg,#f0f6ff,#fbf8ff);margin-bottom:20px}

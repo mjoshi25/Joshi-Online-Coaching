@@ -8,6 +8,14 @@ import com.joshi.coaching.tutor.TutorProfileRepository;
 import com.joshi.coaching.tutor.TutorStudentProfileRepository;
 import com.joshi.coaching.tutor.TutorMonthlyBillRepository;
 import com.joshi.coaching.tutor.TutorSafetyReportRepository;
+import com.joshi.coaching.tutor.TutorOffering;
+import com.joshi.coaching.tutor.TutorOfferingRepository;
+import com.joshi.coaching.tutor.TutorConnectSettingsService;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Comparator;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,15 +30,46 @@ public class DashboardController {
     private final TutorMonthlyBillRepository bills;
     private final TutorSafetyReportRepository safety;
     private final AdminAuditEventRepository audit;
+    private final TutorOfferingRepository offerings;
+    private final TutorConnectSettingsService coachingSettings;
 
     public DashboardController(UserAccountRepository users, TutorProfileRepository teachers,
             TutorStudentProfileRepository students, TutorMonthlyBillRepository bills,
-            TutorSafetyReportRepository safety, AdminAuditEventRepository audit) {
+            TutorSafetyReportRepository safety, AdminAuditEventRepository audit,
+            TutorOfferingRepository offerings, TutorConnectSettingsService coachingSettings) {
         this.users = users; this.teachers = teachers; this.students = students;
         this.bills = bills; this.safety = safety; this.audit = audit;
+        this.offerings = offerings; this.coachingSettings = coachingSettings;
     }
 
-    @GetMapping("/") public String home() { return "home"; }
+    @GetMapping("/")
+    public String home(Model model) {
+        List<TutorOffering> published = coachingSettings.get().isEnabled()
+            ? offerings.findByActiveTrueOrderByClassNameAscSubjectAsc() : List.of();
+        List<String> classes = published.stream().map(TutorOffering::getClassName)
+            .filter(org.springframework.util.StringUtils::hasText).map(String::trim).distinct()
+            .sorted(String.CASE_INSENSITIVE_ORDER).toList();
+        List<String> subjects = published.stream().map(TutorOffering::getSubject)
+            .filter(org.springframework.util.StringUtils::hasText).map(String::trim).distinct()
+            .sorted(String.CASE_INSENSITIVE_ORDER).toList();
+        List<Map<String,Object>> featured = new ArrayList<>();
+        for (TutorOffering offering : published) {
+            if (featured.size() >= 6) break;
+            com.joshi.coaching.tutor.TutorProfile teacher = teachers.findById(offering.getTutorProfileId()).orElse(null);
+            if (teacher == null || !"APPROVED".equalsIgnoreCase(teacher.getApplicationStatus())
+                    || !"VERIFIED".equalsIgnoreCase(teacher.getIdentityVerificationStatus())
+                    || teacher.getRegistrationValidUntil() == null
+                    || !teacher.getRegistrationValidUntil().isAfter(Instant.now())) continue;
+            Map<String,Object> card = new HashMap<>();
+            card.put("offering", offering); card.put("teacher", teacher);
+            featured.add(card);
+        }
+        model.addAttribute("homeClasses", classes);
+        model.addAttribute("homeSubjects", subjects);
+        model.addAttribute("featuredTeachers", featured);
+        model.addAttribute("coachingSearchEnabled", coachingSettings.get().isEnabled());
+        return "home";
+    }
 
     @GetMapping("/dashboard") public String dashboard(Principal principal) {
         if (principal == null) return "redirect:/login";
