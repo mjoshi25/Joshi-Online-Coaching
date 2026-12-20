@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::section})}">
+<section class="jc-page">
+ <div class="jc-page-hero"><span class="jc-section-kicker">ADMINISTRATION · PEOPLE</span><h1>Teacher profiles</h1><p>View teacher applications, verification, approved catalogue, published fees and associated student activity.</p></div>
+ <form method="get" th:action="@{/admin/tutor-connect/teachers}" class="jc-feature" style="display:flex;gap:10px;flex-wrap:wrap"><input name="q" th:value="${q}" placeholder="Search teacher name or email" style="flex:1;min-width:220px;padding:12px;border:1px solid #dce4ef;border-radius:10px"><button class="jc-btn jc-btn-primary">Search</button><a class="jc-btn jc-btn-outline" th:href="@{/admin/tutor-connect/teachers}">Clear</a></form>
+ <div class="jc-feature" style="overflow-x:auto;margin-top:18px"><table class="table table-hover" style="width:100%;min-width:760px"><thead><tr><th>Teacher</th><th>Application</th><th>Identity</th><th>Approved classes</th><th>Published offerings</th><th></th></tr></thead><tbody>
+ <tr th:each="row:${teachers}"><td><strong th:text="${row.profile.fullName}"></strong><div class="small text-muted" th:text="${row.profile.email}"></div><div class="small text-muted" th:text="${row.profile.city + ', ' + row.profile.state}"></div></td><td th:text="${row.profile.applicationStatus}"></td><td th:text="${row.profile.identityVerificationStatus}"></td><td th:text="${row.profile.grades == null or #lists.isEmpty(row.profile.grades) ? 'None recorded' : #strings.listJoin(row.profile.grades, ', ')}"></td><td th:text="${row.offeringCount}"></td><td><a class="jc-btn jc-btn-primary" th:href="@{/admin/tutor-connect/teachers/{id}(id=${row.profile.id})}">View full profile</a></td></tr>
+ <tr th:if="${#lists.isEmpty(teachers)}"><td colspan="6">No teacher profiles found.</td></tr>
+ </tbody></table></div>
+</section></html>

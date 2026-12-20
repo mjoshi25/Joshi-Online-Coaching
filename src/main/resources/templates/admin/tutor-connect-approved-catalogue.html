@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::section})}">
+<section class="jc-page">
+ <div class="jc-page-hero"><span class="jc-section-kicker">ADMINISTRATION · CATALOGUE</span><h1>Approved classes and subjects</h1><p>Browse the approved catalogue associated with every teacher. This is separate from the pending approval queue.</p></div>
+ <p><a th:href="@{/admin/tutor-connect/catalogue-requests}">View pending requests</a> · <a th:href="@{/admin/tutor-connect/teachers}">Teacher profiles</a></p>
+ <div class="jc-feature" th:each="p:${profiles}"><h2 th:text="${p.fullName}"></h2><p><span th:text="${p.email}"></span> · <span th:text="${p.applicationStatus}"></span></p><div th:each="c:${p.grades}" style="padding:10px 0;border-top:1px solid #e8edf4"><strong th:text="${c}"></strong><p th:text="${p.subjectsByClass != null and p.subjectsByClass.containsKey(c) ? #strings.listJoin(p.subjectsByClass.get(c), ', ') : 'No class-specific subjects recorded'}"></p></div><p><a th:href="@{/admin/tutor-connect/teachers/{id}(id=${p.id})}">Open full teacher profile</a></p></div>
+ <div class="jc-feature" th:if="${#lists.isEmpty(profiles)}">No approved class catalogue records found.</div>
+</section></html>

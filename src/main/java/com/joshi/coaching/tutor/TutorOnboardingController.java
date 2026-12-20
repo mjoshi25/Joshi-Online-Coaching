@@ -31,11 +31,18 @@ public class TutorOnboardingController {
  private UserAccount user(Principal p){return users.findByEmailIgnoreCase(p.getName()).orElseThrow();}
  @GetMapping("/tutor-connect/apply") public String form(Principal p,Model m){if(!settings.get().isEnabled()){m.addAttribute("closed",true);return "tutor/apply";}m.addAttribute("profile",service.getOrCreate(user(p)));m.addAttribute("settings",settings.get());return "tutor/apply";}
  @PostMapping("/tutor-connect/apply") public String submit(@ModelAttribute TutorProfile form,Principal p,RedirectAttributes ra){try{TutorProfile saved=service.saveApplication(user(p),form);ra.addFlashAttribute("successMessage",saved.getApplicationStatus().equals("SUBMITTED")?"Application submitted for Admin review.":"Profile saved. Complete the required document steps before review.");}catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}return "redirect:/tutor-connect/apply";}
+ @GetMapping("/admin/tutor-connect/catalogue")
+ public String approvedCatalogue(Model model){
+  model.addAttribute("profiles",profiles.findAll().stream()
+   .filter(profile->(profile.getGrades()!=null&&!profile.getGrades().isEmpty())||(profile.getSubjectsByClass()!=null&&!profile.getSubjectsByClass().isEmpty()))
+   .toList());
+  return "admin/tutor-connect-approved-catalogue";
+ }
  @GetMapping("/admin/tutor-connect/catalogue-requests")
  public String catalogueRequests(Model model){
   List<TutorProfile> pending=profiles.findTop300ByOrderByUpdatedAtDesc().stream()
-   .filter(profile->!profile.getPendingGrades().isEmpty()
-    ||!profile.getPendingSubjects().isEmpty()
+   .filter(profile->(profile.getPendingGrades()!=null&&!profile.getPendingGrades().isEmpty())
+    ||(profile.getPendingSubjects()!=null&&!profile.getPendingSubjects().isEmpty())
     ||(profile.getPendingSubjectsByClass()!=null&&!profile.getPendingSubjectsByClass().isEmpty()))
    .toList();
   model.addAttribute("profiles",pending);
@@ -45,6 +52,7 @@ public class TutorOnboardingController {
  public String requestCatalogueItem(@RequestParam String type,@RequestParam String value,@RequestParam(required=false) String className,Principal p,RedirectAttributes ra){
   try{
    TutorProfile profile=profiles.findByUserId(user(p).getId()).orElseThrow(()->new IllegalStateException("Complete your teacher profile first."));
+   normalizeCatalogue(profile);
    if(!"APPROVED".equals(profile.getApplicationStatus())||profile.getRegistrationValidUntil()==null||!profile.getRegistrationValidUntil().isAfter(java.time.Instant.now()))
     throw new IllegalStateException("Your teacher profile must be approved and active before requesting catalogue changes.");
    String clean=value==null?"":value.trim().replaceAll("\\s+"," ");
@@ -57,7 +65,8 @@ public class TutorOnboardingController {
     String selectedClass=className==null?"":className.trim();
     if(!profile.getGrades().contains(selectedClass))throw new IllegalArgumentException("Select one of your approved classes before requesting a subject.");
     List<String> pending=profile.getPendingSubjectsByClass().computeIfAbsent(selectedClass,k->new ArrayList<>());
-    if(profile.getSubjects().stream().anyMatch(x->x.equalsIgnoreCase(clean))||pending.stream().anyMatch(x->x.equalsIgnoreCase(clean)))throw new IllegalArgumentException("This subject is already approved or pending.");
+    List<String> approvedForClass=profile.getSubjectsByClass().getOrDefault(selectedClass,new ArrayList<>());
+    if(approvedForClass.stream().anyMatch(x->x.equalsIgnoreCase(clean))||pending.stream().anyMatch(x->x.equalsIgnoreCase(clean)))throw new IllegalArgumentException("This subject is already approved or pending for the selected class.");
     pending.add(clean);
    }else throw new IllegalArgumentException("Choose class or subject.");
    profile.setUpdatedAt(java.time.Instant.now());profiles.save(profile);
@@ -69,6 +78,7 @@ public class TutorOnboardingController {
  public String catalogueDecision(@PathVariable String id,@RequestParam String type,@RequestParam String value,@RequestParam(required=false) String className,@RequestParam String decision,Principal p,RedirectAttributes ra){
   try{
    TutorProfile profile=profiles.findById(id).orElseThrow();
+   normalizeCatalogue(profile);
    boolean approve="APPROVE".equals(decision);
    if(!approve&&!"REJECT".equals(decision))throw new IllegalArgumentException("Invalid decision.");
    if("CLASS".equals(type)){
@@ -160,4 +170,12 @@ public class TutorOnboardingController {
  @GetMapping("/admin/tutor-connect/applications/{id}") public String detail(@PathVariable String id,Model m){m.addAttribute("profile",profiles.findById(id).orElseThrow());return "admin/tutor-connect-application-detail";}
  @PostMapping("/admin/tutor-connect/applications/{id}/document") public String verifyDoc(@PathVariable String id,@RequestParam String type,@RequestParam String status,Principal p,RedirectAttributes ra){try{service.verifyDocument(profiles.findById(id).orElseThrow(),type,status,p.getName());audit.record(p.getName(),"TEACHER_DOCUMENT_"+status,"TEACHER_PROFILE",id,type+" document "+status);ra.addFlashAttribute("successMessage","Document verification updated.");}catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}return "redirect:/admin/tutor-connect/applications/"+id;}
  @PostMapping("/admin/tutor-connect/applications/{id}/decision") public String decision(@PathVariable String id,@RequestParam String decision,@RequestParam(required=false) String note,Principal p,RedirectAttributes ra){try{service.decide(profiles.findById(id).orElseThrow(),decision,note,p.getName());audit.record(p.getName(),"TEACHER_APPLICATION_"+decision,"TEACHER_PROFILE",id,"Teacher application decision: "+decision);ra.addFlashAttribute("successMessage","Tutor application status updated.");}catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}return "redirect:/admin/tutor-connect/applications/"+id;}
+ private void normalizeCatalogue(TutorProfile profile){
+  if(profile.getGrades()==null)profile.setGrades(new ArrayList<>());
+  if(profile.getPendingGrades()==null)profile.setPendingGrades(new ArrayList<>());
+  if(profile.getPendingSubjects()==null)profile.setPendingSubjects(new ArrayList<>());
+  if(profile.getSubjects()==null)profile.setSubjects(new ArrayList<>());
+  if(profile.getSubjectsByClass()==null)profile.setSubjectsByClass(new java.util.LinkedHashMap<>());
+  if(profile.getPendingSubjectsByClass()==null)profile.setPendingSubjectsByClass(new java.util.LinkedHashMap<>());
+ }
 }

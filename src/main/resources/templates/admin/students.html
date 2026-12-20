@@ -12,7 +12,7 @@
       <thead><tr><th>Learner</th><th>Grade</th><th>Subjects</th><th>Learning mode</th><th>Parent / guardian</th><th>Consent</th><th>Admission</th><th>Added</th></tr></thead>
       <tbody>
         <tr th:each="s : ${students}">
-          <td><strong th:text="${s.studentDisplayName}">Learner</strong><div class="small text-muted" th:text="${s.ageBand}"></div></td>
+          <td><strong th:text="${s.studentDisplayName}">Learner</strong><div class="small text-muted" th:text="${s.ageBand}"></div><a th:href="@{/admin/students/{id}(id=${s.id})}">View full profile</a></td>
           <td th:text="${s.grade}">—</td>
           <td th:text="${s.subjects == null or #lists.isEmpty(s.subjects) ? '—' : #strings.listJoin(s.subjects, ', ')}">—</td>
           <td th:text="${s.learningMode}">—</td>
