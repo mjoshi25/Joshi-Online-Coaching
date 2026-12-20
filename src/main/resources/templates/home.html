@@ -6,7 +6,7 @@
 <meta name="description" content="Joshi Online Coaching Classes — guided learning, live classes, practice and progress in one place.">
 <title>Joshi Online Coaching Classes | Learn with confidence</title>
 <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
-<link rel="stylesheet" th:href="@{/css/joshi-coaching.css(v=3)}">
+<link rel="stylesheet" th:href="@{/css/joshi-coaching.css(v=2)}">
 </head>
 <body class="jc-home">
 <header th:replace="~{fragments/layout :: header}"></header>
@@ -35,60 +35,6 @@
         <div class="jc-float jc-float-one">✦ Guided learning<small>Lessons built around understanding</small></div>
         <div class="jc-float jc-float-two">✓ Progress that matters<small>Practice, feedback and growth</small></div>
       </div>
-    </div>
-  </section>
-
-
-
-  <section class="jc-home-search" aria-labelledby="home-search-title">
-    <div class="jc-home-search-copy">
-      <span class="jc-section-kicker">FIND YOUR LEARNING MATCH</span>
-      <h2 id="home-search-title">The right teacher can change the way you learn.</h2>
-      <p>Choose a class and subject to discover teachers with published coaching options.</p>
-    </div>
-    <form class="jc-home-search-form" method="get" th:action="@{/tutor-connect/classes}">
-      <label><span>Class</span>
-        <select name="className">
-          <option value="">Select class</option>
-          <option th:each="c:${homeClasses}" th:value="${c}" th:text="${c}"></option>
-        </select>
-      </label>
-      <label><span>Subject</span>
-        <select name="subject">
-          <option value="">Select subject</option>
-          <option th:each="s:${homeSubjects}" th:value="${s}" th:text="${s}"></option>
-        </select>
-      </label>
-      <button class="jc-btn jc-btn-primary" type="submit" th:disabled="${!coachingSearchEnabled}">Find teachers <span>→</span></button>
-      <p class="jc-home-search-note" th:if="${#lists.isEmpty(homeClasses)}">Teacher listings will appear here as approved teachers publish their classes.</p>
-    </form>
-  </section>
-
-  <section class="jc-section jc-featured-section" th:if="${!#lists.isEmpty(featuredTeachers)}">
-    <div class="jc-section-head jc-featured-head">
-      <div><span class="jc-section-kicker">DISCOVER GREAT TEACHERS</span><h2>Explore published coaching options</h2>
-        <p>Browse active class and subject offerings from approved teachers.</p></div>
-      <a class="jc-btn jc-btn-outline" th:href="@{/tutor-connect/classes}">View all teachers →</a>
-    </div>
-    <div class="jc-featured-grid">
-      <article class="jc-featured-teacher" th:each="item:${featuredTeachers}">
-        <div class="jc-featured-top">
-          <span class="jc-featured-avatar" th:text="${#strings.isEmpty(item.teacher.fullName) ? 'T' : #strings.substring(item.teacher.fullName,0,1).toUpperCase()}">T</span>
-          <span class="jc-verified-label">✓ Verified teacher</span>
-        </div>
-        <h3 th:text="${item.teacher.fullName}">Teacher name</h3>
-        <p class="jc-featured-qualification" th:text="${item.teacher.highestQualification}">Qualification</p>
-        <div class="jc-featured-subject">
-          <strong th:text="${item.offering.subject}">Mathematics</strong>
-          <span th:text="${item.offering.className}">Class 8</span>
-        </div>
-        <div class="jc-featured-meta">
-          <span th:text="${item.offering.teachingMode}">ONLINE</span>
-          <strong th:text="${'₹'+item.offering.hourlyFeeRupees+' / hour'}">₹400 / hour</strong>
-        </div>
-        <a class="jc-btn jc-btn-outline jc-featured-action"
-           th:href="@{/tutor-connect/teachers/{id}(id=${item.teacher.id})}">View teacher profile</a>
-      </article>
     </div>
   </section>
 

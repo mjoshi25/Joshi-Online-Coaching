@@ -1335,3 +1335,54 @@ main a:not(.jc-btn):not(.btn):hover, #main-content a:not(.jc-btn):not(.btn):hove
   .jc-teacher-facts { grid-template-columns:minmax(0,1fr); }
   .jc-mode-pill { font-size:9px; padding:5px 7px; }
 }
+
+
+/* Priority 2 — parent learning progress centre */
+.jc-progress-page{max-width:1220px;padding-bottom:46px}
+.jc-progress-hero{padding:28px 30px;border:1px solid #e1eaf7;border-radius:22px;background:linear-gradient(120deg,#f0f6ff,#fbf8ff);margin-bottom:20px}
+.jc-progress-hero h1{margin:8px 0;color:#172b4a;font-size:clamp(27px,4vw,39px);letter-spacing:-.035em}
+.jc-progress-hero p{max-width:760px;color:#64748b;line-height:1.65}
+.jc-progress-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.jc-progress-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0 34px}
+.jc-progress-stats article{min-width:0;padding:18px;border:1px solid #e3eaf3;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(26,52,88,.045)}
+.jc-progress-stats span,.jc-progress-stats strong,.jc-progress-stats small{display:block}
+.jc-progress-stats span{color:#66758c;font-size:12px;font-weight:750}
+.jc-progress-stats strong{margin:7px 0;color:#1d3e70;font-size:27px;line-height:1.2}
+.jc-progress-stats small{color:#8a96a8;font-size:11px}
+.jc-progress-section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:0 0 16px}
+.jc-progress-section-head h2{margin:5px 0;color:#172b4a;font-size:25px}
+.jc-learner-progress-list{display:grid;gap:18px}
+.jc-learner-progress-card{padding:22px;border:1px solid #e2e9f2;border-radius:19px;background:#fff;box-shadow:0 8px 25px rgba(22,48,86,.055);min-width:0}
+.jc-learner-progress-top{display:flex;align-items:center;gap:13px;min-width:0}
+.jc-learner-avatar{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#174d91,#3a88d8);color:#fff;font-size:20px;font-weight:900}
+.jc-learner-identity{flex:1;min-width:0}
+.jc-learner-identity h3{margin:0;color:#1d3558;font-size:18px}
+.jc-learner-identity p{margin:4px 0 0;color:#77859a;font-size:12px}
+.jc-consent-state{padding:7px 10px;border-radius:999px;font-size:10px;font-weight:850}
+.jc-consent-state.is-active{background:#e8f7ef;color:#18734c}
+.jc-consent-state.is-pending{background:#fff4df;color:#986315}
+.jc-learner-metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:20px 0}
+.jc-learner-metrics>div{padding:12px;border-radius:12px;background:#f5f8fc;min-width:0}
+.jc-learner-metrics strong,.jc-learner-metrics span{display:block}
+.jc-learner-metrics strong{color:#214a83;font-size:20px}
+.jc-learner-metrics span{margin-top:3px;color:#738198;font-size:10px;font-weight:700}
+.jc-progress-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.jc-progress-columns section{padding:15px;border:1px solid #edf1f6;border-radius:13px;min-width:0}
+.jc-progress-columns h4{margin:0 0 10px;color:#2c405e;font-size:13px}
+.jc-progress-muted{color:#8792a2;font-size:12px}
+.jc-progress-record{display:block;padding:9px 0;border-top:1px solid #f0f3f7;min-width:0}
+.jc-progress-record:first-of-type{border-top:0}
+.jc-progress-record strong,.jc-progress-record span{display:block;overflow-wrap:anywhere}
+.jc-progress-record strong{color:#334a69;font-size:12px}
+.jc-progress-record span{margin-top:3px;color:#8290a3;font-size:11px}
+.jc-progress-link:hover strong{color:#245db0}
+.jc-learner-card-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px;padding-top:15px;border-top:1px solid #edf1f6}
+.jc-progress-empty{padding:36px 20px;border:1px dashed #cbd8e8;border-radius:17px;text-align:center;background:#fbfcff}
+.jc-progress-empty h3{color:#243b5b}
+.jc-progress-empty p{color:#748196}
+.jc-progress-note{margin-top:20px;padding:15px 17px;border-radius:13px;background:#f4f7fb;color:#60718a;font-size:12px}
+.jc-progress-note strong{color:#344b6a}
+.jc-progress-note p{margin:5px 0 0;line-height:1.6}
+@media(max-width:900px){.jc-progress-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.jc-learner-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.jc-progress-hero{padding:20px 17px}.jc-progress-section-head{align-items:flex-start;flex-direction:column}.jc-progress-section-head .jc-btn{width:100%}.jc-progress-columns{grid-template-columns:minmax(0,1fr)}.jc-learner-progress-card{padding:16px}.jc-learner-progress-top{flex-wrap:wrap}.jc-consent-state{margin-left:61px}.jc-learner-card-actions .jc-btn{width:100%}}
+@media(max-width:380px){.jc-progress-stats{grid-template-columns:minmax(0,1fr)}.jc-learner-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}

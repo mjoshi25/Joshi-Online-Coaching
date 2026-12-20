@@ -32,7 +32,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/mobile/auth/login", "/api/mobile/auth/register").permitAll()
                 .requestMatchers("/api/mobile/auth/me", "/api/mobile/tutor-connect/**").authenticated()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
-                .requestMatchers("/tutor-connect/tutors", "/tutor-connect/classes", "/tutor-connect/teachers/**").permitAll()
+                .requestMatchers("/tutor-connect/tutors", "/tutor-connect/classes").permitAll()
                 // Parent/tutor workflows are not admin workflows. Keep administrators
                 // on the dedicated coaching administration routes.
                 .requestMatchers("/tutor-connect/**").hasAnyRole("CUSTOMER", "TEACHER")
