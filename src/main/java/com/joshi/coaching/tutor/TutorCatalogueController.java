@@ -19,7 +19,8 @@ public class TutorCatalogueController {
  private final TutorStudentProfileRepository students;
  private final TutorEngagementService engagements;
  private final TutorConnectSettingsService settings;
- public TutorCatalogueController(UserAccountRepository u,TutorProfileRepository p,TutorOfferingRepository o,TutorStudentProfileRepository s,TutorEngagementService e,TutorConnectSettingsService c){users=u;profiles=p;offerings=o;students=s;engagements=e;settings=c;}
+ private final TutorAvailabilityRepository availability;
+ public TutorCatalogueController(UserAccountRepository u,TutorProfileRepository p,TutorOfferingRepository o,TutorStudentProfileRepository s,TutorEngagementService e,TutorConnectSettingsService c,TutorAvailabilityRepository a){users=u;profiles=p;offerings=o;students=s;engagements=e;settings=c;availability=a;}
  private boolean sameClass(String a,String b){String x=a==null?"":a.replaceAll("[^0-9]","");String y=b==null?"":b.replaceAll("[^0-9]","");return !x.isEmpty()&&x.equals(y);}
  private UserAccount account(Principal p){return users.findByEmailIgnoreCase(p.getName()).orElseThrow();}
  private TutorProfile approvedTeacher(Principal p){UserAccount u=account(p);TutorProfile t=profiles.findByUserId(u.getId()).orElseThrow(()->new IllegalStateException("Complete your teacher profile first."));if(!"APPROVED".equals(t.getApplicationStatus())||t.getRegistrationValidUntil()==null||!t.getRegistrationValidUntil().isAfter(Instant.now())||!"VERIFIED".equals(t.getIdentityVerificationStatus()))throw new IllegalStateException("Your teacher profile must be approved, verified and currently active before publishing classes.");return t;}
@@ -41,6 +42,7 @@ public class TutorCatalogueController {
    .stream().filter(TutorOffering::isActive).toList();
   m.addAttribute("teacher",teacher);
   m.addAttribute("offerings",activeOfferings);
+  m.addAttribute("availability",availability.findByTutorProfileIdAndActiveTrueOrderByDayOfWeekAscStartTimeAsc(teacher.getId()));
   return "tutor/public-teacher-profile";
  }
  @PostMapping("/tutor-connect/classes/enquire") public String enquire(@RequestParam String offeringId,@RequestParam String studentId,@RequestParam String message,Principal p,RedirectAttributes ra){try{UserAccount parent=account(p);TutorOffering o=offerings.findById(offeringId).filter(TutorOffering::isActive).orElseThrow(()->new IllegalArgumentException("This class is no longer available."));TutorStudentProfile student=students.findById(studentId).filter(x->parent.getId().equals(x.getGuardianUserId())&&x.isGuardianConsent()&&TutorStudentService.CONSENT_VERSION.equals(x.getConsentVersion())).orElseThrow(()->new IllegalArgumentException("Choose a learner profile with current guardian consent."));if(!sameClass(o.getClassName(),student.getGrade()))throw new IllegalArgumentException("This teacher's offering does not match the learner's class.");TutorEngagement e=engagements.enquire(parent,o.getTutorProfileId(),studentId,o.getSubject(),message);engagements.setAdvertisedRateSnapshot(parent,e.getId(),Math.toIntExact(o.getHourlyFeeRupees()));ra.addFlashAttribute("successMessage","Your enquiry has been sent to the teacher.");return "redirect:/tutor-connect/enquiries/"+e.getId();}catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());return "redirect:/tutor-connect/classes";}}

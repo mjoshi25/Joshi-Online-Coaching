@@ -1385,3 +1385,43 @@ main a:not(.jc-btn):not(.btn):hover, #main-content a:not(.jc-btn):not(.btn):hove
 @media(max-width:900px){.jc-progress-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.jc-learner-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.jc-progress-hero{padding:20px 17px}.jc-progress-section-head{align-items:flex-start;flex-direction:column}.jc-progress-section-head .jc-btn{width:100%}.jc-progress-columns{grid-template-columns:minmax(0,1fr)}.jc-learner-progress-card{padding:16px}.jc-learner-progress-top{flex-wrap:wrap}.jc-consent-state{margin-left:61px}.jc-learner-card-actions .jc-btn{width:100%}}
 @media(max-width:380px){.jc-progress-stats{grid-template-columns:minmax(0,1fr)}.jc-learner-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Priority 3 — teacher availability and growth workspace */
+.jc-growth-page{max-width:1200px;padding-bottom:44px}
+.jc-growth-hero{padding:28px 30px;border-radius:22px;border:1px solid #dce8f7;background:linear-gradient(120deg,#eef5ff,#f8f4ff);margin-bottom:20px}
+.jc-growth-hero h1{margin:7px 0;color:#172b4a;font-size:clamp(27px,4vw,38px)}
+.jc-growth-hero p{max-width:720px;color:#65758d;line-height:1.65}
+.jc-growth-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.jc-growth-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px 0 22px}
+.jc-growth-stats article{padding:17px;border:1px solid #e3eaf3;border-radius:15px;background:#fff;min-width:0}
+.jc-growth-stats span,.jc-growth-stats strong,.jc-growth-stats small{display:block}
+.jc-growth-stats span{color:#718096;font-size:11px;font-weight:800}
+.jc-growth-stats strong{margin:7px 0;color:#24518d;font-size:27px}
+.jc-growth-stats small{color:#8a96a8;font-size:10px}
+.jc-growth-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:18px}
+.jc-growth-panel{padding:22px;border:1px solid #e2e9f2;border-radius:18px;background:#fff;box-shadow:0 7px 24px rgba(22,48,86,.05);min-width:0}
+.jc-growth-panel h2{margin:6px 0 9px;color:#1d3558;font-size:21px}
+.jc-growth-muted{color:#77859a;font-size:12px;line-height:1.6}
+.jc-growth-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.jc-growth-form label{display:grid;gap:6px;color:#34445d;font-size:12px;font-weight:800}
+.jc-growth-form input,.jc-growth-form select{width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #d8e1ed;border-radius:10px;background:#fff;color:#243653;box-sizing:border-box}
+.jc-growth-form button{align-self:end;min-height:44px}
+.jc-growth-slots{display:grid;gap:8px}
+.jc-growth-slots article{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid #edf1f6;border-radius:12px}
+.jc-growth-slots article>div{min-width:0}
+.jc-growth-slots strong,.jc-growth-slots span{display:block}
+.jc-growth-slots strong{color:#2c4567;font-size:13px}
+.jc-growth-slots span{margin-top:3px;color:#7a8798;font-size:11px}
+.jc-growth-empty{padding:16px;border:1px dashed #d3deeb;border-radius:12px;color:#7a8798;font-size:12px}
+.jc-growth-guidance ul{padding-left:19px;color:#64748b;font-size:13px;line-height:1.8}
+.jc-growth-guidance .jc-btn{display:flex;margin-top:10px}
+.jc-growth-note{margin-top:18px;padding:14px 16px;border-radius:12px;background:#f3f7fc;color:#64748b;font-size:12px}
+.jc-growth-note p{margin:5px 0 0;line-height:1.6}
+.jc-public-availability{display:grid;gap:8px;margin-top:12px}
+.jc-public-availability>div{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid #edf1f6;border-radius:10px}
+.jc-public-availability strong{min-width:100px;color:#2c4567;font-size:12px}
+.jc-public-availability span{color:#61738d;font-size:12px}
+.jc-public-availability small{margin-left:auto;color:#4770a5;font-size:10px;font-weight:800}
+@media(max-width:900px){.jc-growth-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.jc-growth-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.jc-growth-hero{padding:20px 17px}.jc-growth-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.jc-growth-panel{padding:16px}.jc-growth-form{grid-template-columns:minmax(0,1fr)}.jc-growth-slots article{align-items:flex-start}.jc-public-availability>div{flex-wrap:wrap}.jc-public-availability strong{min-width:0}}

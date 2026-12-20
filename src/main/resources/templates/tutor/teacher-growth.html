@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::section})}">
+<section class="jc-page jc-growth-page">
+ <header class="jc-growth-hero">
+  <span class="jc-section-kicker">TEACHER SUCCESS CENTRE</span>
+  <h1>Grow your teaching practice</h1>
+  <p>Manage the times you are available and review activity from your enquiries, demos and active tuition.</p>
+  <div class="jc-growth-actions">
+   <a class="jc-btn jc-btn-primary" th:href="@{/tutor-connect/teaching/classes}">Manage classes &amp; fees</a>
+   <a class="jc-btn jc-btn-outline" th:href="@{/tutor-connect/enquiries}">Manage enquiries</a>
+  </div>
+ </header>
+ <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+ <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+ <div class="jc-growth-stats">
+  <article><span>Enquiries received</span><strong th:text="${enquiryCount}">0</strong><small>All enquiries associated with your teacher account</small></article>
+  <article><span>Demo requests</span><strong th:text="${demoRequests}">0</strong><small>Requested or confirmed demos</small></article>
+  <article><span>Pending demos</span><strong th:text="${pendingDemos}">0</strong><small>Awaiting your decision</small></article>
+  <article><span>Active tuition</span><strong th:text="${activeAgreements}">0</strong><small>Accepted agreements</small></article>
+  <article><span>Booking requests</span><strong th:text="${bookingRequests}">0</strong><small>Requests received</small></article>
+ </div>
+ <div class="jc-growth-grid">
+  <section class="jc-growth-panel">
+   <span class="jc-section-kicker">YOUR CALENDAR</span><h2>Set weekly availability</h2>
+   <p class="jc-growth-muted">Add the days and time windows when parents can request a demo or discuss a lesson. Overlapping slots are prevented.</p>
+   <form method="post" th:action="@{/tutor-connect/teaching/growth/availability}" class="jc-growth-form">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+    <label>Day<select name="dayOfWeek" required><option value="">Choose day</option><option th:each="d:${days}" th:value="${d}" th:text="${#strings.capitalize(#strings.toLowerCase(d))}"></option></select></label>
+    <label>Available from<input type="time" name="startTime" required></label>
+    <label>Available until<input type="time" name="endTime" required></label>
+    <label>Teaching mode<select name="teachingMode"><option value="BOTH">Online or home tuition</option><option value="ONLINE">Online only</option><option value="HOME_TUITION">Home tuition only</option></select></label>
+    <button class="jc-btn jc-btn-primary" type="submit">Add availability</button>
+   </form>
+   <div class="jc-growth-slots">
+    <div th:if="${#lists.isEmpty(availability)}" class="jc-growth-empty">You have not added availability yet.</div>
+    <article th:each="slot:${availability}" th:if="${slot.active}">
+     <div><strong th:text="${#strings.capitalize(#strings.toLowerCase(slot.dayOfWeek))}">Monday</strong><span th:text="${slot.startTime+' – '+slot.endTime+' · '+slot.teachingMode}">Time</span></div>
+     <form method="post" th:action="@{/tutor-connect/teaching/growth/availability/{id}/remove(id=${slot.id})}">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <button type="submit" class="jc-btn jc-btn-quiet">Remove</button>
+     </form>
+    </article>
+   </div>
+  </section>
+  <section class="jc-growth-panel jc-growth-guidance">
+   <span class="jc-section-kicker">BUILD PARENT CONFIDENCE</span><h2>Make your profile stand out</h2>
+   <ul>
+    <li>Keep your qualifications and teaching experience up to date.</li>
+    <li>Publish clear class-wise subject fees and teaching modes.</li>
+    <li>Respond promptly to new enquiries and demo requests.</li>
+    <li>Keep your weekly availability accurate.</li>
+    <li>Use the classroom to record sessions, attendance and learning work.</li>
+   </ul>
+   <a class="jc-btn jc-btn-outline" th:href="@{/tutor-connect/apply}">Update teacher profile</a>
+   <a class="jc-btn jc-btn-outline" th:href="@{/tutor-connect/teaching/classes}">Update published offerings</a>
+  </section>
+ </div>
+ <div class="jc-growth-note"><strong>About these figures</strong><p>Counts are calculated from your existing enquiry and tuition records. They are not ratings or performance scores. Availability is a weekly preference and does not automatically confirm a demo or booking.</p></div>
+</section>
+</html>

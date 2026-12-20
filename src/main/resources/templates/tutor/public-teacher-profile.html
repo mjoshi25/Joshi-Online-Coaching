@@ -24,6 +24,17 @@
           <div><small>Location</small><strong th:text="${(teacher.city != null ? teacher.city : '') + (teacher.state != null ? ', '+teacher.state : '')}">Location</strong></div>
         </div>
       </section>
+      <section class="jc-profile-panel" th:if="${!#lists.isEmpty(availability)}">
+        <h2>Weekly availability</h2>
+        <p>These are the teacher's preferred times for lessons and demo discussions. Final timing is confirmed directly with the teacher.</p>
+        <div class="jc-public-availability">
+          <div th:each="slot:${availability}">
+            <strong th:text="${#strings.capitalize(#strings.toLowerCase(slot.dayOfWeek))}">Monday</strong>
+            <span th:text="${slot.startTime+' – '+slot.endTime}">10:00 – 12:00</span>
+            <small th:text="${slot.teachingMode}">ONLINE</small>
+          </div>
+        </div>
+      </section>
     </div>
     <aside class="jc-profile-offerings">
       <div class="jc-profile-panel">
