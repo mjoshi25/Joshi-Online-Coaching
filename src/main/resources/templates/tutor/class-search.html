@@ -1,1 +1,99 @@
-<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{fragments/layout :: layout(~{::section})}"><section class="container py-4"><div class="jc-page-heading"><p class="eyebrow">JOSHI ONLINE COACHING</p><h1>Find a class &amp; teacher</h1><p>Search by your learner's class or the subject they need help with. Send an enquiry directly to the teacher.</p></div><div th:if="${closed}" class="alert alert-info">Tutor Connect is temporarily unavailable.</div><form class="card p-3 mb-4 row g-3" method="get" th:action="@{/tutor-connect/classes}"><div class="col-md-5"><label class="form-label">Class</label><input class="form-control" name="className" th:value="${className}" placeholder="e.g. Class 8"></div><div class="col-md-5"><label class="form-label">Subject</label><input class="form-control" name="subject" th:value="${subject}" placeholder="e.g. Mathematics"></div><div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100">Search</button></div></form><div th:if="${#lists.isEmpty(results)}" class="alert alert-light">No published classes match your search. Try another class or subject.</div><div class="row g-3"><div class="col-lg-6" th:each="r:${results}"><article class="card h-100 p-4"><div class="d-flex justify-content-between gap-2"><span class="badge text-bg-light" th:text="${r.offering.className}">Class</span><span class="badge text-bg-success" th:text="${r.offering.teachingMode}">Mode</span></div><h2 class="h4 mt-3" th:text="${r.offering.subject}">Subject</h2><p class="mb-1 fw-semibold" th:text="${r.teacher.fullName}">Teacher</p><p class="text-muted" th:text="${r.teacher.highestQualification+' · '+r.teacher.teachingExperience}">Qualification</p><p class="fs-5 fw-bold" th:text="${'₹'+r.offering.hourlyFeeRupees+' per hour'}">₹300 per hour</p><p class="text-muted" th:text="${r.teacher.city+', '+r.teacher.state}">Location</p><form sec:authorize="hasRole('CUSTOMER')" method="post" th:action="@{/tutor-connect/classes/enquire}" class="mt-auto"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="offeringId" th:value="${r.offering.id}"><label class="form-label">Learner</label><select class="form-select mb-2" name="studentId" required><option value="">Choose learner</option><option th:each="l:${learners}" th:value="${l.id}" th:text="${l.studentDisplayName+' — '+l.grade}"></option></select><label class="form-label">Your enquiry</label><textarea class="form-control mb-3" name="message" rows="3" maxlength="1500" required placeholder="Ask about the tuition, timings or fees"></textarea><button class="btn btn-primary w-100">Send enquiry to teacher</button></form><div sec:authorize="isAnonymous()" class="mt-auto"><a class="btn btn-primary w-100" th:href="@{/login}">Sign in to enquire</a></div></article></div></div><div class="mt-4"><a th:href="@{/tutor-connect/enquiries}">View my teacher enquiries</a> · <a th:href="@{/tutor-connect/students}">Manage learner profiles</a></div></section></html>
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout(~{::section})}">
+<section class="jc-page jc-search-page">
+  <div class="jc-page-hero jc-search-hero">
+    <span class="jc-section-kicker">JOSHI ONLINE COACHING</span>
+    <h1>Find the right class &amp; teacher</h1>
+    <p>Choose a class and subject to discover verified teachers, compare teaching options and send an enquiry.</p>
+  </div>
+
+  <div th:if="${closed}" class="alert alert-info">Tutor Connect is temporarily unavailable.</div>
+
+  <form class="jc-search-panel" method="get" th:action="@{/tutor-connect/classes}">
+    <div class="jc-search-fields">
+      <label class="jc-search-field">
+        <span>Class</span>
+        <select name="className" aria-label="Select class">
+          <option value="">All classes</option>
+          <option th:each="c:${availableClasses}" th:value="${c}" th:text="${c}" th:selected="${className == c}"></option>
+        </select>
+      </label>
+      <label class="jc-search-field">
+        <span>Subject</span>
+        <select name="subject" aria-label="Select subject">
+          <option value="">All subjects</option>
+          <option th:each="s:${availableSubjects}" th:value="${s}" th:text="${s}" th:selected="${subject == s}"></option>
+        </select>
+      </label>
+      <button class="jc-btn jc-btn-primary jc-search-submit" type="submit">Search classes</button>
+    </div>
+    <p class="jc-search-hint">Select one or both filters. You can browse all currently published classes.</p>
+  </form>
+
+  <div class="jc-results-heading">
+    <div>
+      <span class="jc-section-kicker">TEACHER DIRECTORY</span>
+      <h2>Available teachers</h2>
+      <p>Explore published class and subject offerings.</p>
+    </div>
+    <span class="jc-result-count" th:text="${#lists.size(results) + ' matching options'}">0 matching options</span>
+  </div>
+
+  <div th:if="${#lists.isEmpty(results)}" class="jc-empty-results">
+    <span class="jc-empty-icon">⌕</span>
+    <h3>No matching classes found</h3>
+    <p>Try another class or subject, or clear the filters to see all available teachers.</p>
+    <a class="jc-btn jc-btn-outline" th:href="@{/tutor-connect/classes}">Clear search</a>
+  </div>
+
+  <div class="jc-teacher-results" th:unless="${#lists.isEmpty(results)}">
+    <article class="jc-teacher-card" th:each="r:${results}">
+      <div class="jc-teacher-card-top">
+        <div class="jc-teacher-avatar" aria-hidden="true"
+             th:text="${#strings.substring(r.teacher.fullName,0,1).toUpperCase()}">T</div>
+        <div class="jc-teacher-heading">
+          <span class="jc-teacher-label">TEACHER</span>
+          <h3 th:text="${r.teacher.fullName}">Teacher name</h3>
+          <p th:text="${r.teacher.highestQualification}">Qualification</p>
+        </div>
+        <span class="jc-mode-pill" th:text="${r.offering.teachingMode}">ONLINE</span>
+      </div>
+
+      <div class="jc-offering-title">
+        <span class="jc-offering-class" th:text="${r.offering.className}">Class 8</span>
+        <h2 th:text="${r.offering.subject}">Mathematics</h2>
+      </div>
+
+      <div class="jc-teacher-facts">
+        <div><span class="jc-fact-icon">₹</span><span><small>Hourly fee</small><strong th:text="${'₹'+r.offering.hourlyFeeRupees+' / hour'}">₹400 / hour</strong></span></div>
+        <div><span class="jc-fact-icon">⌖</span><span><small>Location</small><strong th:text="${(r.teacher.city != null ? r.teacher.city : '') + (r.teacher.state != null ? ', '+r.teacher.state : '')}">Location</strong></span></div>
+        <div><span class="jc-fact-icon">✓</span><span><small>Experience</small><strong th:text="${r.teacher.teachingExperience != null ? r.teacher.teachingExperience : 'Experienced educator'}">Experience</strong></span></div>
+      </div>
+
+      <form sec:authorize="hasRole('CUSTOMER')" method="post" th:action="@{/tutor-connect/classes/enquire}" class="jc-enquiry-form">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <input type="hidden" name="offeringId" th:value="${r.offering.id}">
+        <label>Learner
+          <select name="studentId" required>
+            <option value="">Choose learner</option>
+            <option th:each="l:${learners}" th:value="${l.id}" th:text="${l.studentDisplayName+' — '+l.grade}"></option>
+          </select>
+        </label>
+        <label>Your enquiry
+          <textarea name="message" rows="2" maxlength="1500" required placeholder="Ask about tuition, timings or fees"></textarea>
+        </label>
+        <button class="jc-btn jc-btn-primary" type="submit">Send enquiry</button>
+      </form>
+      <div sec:authorize="isAnonymous()" class="jc-card-action">
+        <a class="jc-btn jc-btn-primary" th:href="@{/login}">Sign in to enquire</a>
+      </div>
+    </article>
+  </div>
+
+  <div class="jc-search-quicklinks">
+    <a th:href="@{/tutor-connect/enquiries}">My teacher enquiries</a>
+    <a th:href="@{/tutor-connect/students}">Manage learner profiles</a>
+  </div>
+</section>
+</html>

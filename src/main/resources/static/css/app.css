@@ -1236,3 +1236,102 @@ table { max-width:100%; }
   .jc-brand-copy small { letter-spacing:.06em; }
   .jc-header-actions .jc-btn { padding:9px 8px; font-size:11px; }
 }
+
+
+/* Search discovery page: polished controls, cards and consistent link treatment */
+a { text-decoration:none; }
+a:hover { text-decoration:none; }
+main a:not(.jc-btn):not(.btn), #main-content a:not(.jc-btn):not(.btn) {
+  color:#285bb0; font-weight:650; text-underline-offset:3px;
+}
+main a:not(.jc-btn):not(.btn):hover, #main-content a:not(.jc-btn):not(.btn):hover {
+  color:#173e82;
+}
+.jc-search-page { max-width:1180px; }
+.jc-search-hero { margin-bottom:22px; }
+.jc-search-hero h1 { margin-bottom:10px; }
+.jc-search-panel {
+  padding:22px; margin:0 0 38px; border:1px solid #e1e8f2;
+  border-radius:20px; background:#fff; box-shadow:0 12px 34px rgba(22,48,86,.07);
+}
+.jc-search-fields {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
+  gap:14px; align-items:end;
+}
+.jc-search-field { display:grid; gap:8px; min-width:0; color:#34435d; font-size:13px; font-weight:800; }
+.jc-search-field select, .jc-enquiry-form select, .jc-enquiry-form textarea {
+  width:100%; min-width:0; min-height:48px; padding:12px 14px;
+  border:1px solid #d7e0ed; border-radius:11px; background:#fff;
+  color:#182943; font:inherit; font-size:14px; box-sizing:border-box;
+}
+.jc-search-field select:focus, .jc-enquiry-form select:focus, .jc-enquiry-form textarea:focus {
+  outline:3px solid #2563eb20; border-color:#5684d4;
+}
+.jc-search-submit { min-height:48px; white-space:nowrap; }
+.jc-search-hint { margin:12px 0 0; color:#718096; font-size:12px; }
+.jc-results-heading {
+  display:flex; justify-content:space-between; align-items:end; gap:18px; margin:0 0 18px;
+}
+.jc-results-heading h2 { margin:6px 0 4px; color:#172b4a; font-size:clamp(22px,3vw,30px); }
+.jc-results-heading p { margin:0; color:#718096; font-size:13px; }
+.jc-result-count {
+  padding:8px 12px; border-radius:999px; background:#eef4ff; color:#28549a;
+  font-size:12px; font-weight:800; white-space:nowrap;
+}
+.jc-teacher-results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.jc-teacher-card {
+  display:flex; flex-direction:column; min-width:0; padding:21px;
+  border:1px solid #e3eaf3; border-radius:19px; background:#fff;
+  box-shadow:0 8px 26px rgba(20,44,78,.055); transition:transform .18s ease,box-shadow .18s ease;
+}
+.jc-teacher-card:hover { transform:translateY(-2px); box-shadow:0 14px 32px rgba(20,44,78,.10); }
+.jc-teacher-card-top { display:flex; align-items:center; gap:12px; min-width:0; }
+.jc-teacher-avatar {
+  flex:0 0 48px; width:48px; height:48px; display:grid; place-items:center;
+  border-radius:15px; background:linear-gradient(145deg,#1c4c91,#3886d7);
+  color:#fff; font-size:20px; font-weight:900;
+}
+.jc-teacher-heading { min-width:0; flex:1; }
+.jc-teacher-label { color:#6680a5; font-size:9px; font-weight:900; letter-spacing:.12em; }
+.jc-teacher-heading h3 { margin:3px 0; color:#172b4a; font-size:16px; overflow-wrap:anywhere; }
+.jc-teacher-heading p { margin:0; color:#718096; font-size:12px; }
+.jc-mode-pill { flex:0 0 auto; padding:6px 9px; border-radius:999px; background:#e9f8f2; color:#18704c; font-size:10px; font-weight:900; }
+.jc-offering-title { margin:20px 0 14px; padding:15px 16px; border-radius:14px; background:#f4f7fc; }
+.jc-offering-class { color:#526b91; font-size:11px; font-weight:850; }
+.jc-offering-title h2 { margin:5px 0 0; color:#172b4a; font-size:21px; }
+.jc-teacher-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+.jc-teacher-facts>div { display:flex; align-items:center; gap:9px; min-width:0; }
+.jc-fact-icon { flex:0 0 30px; width:30px; height:30px; display:grid; place-items:center; border-radius:10px; background:#edf3ff; color:#285bb0; font-size:14px; font-weight:900; }
+.jc-teacher-facts small,.jc-teacher-facts strong { display:block; }
+.jc-teacher-facts small { color:#7a8799; font-size:10px; }
+.jc-teacher-facts strong { color:#33445e; font-size:12px; overflow-wrap:anywhere; }
+.jc-enquiry-form { display:grid; gap:11px; margin-top:auto; padding-top:16px; border-top:1px solid #edf1f6; }
+.jc-enquiry-form label { display:grid; gap:6px; color:#34435d; font-size:12px; font-weight:800; }
+.jc-enquiry-form textarea { min-height:68px; resize:vertical; }
+.jc-enquiry-form .jc-btn,.jc-card-action .jc-btn { width:100%; min-height:44px; }
+.jc-card-action { margin-top:auto; padding-top:16px; }
+.jc-search-quicklinks { display:flex; flex-wrap:wrap; gap:10px; margin:28px 0 10px; }
+.jc-search-quicklinks a {
+  display:inline-flex; align-items:center; padding:10px 14px; border:1px solid #dce5f2;
+  border-radius:10px; background:#fff; color:#315c9f; font-size:12px; font-weight:800;
+}
+.jc-search-quicklinks a:hover { background:#f2f6fd; border-color:#b9cbe5; }
+.jc-empty-results {
+  padding:42px 22px; text-align:center; border:1px dashed #ccd8e8; border-radius:18px;
+  background:#fbfcff;
+}
+.jc-empty-icon { display:block; color:#5478ae; font-size:34px; }
+.jc-empty-results h3 { margin:8px 0; color:#203653; }
+.jc-empty-results p { color:#718096; font-size:13px; }
+@media(max-width:760px) {
+  .jc-search-fields { grid-template-columns:minmax(0,1fr); }
+  .jc-search-submit { width:100%; }
+  .jc-teacher-results { grid-template-columns:minmax(0,1fr); }
+  .jc-results-heading { align-items:flex-start; flex-direction:column; }
+  .jc-search-panel { padding:16px; }
+}
+@media(max-width:420px) {
+  .jc-teacher-card { padding:16px; }
+  .jc-teacher-facts { grid-template-columns:minmax(0,1fr); }
+  .jc-mode-pill { font-size:9px; padding:5px 7px; }
+}
