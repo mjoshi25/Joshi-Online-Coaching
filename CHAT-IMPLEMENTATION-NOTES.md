@@ -21,3 +21,9 @@ This implementation is text-only; attachments, read receipts, typing indicators 
 - The inbox automatically opens the most recent tuition request when no batch is selected.
 
 - Existing Tutor Connect one-to-one enquiries are now surfaced directly in the chat inbox; message sends reuse the existing enquiry messaging service and preserve its participant authorization and notification behavior.
+
+## Admin support chat and live refresh update
+- Added `/admin-chat` for private support conversations between an administrator and any enabled teacher, parent or student account.
+- Added MongoDB-backed `admin_support_messages` records, attachment upload through the existing Cloudinary document service (8 MB limit), and notification delivery to the other participant/admin team.
+- Added navigation links for administrators (`Admin support chat`) and customer/teacher accounts (`Contact coaching admin`).
+- Added four-second background refresh of the active message panel on both teacher/student chat and admin support chat pages, without refreshing the full page or clearing the message composer. This is polling-based synchronization, not WebSocket push.

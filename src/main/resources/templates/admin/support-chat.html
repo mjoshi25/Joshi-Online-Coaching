@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{fragments/layout :: layout(~{::section})}">
+<section class="jc-page-shell" style="max-width:1050px;margin:30px auto;padding:0 18px">
+ <div class="jc-page-heading"><p class="jc-eyebrow">DIRECT SUPPORT</p><h1>Admin support chat</h1><p>Private communication between the coaching admin and an individual teacher, student or parent.</p></div>
+ <div th:if="${successMessage}" class="jc-alert jc-alert-success" th:text="${successMessage}"></div><div th:if="${errorMessage}" class="jc-alert jc-alert-error" th:text="${errorMessage}"></div>
+ <div class="jc-card" style="padding:18px;margin:18px 0" th:if="${isAdmin and !#lists.isEmpty(accounts)}"><form method="get" th:action="@{/admin-chat}" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap"><label style="flex:1;min-width:240px">Choose teacher, student or parent<select name="userId" required><option th:each="a:${accounts}" th:value="${a.id}" th:selected="${selectedUserId==a.id}" th:text="${a.fullName+' · '+a.email+(a.teacherAccessEnabled?' · Teacher':' · Parent/student')}"></option></select></label><button class="jc-btn jc-btn-primary" type="submit">Open conversation</button></form></div>
+ <div class="jc-card" style="padding:22px" th:if="${participant!=null}">
+  <h2 th:text="${(isAdmin?'Conversation with ':'Conversation with coaching admin · ')+(isAdmin?participant.fullName:'Joshi Online Coaching Admin')}">Conversation</h2>
+  <div class="admin-chat-messages" style="min-height:300px;max-height:520px;overflow:auto;border:1px solid var(--jc-border,#dbe3ef);border-radius:14px;padding:14px;margin:18px 0;background:var(--jc-surface-soft,#f7f9fc)">
+   <div th:if="${#lists.isEmpty(messages)}" style="padding:30px;text-align:center;color:var(--jc-muted,#667085)">No messages yet. Start the conversation.</div>
+   <article th:each="msg:${messages}" style="background:white;border:1px solid #e3e9f2;border-radius:12px;padding:12px 14px;margin:9px 0;max-width:90%">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong th:text="${msg.senderName+' · '+msg.senderRole}">Sender</strong><small th:text="${#temporals.format(msg.sentAt,'dd MMM yyyy HH:mm')}">Date</small></div>
+    <p th:if="${!#strings.isEmpty(msg.body)}" style="white-space:pre-wrap;margin:8px 0" th:text="${msg.body}">Message</p>
+    <a th:if="${!#strings.isEmpty(msg.attachmentUrl)}" th:href="${msg.attachmentUrl}" target="_blank" rel="noopener" th:text="${'Open attachment: '+msg.attachmentName}">Open attachment</a>
+   </article>
+  </div>
+  <form method="post" enctype="multipart/form-data" th:action="@{/admin-chat/send}" style="display:grid;gap:12px"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input th:if="${isAdmin}" type="hidden" name="userId" th:value="${selectedUserId}"><label>Message<textarea name="body" maxlength="3000" rows="3" placeholder="Write your message..."></textarea></label><label>Attachment (JPG, PNG, WEBP, PDF, DOC or DOCX; maximum 8 MB)<input type="file" name="attachment" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label><button class="jc-btn jc-btn-primary" type="submit">Send message</button></form>
+ </div>
+ <div class="jc-card" style="padding:25px;text-align:center" th:if="${participant==null}"><h2>No accounts available</h2><p>There are currently no active teacher, student or parent accounts to contact.</p></div>
+ <p style="color:var(--jc-muted,#667085);font-size:.9rem;margin:16px 4px">This is a private support conversation. Attachments are limited to 8 MB. Do not send passwords, payment PINs or other sensitive credentials.</p>
+ <script th:if="${participant!=null}">
+ (()=>{const box=document.querySelector('.admin-chat-messages');if(!box)return;let last=box.innerHTML;setInterval(async()=>{try{const r=await fetch(location.href,{headers:{'X-Requested-With':'fetch'}});if(!r.ok)return;const html=await r.text();const doc=new DOMParser().parseFromString(html,'text/html');const next=doc.querySelector('.admin-chat-messages');if(next&&next.innerHTML!==last){const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80;box.innerHTML=next.innerHTML;last=box.innerHTML;if(nearBottom)box.scrollTop=box.scrollHeight;}}catch(e){}},4000);})();
+ </script>
+</section>
+</html>
